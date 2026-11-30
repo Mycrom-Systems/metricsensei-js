@@ -1,0 +1,47 @@
+# Publishes this package to npm when a tag v<version> is pushed. ms-core's scripts/publish-sdks.sh pushes that tag
+# after a prod release changed the package (it regenerates the package from the public API contracts first).
+# Generated from ms-api scripts/sdkgen/templates/typescript/github/: change it there, never in the SDK repository.
+#
+# npm trusted publishing: npm accepts GitHub's short-lived OIDC token from this workflow and environment (npm 11.5
+# or newer, which Node 24 includes), so no npm token is stored anywhere, and the package gets a provenance
+# statement. Runs only once the repository variable PUBLISH_ENABLED is "true" (set after the trusted publisher is
+# added on npmjs.com); before that a tag publishes nothing.
+name: publish
+# A tag pushed before that publishes nothing: run this workflow by hand on that tag (Actions > publish > Run
+# workflow > Use workflow from: the tag) once it is switched on.
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  # The package must work on every Node LTS line it says it supports (package.json "engines"), loaded both as an
+  # ES module (import) and as CommonJS (require).
+  node:
+    if: ${{ vars.PUBLISH_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    strategy: { matrix: { node: ["20", "22", "24"] } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm install --no-audit --no-fund
+      # The source tests run TypeScript directly, which Node 22.6 and newer can do; Node 20 checks the build.
+      - if: ${{ matrix.node != '20' }}
+        run: npm test
+      - run: npm run test:node
+  npm:
+    needs: node
+    if: ${{ vars.PUBLISH_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: "24", registry-url: "https://registry.npmjs.org" }
+      - name: Tag matches the package version
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != package version $v"; exit 1; }
+      - run: npm install --no-audit --no-fund
+      - run: npm publish --access public

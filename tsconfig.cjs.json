@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "verbatimModuleSyntax": false,
+    "esModuleInterop": true,
+    "outDir": "dist/cjs",
+    "moduleResolution": "Bundler"
+  }
+}

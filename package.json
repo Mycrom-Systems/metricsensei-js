@@ -1,0 +1,47 @@
+{
+  "name": "@metricsensei/sdk",
+  "version": "2026.1130.0",
+  "description": "Metric Sensei for JavaScript and TypeScript: the Admin API and the API/MCP Gateway.",
+  "license": "MIT",
+  "author": "Mycrom Systems",
+  "homepage": "https://github.com/Mycrom-Systems/metricsensei-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mycrom-Systems/metricsensei-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mycrom-Systems/metricsensei-js/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/finish-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --test test/runtime.test.ts test/operations.test.ts test/auth.test.ts",
+    "test:node": "npm run build && node --test test/node/esm.test.mjs test/node/cjs.test.cjs",
+    "prepublishOnly": "npm run build && npm run test:node"
+  },
+  "devDependencies": {
+    "typescript": ">=5.8"
+  }
+}
