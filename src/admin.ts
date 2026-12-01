@@ -693,6 +693,71 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * See one service's numbers across every client you can open
+   *
+   * The All Brands view of one service: its headline numbers added up across the agency's clients you
+   * hold a role in, a By Brand table with one row per client, and one combined Needs Attention list with
+   * the client on each line. Each client's numbers are its own one-client summary, read as you from data
+   * already kept.
+   *
+   * Counts and money add up (`tiles[].value`); money in several currencies gives one total per currency
+   * (`per_currency`) and is never converted. Scores, rates, averages and positions show per client only
+   * (`note: "Per brand"`). A client that didn't answer in time is named in `missing` and makes the
+   * answer `partial`; it is never counted as 0. A client without the service is listed with state
+   * `not_connected`.
+   *
+   * GET /agencies/{agency}/rollup/{service}
+   *
+   * Who can use it: anyone signed in.
+   */
+  getAgencyServiceRollup(params: t.GetAgencyServiceRollupParams, options?: RequestOptions): Promise<t.GetAgencyServiceRollupResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/rollup/{service}", pathParams: ["agency", "service"], query: ["days", "label", "clients", "fields"] }, params, options);
+  }
+
+  /**
+   * Run one safe action on several of an agency's clients
+   *
+   * One action from the All Brands view on items in several clients: acknowledge Network Monitoring
+   * alarms (`alarm_id`, optional `note`) or pause Offline Conversions rules (`rule_id`).
+   *
+   * Without `confirm: true` nothing changes: the answer previews which items would run (`will_run`) and
+   * which can't (`skipped`: a client you can't open, one without the service, or a malformed ID). With
+   * it, each item runs as its own one-client operation with that client's own role check and activity
+   * entry, and gets its own result; one item failing doesn't stop the others. At most 100 items.
+   *
+   * POST /agencies/{agency}/rollup/{service}/actions/{action}
+   *
+   * Who can use it: anyone signed in.
+   */
+  runAgencyServiceAction(params: t.RunAgencyServiceActionParams, options?: RequestOptions): Promise<t.RunAgencyServiceActionResponse> {
+    return this.call({ method: "POST", path: "/agencies/{agency}/rollup/{service}/actions/{action}", pathParams: ["agency", "service", "action"], body: ["items", "confirm"], takesKey: true }, params, options);
+  }
+
+  /**
+   * List the agency's clients you can read now
+   *
+   * The clients of an agency that you hold a role in right now, in name order, at most 50 (`note` says
+   * when more were left out). `clients` and `label` only narrow the list, never widen it. Only the
+   * agency's own people see how many clients it has in all (`of`); anyone else gets the number they can
+   * read. Someone who can read none gets an empty list, the same whether the agency exists or not.
+   *
+   * GET /agencies/{agency}/readable-clients
+   *
+   * Who can use it: anyone signed in.
+   */
+  listAgencyClients(params: t.ListAgencyClientsParams, options?: RequestOptions): Promise<t.ListAgencyClientsResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/readable-clients", pathParams: ["agency"], query: ["clients", "label", "fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listAgencyClients, fetching page after page (List the agency's clients you can read
+   * now).
+   */
+  iterAgencyClients(params: Omit<t.ListAgencyClientsParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.ListAgencyClientsItem, void, undefined> {
+    return this.paginate((page) => this.listAgencyClients(page, options), "clients", params);
+  }
+
+  /**
    * See who changed what in an agency and its clients
    *
    * Changes to the agency itself and to every client it owned at the time, newest first, with the same
@@ -858,7 +923,8 @@ export class AdminClient extends BaseClient {
    *
    * The request with every message between you and support, oldest first (support's private notes never
    * show). Its opener and the account's admins can read it; opening your own marks support's answers as
-   * read. When the help desk can't be reached, `messages` is null and `note` says why.
+   * read. The AI assistant reads only your own requests, with email addresses and phone numbers masked.
+   * When the help desk can't be reached, `messages` is null and `note` says why.
    *
    * GET /support-requests/{support_request}
    *
@@ -906,6 +972,20 @@ export class AdminClient extends BaseClient {
    */
   searchHelpArticles(params: t.SearchHelpArticlesParams, options?: RequestOptions): Promise<t.SearchHelpArticlesResponse> {
     return this.call({ method: "GET", path: "/help/articles", query: ["q", "fields"] }, params, options);
+  }
+
+  /**
+   * Read one help article in full
+   *
+   * The whole text of one published help article, by the `id` a search answered, with its address in the
+   * help center when it has one there.
+   *
+   * GET /help/articles/{article}
+   *
+   * Who can use it: anyone signed in.
+   */
+  getHelpArticle(params: t.GetHelpArticleParams, options?: RequestOptions): Promise<t.GetHelpArticleResponse> {
+    return this.call({ method: "GET", path: "/help/articles/{article}", pathParams: ["article"], query: ["fields"] }, params, options);
   }
 
   /**
@@ -7352,6 +7432,39 @@ export class AdminClient extends BaseClient {
    */
   getAgencyOptimizerSummary(params: t.GetAgencyOptimizerSummaryParams, options?: RequestOptions): Promise<t.GetAgencyOptimizerSummaryResponse> {
     return this.call({ method: "GET", path: "/agencies/{agency}/optimizer-summary", pathParams: ["agency"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * Read an agency's Business overviews
+   *
+   * AI Services' Business overviews that span an agency's clients. `path` is `overviews` (the list), or
+   * `overviews/{overview}` (one, with its latest report). An agency overview reads only the clients its
+   * owner can read now; someone who isn't an agency admin sees only their own. The answer is written by
+   * AI at the caller's request and can contain mistakes: check anything important before relying on it.
+   * Metric Sensei isn't responsible for decisions based on AI-written content.
+   *
+   * GET /agencies/{agency}/ai-overviews
+   *
+   * Who can use it: anyone signed in.
+   */
+  readAgencyOverviews(params: t.ReadAgencyOverviewsParams, options?: RequestOptions): Promise<t.ReadAgencyOverviewsResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/ai-overviews", pathParams: ["agency"], query: ["path", "fields"] }, params, options);
+  }
+
+  /**
+   * Create, change, run or delete an agency's Business overview
+   *
+   * One changing route of an agency's Business overviews: `{"method": "POST" | "PUT" | "PATCH" |
+   * "DELETE", "path": "overviews..." , "body": {...}}`. For example `POST overviews` with the overview's
+   * name, schedule and `scope` (all clients, a label, or up to 50 clients), `POST
+   * overviews/{overview}/run` or `POST overviews/{overview}/send`.
+   *
+   * POST /agencies/{agency}/ai-overviews
+   *
+   * Who can use it: anyone signed in.
+   */
+  changeAgencyOverviews(params: t.ChangeAgencyOverviewsParams, options?: RequestOptions): Promise<t.ChangeAgencyOverviewsResponse> {
+    return this.call({ method: "POST", path: "/agencies/{agency}/ai-overviews", pathParams: ["agency"], body: ["method", "path", "body"], takesKey: true }, params, options);
   }
 
   /**
@@ -15833,6 +15946,52 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * Network Monitoring: extscan set site
+   *
+   * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
+   * `extscan_set_site` with the same arguments the Network screen sends. Turn Security Scan on or off
+   * for one proved website. Billed under NMS Security Scan at the client's plan prices.
+   *
+   * POST /clients/{client}/nms/extscan-set-site
+   *
+   * Who can use it: anyone signed in.
+   */
+  nmsExtscanSetSite(params: t.NmsExtscanSetSiteParams, options?: RequestOptions): Promise<t.NmsExtscanSetSiteResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/nms/extscan-set-site", pathParams: ["client"], body: ["host", "on", "authorized"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Network Monitoring: extscan set cloud
+   *
+   * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
+   * `extscan_set_cloud` with the same arguments the Network screen sends. Turn Security Scan on or off
+   * for a cloud account's public addresses. Billed under NMS Security Scan at the client's plan prices.
+   *
+   * POST /clients/{client}/nms/extscan-set-cloud
+   *
+   * Who can use it: anyone signed in.
+   */
+  nmsExtscanSetCloud(params: t.NmsExtscanSetCloudParams, options?: RequestOptions): Promise<t.NmsExtscanSetCloudResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/nms/extscan-set-cloud", pathParams: ["client"], body: ["connection_id", "on", "authorized", "skip", "pace"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Network Monitoring: extscan add block
+   *
+   * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
+   * `extscan_add_block` with the same arguments the Network screen sends. Add an address block; nothing
+   * is scanned until it is verified at the one-time address answered. Billed under NMS Security Scan at
+   * the client's plan prices.
+   *
+   * POST /clients/{client}/nms/extscan-add-block
+   *
+   * Who can use it: anyone signed in.
+   */
+  nmsExtscanAddBlock(params: t.NmsExtscanAddBlockParams, options?: RequestOptions): Promise<t.NmsExtscanAddBlockResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/nms/extscan-add-block", pathParams: ["client"], body: ["cidr", "label", "authorized"], takesKey: true }, params, options);
+  }
+
+  /**
    * Network Monitoring: intscan overview
    *
    * Reads the Network Monitoring setup operation `intscan_overview` with the same arguments the Network
@@ -15886,6 +16045,22 @@ export class AdminClient extends BaseClient {
    */
   nmsIntscanRuns(params: t.NmsIntscanRunsParams, options?: RequestOptions): Promise<t.NmsIntscanRunsResponse> {
     return this.call({ method: "GET", path: "/clients/{client}/nms/intscan-runs", pathParams: ["client"], query: ["args", "fields"] }, params, options);
+  }
+
+  /**
+   * Network Monitoring: intscan save
+   *
+   * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
+   * `intscan_save` with the same arguments the Network screen sends. Save a location's internal Security
+   * Scan settings; a missing field keeps what is saved. Billed under NMS Security Scan at the client's
+   * plan prices.
+   *
+   * POST /clients/{client}/nms/intscan-save
+   *
+   * Who can use it: anyone signed in.
+   */
+  nmsIntscanSave(params: t.NmsIntscanSaveParams, options?: RequestOptions): Promise<t.NmsIntscanSaveResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/nms/intscan-save", pathParams: ["client"], body: ["location_id", "enabled", "networks", "exclude", "opt_in", "window", "authorized"], takesKey: true }, params, options);
   }
 
   /**
@@ -16180,6 +16355,20 @@ export class AdminClient extends BaseClient {
    */
   nmsDocsPdf(params: t.NmsDocsPdfParams, options?: RequestOptions): Promise<t.NmsDocsPdfResponse> {
     return this.call({ method: "POST", path: "/clients/{client}/nms/docs-pdf", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+  }
+
+  /**
+   * Network Monitoring: brand summary
+   *
+   * Reads the Network Monitoring setup operation `brand_summary` with the same arguments the Network
+   * screen sends.
+   *
+   * GET /clients/{client}/nms/brand-summary
+   *
+   * Who can use it: anyone signed in.
+   */
+  nmsBrandSummary(params: t.NmsBrandSummaryParams, options?: RequestOptions): Promise<t.NmsBrandSummaryResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/nms/brand-summary", pathParams: ["client"], query: ["args", "fields"] }, params, options);
   }
 
   /**

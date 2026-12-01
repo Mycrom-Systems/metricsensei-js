@@ -1,6 +1,6 @@
 {
   "name": "@metricsensei/sdk",
-  "version": "2026.1130.0",
+  "version": "2026.1130.1",
   "description": "Metric Sensei for JavaScript and TypeScript: the Admin API and the API/MCP Gateway.",
   "license": "MIT",
   "author": "Mycrom Systems",
@@ -32,7 +32,7 @@
   "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
   "sideEffects": false,
   "engines": {
-    "node": ">=20.3"
+    "node": ">=22"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/finish-build.mjs",

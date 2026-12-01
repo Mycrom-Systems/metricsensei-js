@@ -1237,6 +1237,147 @@
    ]
   },
   {
+   "name": "getAgencyServiceRollup",
+   "operation": "get_agency_service_rollup",
+   "summary": "See one service's numbers across every client you can open",
+   "method": "GET",
+   "path": "/agencies/{agency}/rollup/{service}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "service",
+     "wire": "service",
+     "where": "path",
+     "sample": "service-1"
+    },
+    {
+     "key": "days",
+     "wire": "days",
+     "where": "query",
+     "sample": 7
+    },
+    {
+     "key": "label",
+     "wire": "label",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "clients",
+     "wire": "clients",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "runAgencyServiceAction",
+   "operation": "run_agency_service_action",
+   "summary": "Run one safe action on several of an agency's clients",
+   "method": "POST",
+   "path": "/agencies/{agency}/rollup/{service}/actions/{action}",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "service",
+     "wire": "service",
+     "where": "path",
+     "sample": "service-1"
+    },
+    {
+     "key": "action",
+     "wire": "action",
+     "where": "path",
+     "sample": "action-1"
+    },
+    {
+     "key": "items",
+     "wire": "items",
+     "where": "body",
+     "sample": [
+      {
+       "client": "x"
+      }
+     ]
+    },
+    {
+     "key": "confirm",
+     "wire": "confirm",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "name": "listAgencyClients",
+   "operation": "list_agency_clients",
+   "summary": "List the agency's clients you can read now",
+   "method": "GET",
+   "path": "/agencies/{agency}/readable-clients",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "clients",
+     "wire": "clients",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "label",
+     "wire": "label",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterAgencyClients",
+   "listKey": "clients"
+  },
+  {
    "name": "listAgencyActivity",
    "operation": "list_agency_activity",
    "summary": "See who changed what in an agency and its clients",
@@ -1792,6 +1933,29 @@
      "wire": "q",
      "where": "query",
      "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getHelpArticle",
+   "operation": "get_help_article",
+   "summary": "Read one help article in full",
+   "method": "GET",
+   "path": "/help/articles/{article}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "article",
+     "wire": "article",
+     "where": "path",
+     "sample": "article-1"
     },
     {
      "key": "fields",
@@ -16532,6 +16696,70 @@
      "wire": "fields",
      "where": "query",
      "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "readAgencyOverviews",
+   "operation": "read_agency_overviews",
+   "summary": "Read an agency's Business overviews",
+   "method": "GET",
+   "path": "/agencies/{agency}/ai-overviews",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "path",
+     "wire": "path",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "changeAgencyOverviews",
+   "operation": "change_agency_overviews",
+   "summary": "Create, change, run or delete an agency's Business overview",
+   "method": "POST",
+   "path": "/agencies/{agency}/ai-overviews",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "method",
+     "wire": "method",
+     "where": "body",
+     "sample": "POST"
+    },
+    {
+     "key": "path",
+     "wire": "path",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "body",
+     "wire": "body",
+     "where": "body",
+     "sample": {}
     }
    ]
   },
@@ -35797,6 +36025,125 @@
    ]
   },
   {
+   "name": "nmsExtscanSetSite",
+   "operation": "nms_extscan_set_site",
+   "summary": "Network Monitoring: extscan set site",
+   "method": "POST",
+   "path": "/clients/{client}/nms/extscan-set-site",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "host",
+     "wire": "host",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "on",
+     "wire": "on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "authorized",
+     "wire": "authorized",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "name": "nmsExtscanSetCloud",
+   "operation": "nms_extscan_set_cloud",
+   "summary": "Network Monitoring: extscan set cloud",
+   "method": "POST",
+   "path": "/clients/{client}/nms/extscan-set-cloud",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "connection_id",
+     "wire": "connection_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "on",
+     "wire": "on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "authorized",
+     "wire": "authorized",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "skip",
+     "wire": "skip",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "pace",
+     "wire": "pace",
+     "where": "body",
+     "sample": 1
+    }
+   ]
+  },
+  {
+   "name": "nmsExtscanAddBlock",
+   "operation": "nms_extscan_add_block",
+   "summary": "Network Monitoring: extscan add block",
+   "method": "POST",
+   "path": "/clients/{client}/nms/extscan-add-block",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "cidr",
+     "wire": "cidr",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "label",
+     "wire": "label",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "authorized",
+     "wire": "authorized",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
    "name": "nmsIntscanOverview",
    "operation": "nms_intscan_overview",
    "summary": "Network Monitoring: intscan overview",
@@ -35897,6 +36244,71 @@
      "wire": "fields",
      "where": "query",
      "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "nmsIntscanSave",
+   "operation": "nms_intscan_save",
+   "summary": "Network Monitoring: intscan save",
+   "method": "POST",
+   "path": "/clients/{client}/nms/intscan-save",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "location_id",
+     "wire": "location_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "enabled",
+     "wire": "enabled",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "networks",
+     "wire": "networks",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "exclude",
+     "wire": "exclude",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "opt_in",
+     "wire": "opt_in",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "window",
+     "wire": "window",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "authorized",
+     "wire": "authorized",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -36404,6 +36816,35 @@
      "wire": "body",
      "where": "body_whole",
      "sample": {}
+    }
+   ]
+  },
+  {
+   "name": "nmsBrandSummary",
+   "operation": "nms_brand_summary",
+   "summary": "Network Monitoring: brand summary",
+   "method": "GET",
+   "path": "/clients/{client}/nms/brand-summary",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "args",
+     "wire": "args",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
     }
    ]
   },

@@ -9,9 +9,11 @@ The official SDK for the two Metric Sensei APIs:
 It is generated from the APIs' own contracts (Admin API 2026-11-30, gateway
 2026-11-21), so every operation has a method named after it (`list_clients` is
 `listClients`), and it pins those versions so an API change never surprises your code. It uses the
-built-in `fetch` and has no dependencies. On **Node.js 20, 22 and 24** it loads both ways, as an ES module
+built-in `fetch` and has no dependencies. On **Node.js 22, 24 and 26** it loads both ways, as an ES module
 (`import`) and as CommonJS (`require`), and signs with Node's own `crypto`; it also runs on Deno, Bun and edge
 runtimes (Web Crypto there).
+
+## Install
 
     npm install @metricsensei/sdk
 
@@ -108,13 +110,27 @@ runtimes (Web Crypto there).
     new MetricSensei({ keyId, secret, adminUrl: "https://api.stage.metricsensei.com",
                        gatewayUrl: "https://gateway.api.stage.metricsensei.com" })
 
-## Build and tests
+## Tests
 
     npm install && npm run build && npm test && npm run test:node
 
 `npm test` uses a fake `fetch` and never calls the APIs; it runs the TypeScript sources directly, which
 needs Node 22.6 or newer. `npm run test:node` loads the built package both by `import` and by `require` and
-signs in against a small local server; it runs on Node 20 too.
+signs in against a small local server; it runs on Node 22 too.
+
+## Without an SDK
+
+Both APIs answer plain HTTPS, so anything that sends a request works. With curl (7.75 or later signs the
+request itself, no token to keep):
+
+```sh
+curl -s https://api.metricsensei.com/me --aws-sigv4 "aws:amz:metricsensei:metricsensei" --user "$METRICSENSEI_KEY_ID:$METRICSENSEI_SECRET"
+curl -s https://gateway.api.metricsensei.com/connections --aws-sigv4 "aws:amz:metricsensei:metricsensei" \
+  --user "$METRICSENSEI_KEY_ID:$METRICSENSEI_SECRET" -H "Metric-Sensei-Client: acme"
+```
+
+Postman: import https://api.metricsensei.com/docs/postman.json (Admin API) and https://gateway.api.metricsensei.com/docs/postman.json
+(gateway). Each collection signs in with your key by itself.
 
 ## Changes
 
@@ -125,4 +141,6 @@ change notes the APIs serve at `/versions`.
 
 Every operation, argument and answer: https://api.metricsensei.com/docs (Admin API) and https://gateway.api.metricsensei.com/docs (gateway).
 
-This package is generated; changes belong in the generator, not in these files.
+The SDKs for Python, JavaScript and TypeScript, Go, PHP, Java and .NET are made by one generator from the same
+contracts and published together, with the same version number, after each release of the APIs. This package
+is generated; changes belong in the generator, not in these files.

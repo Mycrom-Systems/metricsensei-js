@@ -1,0 +1,27 @@
+# Runs this package's tests: on every push to a branch, on every pull request, and from publish.yml before a
+# release. Tested on: every Node LTS line package.json supports, loaded as an ES module and as CommonJS.
+# Every Metric Sensei SDK has this same workflow, with its own language's steps.
+# Generated from ms-api scripts/sdkgen/templates/typescript/github/: change it there, never in the SDK repository.
+name: test
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["22", "24", "26"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      # The source tests run TypeScript directly (Node 22.6 and newer); test:node checks the build.
+      - run: npm test
+      - run: npm run test:node

@@ -89,6 +89,7 @@ export interface Overview {
     opens?: string;
     note?: string;
     spark?: Array<number | null>;
+    adds?: boolean;
   }>;
   trend?: {
     key: string;
@@ -2319,6 +2320,17 @@ export interface HelpArticles {
   }>;
   /** Where the articles came from */
   source?: "freshdesk" | "built_in" | (string & {});
+}
+
+export interface HelpArticle {
+  article: {
+    id: string;
+    title: string;
+    /** The article's whole text (Markdown for the platform's own articles) */
+    text: string;
+    /** Its address in the help center; empty when it has none */
+    url: string;
+  };
 }
 
 export interface ActivityPage {
@@ -5244,6 +5256,114 @@ export interface GetAgencyRollupResponse {
   }>;
 }
 
+export interface GetAgencyServiceRollupParams {
+  agency: AgencyId;
+  /** The service to add up across the agency's clients. */
+  service: "analytics" | "attribution" | "seo" | "calls" | "conversions" | "optimizer" | "adplanner" | "nms" | "mapper" | "dashboards" | "sources";
+  /** The period, compared with the one before. */
+  days?: 7 | 28 | 90;
+  /** Only clients with this label. */
+  label?: string;
+  /** Comma-separated client IDs to narrow to (at most 50). */
+  clients?: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetAgencyServiceRollupResponse {
+  service: string;
+  label: string;
+  days: number;
+  scope: Record<string, unknown>;
+  state: "ok" | "empty" | "partial" | "failed" | (string & {});
+  partial: boolean;
+  missing: Array<string>;
+  tiles: Array<Record<string, unknown>>;
+  columns: Array<Record<string, unknown>>;
+  brands: Array<{
+    client: string;
+    client_name: string;
+    state: "ok" | "not_connected" | "failed" | "paused" | (string & {});
+    status: string;
+    cells: Record<string, Record<string, unknown>>;
+    attention: number;
+    spark?: Array<number>;
+    opens?: string;
+  }>;
+  attention: Array<Record<string, unknown>>;
+  trend?: Record<string, unknown>;
+}
+
+export interface RunAgencyServiceActionParams {
+  agency: AgencyId;
+  /** The service the action belongs to. */
+  service: "nms" | "conversions";
+  /** The action: `acknowledge_alarms` (nms) or `pause_rules` (conversions). */
+  action: "acknowledge_alarms" | "pause_rules";
+  items: Array<{
+    /** The client the item is in. */
+    client: string;
+    alarm_id?: string;
+    note?: string;
+    rule_id?: string;
+  }>;
+  /** true runs the items; anything else only previews. */
+  confirm?: boolean;
+}
+
+export type RunAgencyServiceActionResponse = Record<string, unknown>;
+
+export interface ListAgencyClientsParams {
+  agency: AgencyId;
+  /** Comma-separated client IDs to narrow to (at most 50). */
+  clients?: string;
+  /** Only clients with this label. */
+  label?: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+  /** How many to return (default 50; more than 200 is lowered to it). */
+  limit?: number;
+  /**
+   * `next_cursor` from the previous answer, unchanged, to get the next page. Leave out for the first
+   * page.
+   */
+  cursor?: string;
+}
+
+export interface ListAgencyClientsResponse {
+  clients: Array<{
+    client: string;
+    client_name: string;
+    /** The client's reporting currency, or empty when not set. */
+    currency: string;
+  }>;
+  shown: number;
+  of: number;
+  note?: string;
+  agency_name: string;
+  /** Whether you are one of the agency's own admins. */
+  agency_admin: boolean;
+  /** Whether you are one of the agency's own people (admin or user). */
+  agency_member: boolean;
+  /** Pass as `cursor` to get the next page; null on the last page. */
+  next_cursor?: string | null;
+  /** True while there is a next page. */
+  has_more?: boolean;
+}
+
+export interface ListAgencyClientsItem {
+  client: string;
+  client_name: string;
+  /** The client's reporting currency, or empty when not set. */
+  currency: string;
+}
+
 export interface ListAgencyActivityParams {
   agency: AgencyId;
   /** Only entries by this person (their email). */
@@ -5541,6 +5661,18 @@ export interface SearchHelpArticlesParams {
 }
 
 export type SearchHelpArticlesResponse = HelpArticles;
+
+export interface GetHelpArticleParams {
+  /** The article's `id`, as a help article search answered it */
+  article: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export type GetHelpArticleResponse = HelpArticle;
 
 export interface ListAuditLogParams {
   /** Only entries by this person (their email). */
@@ -8832,6 +8964,7 @@ export interface GetWebsitesOverviewResponse {
     opens?: string;
     note?: string;
     spark?: Array<number | null>;
+    adds?: boolean;
   }>;
   trend?: {
     key: string;
@@ -12944,6 +13077,28 @@ export interface GetAgencyOptimizerSummaryParams {
 
 export type GetAgencyOptimizerSummaryResponse = Record<string, unknown>;
 
+export interface ReadAgencyOverviewsParams {
+  agency: AgencyId;
+  /** `overviews` or a route below it. */
+  path: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export type ReadAgencyOverviewsResponse = Record<string, unknown>;
+
+export interface ChangeAgencyOverviewsParams {
+  agency: AgencyId;
+  method?: "POST" | "PUT" | "PATCH" | "DELETE";
+  path: string;
+  body?: Record<string, unknown>;
+}
+
+export type ChangeAgencyOverviewsResponse = Record<string, unknown>;
+
 export interface GetAgencyDashboardsAllClientsParams {
   agency: AgencyId;
   limit?: number;
@@ -16961,21 +17116,99 @@ export interface SeoOverviewResponse {
   alerts: Array<{
     address?: string;
     at: string;
+    before?: number | null;
+    change?: number;
+    comment?: string | null;
+    competitors?: Array<{
+      domain?: string;
+      new_domains?: number;
+      lost_domains?: number;
+    }>;
+    correct?: boolean;
     count?: number;
+    domain?: string;
     example?: string;
     examples?: Array<string>;
     field?: string;
+    from?: number | null;
     google?: string;
+    gsc?: {
+      impressions?: number;
+      position?: number;
+    };
+    gsc_checked?: boolean;
+    health?: number | null;
+    holding?: Array<{
+      where?: string;
+      at?: number;
+    }>;
+    keyword?: string;
+    keyword_id?: string;
+    keywords?: Array<{
+      keyword?: string;
+      position?: number | null;
+      volume?: number | null;
+      url?: string | null;
+    }>;
     link?: string;
+    lost?: Array<{
+      authority?: number | null;
+      dofollow?: boolean | null;
+      from_domain?: string | null;
+      from_url?: string | null;
+      to_url?: string | null;
+    }>;
+    lost_count?: number;
+    lost_domains?: number;
+    mentions?: Array<{
+      url?: string | null;
+      domain?: string | null;
+      title?: string | null;
+      seen?: string | null;
+      tone?: string | null;
+      domain_rank?: number | null;
+    }>;
     name?: string;
+    negative?: number;
+    new?: Array<{
+      authority?: number | null;
+      dofollow?: boolean | null;
+      from_domain?: string | null;
+      from_url?: string | null;
+      to_url?: string | null;
+    }>;
+    new_count?: number;
+    new_issues?: Array<string>;
     note?: string;
+    now?: number | string | null;
     ours?: string;
+    own?: boolean;
+    own_pages?: number;
     owner?: string;
     place?: string;
     places?: Array<string>;
+    problem?: string;
+    reason?: string;
+    rechecked?: boolean;
+    review_id?: string;
+    reviewer?: string | null;
+    slot?: string;
+    slots?: Array<{
+      slot?: string;
+      where?: string | null;
+      from?: number | null;
+      to?: number | null;
+      depth?: number;
+      map?: number;
+      panel?: boolean;
+    }>;
+    stars?: number | null;
     text: string;
     theirs?: string;
+    to?: number | null;
     type: string;
+    watch?: string;
+    where?: string | null;
   }>;
   audit: {
     audit_id: string;
@@ -21779,21 +22012,99 @@ export interface SeoAlertsResponse {
   alerts: Array<{
     address?: string;
     at: string;
+    before?: number | null;
+    change?: number;
+    comment?: string | null;
+    competitors?: Array<{
+      domain?: string;
+      new_domains?: number;
+      lost_domains?: number;
+    }>;
+    correct?: boolean;
     count?: number;
+    domain?: string;
     example?: string;
     examples?: Array<string>;
     field?: string;
+    from?: number | null;
     google?: string;
+    gsc?: {
+      impressions?: number;
+      position?: number;
+    };
+    gsc_checked?: boolean;
+    health?: number | null;
+    holding?: Array<{
+      where?: string;
+      at?: number;
+    }>;
+    keyword?: string;
+    keyword_id?: string;
+    keywords?: Array<{
+      keyword?: string;
+      position?: number | null;
+      volume?: number | null;
+      url?: string | null;
+    }>;
     link?: string;
+    lost?: Array<{
+      authority?: number | null;
+      dofollow?: boolean | null;
+      from_domain?: string | null;
+      from_url?: string | null;
+      to_url?: string | null;
+    }>;
+    lost_count?: number;
+    lost_domains?: number;
+    mentions?: Array<{
+      url?: string | null;
+      domain?: string | null;
+      title?: string | null;
+      seen?: string | null;
+      tone?: string | null;
+      domain_rank?: number | null;
+    }>;
     name?: string;
+    negative?: number;
+    new?: Array<{
+      authority?: number | null;
+      dofollow?: boolean | null;
+      from_domain?: string | null;
+      from_url?: string | null;
+      to_url?: string | null;
+    }>;
+    new_count?: number;
+    new_issues?: Array<string>;
     note?: string;
+    now?: number | string | null;
     ours?: string;
+    own?: boolean;
+    own_pages?: number;
     owner?: string;
     place?: string;
     places?: Array<string>;
+    problem?: string;
+    reason?: string;
+    rechecked?: boolean;
+    review_id?: string;
+    reviewer?: string | null;
+    slot?: string;
+    slots?: Array<{
+      slot?: string;
+      where?: string | null;
+      from?: number | null;
+      to?: number | null;
+      depth?: number;
+      map?: number;
+      panel?: boolean;
+    }>;
+    stars?: number | null;
     text: string;
     theirs?: string;
+    to?: number | null;
     type: string;
+    watch?: string;
+    where?: string | null;
   }>;
   truncated: boolean;
 }
@@ -24244,6 +24555,7 @@ export interface NmsOverviewResponse {
     opens?: string;
     note?: string;
     spark?: Array<number | null>;
+    adds?: boolean;
   }>;
   trend?: {
     key: string;
@@ -25085,6 +25397,7 @@ export interface NmsListScanBlocksResponse {
     addresses: number;
     authorized_at: number;
     authorized_by: string;
+    authorized_via: string;
     block_id: string;
     cidr: string;
     cloud: boolean;
@@ -25438,6 +25751,7 @@ export interface NmsListScanWebsitesResponse {
     /** Why the last scan didn't go ahead (proof_gone, no_address), empty otherwise */
     paused: string;
     authorized_by: string;
+    authorized_via: string;
     authorized_at: number;
     last_addrs: Array<string>;
     last_at: number;
@@ -25470,6 +25784,7 @@ export interface NmsListScanCloudsResponse {
     account: string;
     on: boolean;
     authorized_by: string;
+    authorized_via: string;
     authorized_at: number;
     /** Packets a second */
     pace: number;
@@ -31284,6 +31599,7 @@ export interface NmsExtscanBlockResponse {
     addresses: number;
     authorized_at: number;
     authorized_by: string;
+    authorized_via: string;
     block_id: string;
     cidr: string;
     cloud: boolean;
@@ -31348,6 +31664,7 @@ export interface NmsExtscanSetRolesResponse {
   addresses: number;
   authorized_at: number;
   authorized_by: string;
+  authorized_via: string;
   block_id: string;
   cidr: string;
   cloud: boolean;
@@ -31399,6 +31716,7 @@ export interface NmsExtscanSetPaceResponse {
   addresses: number;
   authorized_at: number;
   authorized_by: string;
+  authorized_via: string;
   block_id: string;
   cidr: string;
   cloud: boolean;
@@ -31578,6 +31896,54 @@ export interface NmsExtscanCloudReadResponse {
   more: number;
 }
 
+export interface NmsExtscanSetSiteParams {
+  client: ClientId;
+  /** A proved website host (nms_list_scan_websites). */
+  host?: string;
+  /** true to scan, false to stop. */
+  on?: boolean;
+  /**
+   * true: the client asks Metric Sensei to scan this. Needed to switch on or add; recorded with who,
+   * when and through what.
+   */
+  authorized?: boolean;
+}
+
+export type NmsExtscanSetSiteResponse = unknown;
+
+export interface NmsExtscanSetCloudParams {
+  client: ClientId;
+  /** The NMS Cloud account's connection ID. */
+  connection_id?: string;
+  /** true to scan its public addresses, false to stop. */
+  on?: boolean;
+  /**
+   * true: the client asks Metric Sensei to scan this. Needed to switch on or add; recorded with who,
+   * when and through what.
+   */
+  authorized?: boolean;
+  /** Public addresses left out. */
+  skip?: Array<string>;
+  /** Packets a second. */
+  pace?: number;
+}
+
+export type NmsExtscanSetCloudResponse = unknown;
+
+export interface NmsExtscanAddBlockParams {
+  client: ClientId;
+  /** One public address or a block up to /24. */
+  cidr?: string;
+  label?: string;
+  /**
+   * true: the client asks Metric Sensei to scan this. Needed to switch on or add; recorded with who,
+   * when and through what.
+   */
+  authorized?: boolean;
+}
+
+export type NmsExtscanAddBlockResponse = unknown;
+
 export interface NmsIntscanOverviewParams {
   client: ClientId;
   /** The operation's arguments, each as a query parameter. */
@@ -31619,6 +31985,28 @@ export interface NmsIntscanRunsParams {
 }
 
 export type NmsIntscanRunsResponse = unknown;
+
+export interface NmsIntscanSaveParams {
+  client: ClientId;
+  location_id?: string;
+  /** true to scan inside the location, false to stop. */
+  enabled?: boolean;
+  /** Private networks inside the location's own networks, at most a /22 each. */
+  networks?: Array<string>;
+  /** Addresses never touched. */
+  exclude?: Array<string>;
+  /** Device IDs that get the full scan although NMS knows them as equipment. */
+  opt_in?: Array<string>;
+  /** {days: [0-6], start: hour, end: hour} in the location's zone. */
+  window?: Record<string, unknown>;
+  /**
+   * true: the client asks Metric Sensei to scan this. Needed to switch on or add; recorded with who,
+   * when and through what.
+   */
+  authorized?: boolean;
+}
+
+export type NmsIntscanSaveResponse = unknown;
 
 export interface NmsExtscanFindingParams {
   client: ClientId;
@@ -32111,6 +32499,19 @@ export interface NmsDocsPdfResponse {
   bytes?: number;
   devices?: number;
 }
+
+export interface NmsBrandSummaryParams {
+  client: ClientId;
+  /** The operation's arguments, each as a query parameter. */
+  args?: Record<string, unknown>;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export type NmsBrandSummaryResponse = unknown;
 
 export interface ListToolsetsParams {
   /** How many to return (default 50; more than 200 is lowered to it). */
