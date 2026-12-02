@@ -10,7 +10,7 @@ export const VERSION_HEADER = "Metric-Sensei-Version";
 export const CLIENT_HEADER = "Metric-Sensei-Client";
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
 /** The version of this package. */
-export const SDK_VERSION = "2026.1130.1";
+export const SDK_VERSION = "2026.1130.2";
 /** Never wait longer than this for one retry, whatever Retry-After says. */
 const MAX_RETRY_WAIT_MS = 60_000;
 

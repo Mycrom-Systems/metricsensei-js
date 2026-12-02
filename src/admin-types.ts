@@ -606,6 +606,43 @@ export interface TrackingSiteInput {
   gtm_enabled?: boolean;
   gtm_data_layer?: string;
   gtm_event?: string;
+  /**
+   * Who gets the strict-region rules (visitors in the EU/EEA, the UK and Quebec: their IDs and cookies
+   * stay on, but no device matching and nothing sent to ad platforms until they say yes). region: only
+   * visitors there. all: every visitor. "off" tracks strict-region visitors fully without a consent
+   * signal; the client takes responsibility for the laws where their visitors are, so it can only be
+   * chosen by a client admin in person on the admin page, after accepting the current Terms of Service
+   * and Privacy Policy again. Setting it here is refused; a website already "off" keeps it, and choosing
+   * region or all turns it back.
+   */
+  strict_regions?: "region" | "all" | "off" | (string & {});
+  /**
+   * Our own consent banner on the website: off unless turned on. Visitors choose Accept or Reject (shown
+   * equally); the answer is kept 13 months and works like msa('consent', ...). Replaced whole when sent.
+   */
+  consent_banner?: {
+    on?: boolean;
+    /** strict: shown to visitors in strict regions only. all: shown to every visitor. */
+    where?: "strict" | "all" | (string & {});
+    position?: "bottom" | "top" | (string & {});
+    /** The banner's words. Blank uses ours. */
+    text?: string;
+    /** The Accept button's words. Blank uses ours. */
+    accept?: string;
+    /** The Reject button's words. Blank uses ours. */
+    reject?: string;
+    /** Your privacy page, an https address (optional) */
+    more_link?: string;
+    /** The privacy link's words. Blank uses ours. */
+    more_text?: string;
+    /** Colours like #1a2b3c. Blank uses ours. */
+    colours?: {
+      background?: string;
+      text?: string;
+      button?: string;
+      button_text?: string;
+    };
+  };
 }
 
 export interface TrackedSiteInput {
@@ -876,6 +913,43 @@ export interface TrackingSite {
   gtm_enabled?: boolean;
   gtm_data_layer?: string;
   gtm_event?: string;
+  /**
+   * Who gets the strict-region rules (visitors in the EU/EEA, the UK and Quebec: their IDs and cookies
+   * stay on, but no device matching and nothing sent to ad platforms until they say yes). region: only
+   * visitors there. all: every visitor. "off" tracks strict-region visitors fully without a consent
+   * signal; the client takes responsibility for the laws where their visitors are, so it can only be
+   * chosen by a client admin in person on the admin page, after accepting the current Terms of Service
+   * and Privacy Policy again. Setting it here is refused; a website already "off" keeps it, and choosing
+   * region or all turns it back.
+   */
+  strict_regions?: "region" | "all" | "off" | (string & {});
+  /**
+   * Our own consent banner on the website: off unless turned on. Visitors choose Accept or Reject (shown
+   * equally); the answer is kept 13 months and works like msa('consent', ...). Replaced whole when sent.
+   */
+  consent_banner?: {
+    on?: boolean;
+    /** strict: shown to visitors in strict regions only. all: shown to every visitor. */
+    where?: "strict" | "all" | (string & {});
+    position?: "bottom" | "top" | (string & {});
+    /** The banner's words. Blank uses ours. */
+    text?: string;
+    /** The Accept button's words. Blank uses ours. */
+    accept?: string;
+    /** The Reject button's words. Blank uses ours. */
+    reject?: string;
+    /** Your privacy page, an https address (optional) */
+    more_link?: string;
+    /** The privacy link's words. Blank uses ours. */
+    more_text?: string;
+    /** Colours like #1a2b3c. Blank uses ours. */
+    colours?: {
+      background?: string;
+      text?: string;
+      button?: string;
+      button_text?: string;
+    };
+  };
   site_id?: string;
   client?: string;
   created_at?: string;
@@ -1108,6 +1182,52 @@ export interface TrackingReport {
     submits?: number;
     browsers?: number;
   }>;
+  /**
+   * A labelled estimate of form submits (conversions) we couldn't see, shown beside the measured numbers
+   * and never added to them. Visitors tracked only in part (strict-region visitors who haven't answered
+   * the consent banner, and visitors who said no to analytics) are assumed to convert at the rate fully
+   * tracked visitors did in the same dates: their sessions times that rate, less the submits measured
+   * from them, never below zero. Visitors whose browser blocks the tag aren't in it. `method` says this
+   * in words.
+   */
+  modeled?: ModeledConversions;
+}
+
+/**
+ * A labelled estimate of form submits (conversions) we couldn't see, shown beside the measured numbers
+ * and never added to them. Visitors tracked only in part (strict-region visitors who haven't answered
+ * the consent banner, and visitors who said no to analytics) are assumed to convert at the rate fully
+ * tracked visitors did in the same dates: their sessions times that rate, less the submits measured
+ * from them, never below zero. Visitors whose browser blocks the tag aren't in it. `method` says this
+ * in words.
+ */
+export interface ModeledConversions {
+  /** The words to show beside the number */
+  label: string;
+  /**
+   * ok; none: no visitors tracked in part (conversions 0); too_few: under 200 fully tracked sessions, or
+   * no mode recorded yet (conversions null)
+   */
+  state: "ok" | "none" | "too_few" | (string & {});
+  /** The estimated form submits we couldn't see */
+  conversions: number | null;
+  /** Form submits measured in the sessions whose tracking mode is known */
+  measured: number;
+  /** Percent of sessions tracked only in part */
+  limited_share: number;
+  /** Percent of sessions whose tracking mode was recorded (older tags and days have none) */
+  covered: number;
+  /** Form submits per 100 fully tracked sessions */
+  full_rate: number;
+  modes: Array<{
+    mode: "strict_region" | "cookieless" | (string & {});
+    sessions: number;
+    measured: number;
+    expected: number;
+    unseen: number;
+  }>;
+  /** How the estimate is made */
+  method: string;
 }
 
 export type ClientId = string;
@@ -9110,6 +9230,32 @@ export interface GetTrackedSiteSetupResponse {
   note: string;
   last_seen: string | null;
   overview: Overview;
+  /** The consent banner the tag last saw on the website (websites only) */
+  consent_banner?: {
+    state: "read" | "unreadable" | "none" | "unknown" | (string & {});
+    /**
+     * The banner we read (onetrust, cookiebot, cookieyes, complianz, usercentrics, termly, osano, shopify,
+     * wordpress, tcf, gpp), else empty
+     */
+    name: string;
+    /** What the unreadable banner looked like */
+    hint: string;
+    /** When the tag last reported it (ISO), empty when unknown */
+    seen_at: string;
+    /** The line to show, empty for none and unknown */
+    note: string;
+  };
+  /**
+   * Whether the website's Google tags send cookieless pings while consent is denied (websites only),
+   * from what the tag saw in the last 14 days
+   */
+  consent_mode?: {
+    state: "advanced" | "basic" | "missing" | "not_judged" | "unknown" | (string & {});
+    /** The UTC day (YYYY-MM-DD) the deciding answer was last seen, empty when unknown */
+    seen_at: string;
+    /** The line to show, empty for not_judged and unknown */
+    note: string;
+  };
 }
 
 export interface ListTrackedSiteTestEventsParams {
@@ -10074,11 +10220,46 @@ export interface EnableSiteProxyResponse {
   netlify?: string;
   /** Vercel Routing Middleware (middleware.js) for the path. */
   vercel?: string;
+  /** Apache directives for the site's VirtualHost. */
+  apache?: string;
+  /** For a website on your own CloudFront distribution, the steps and the viewer-request function. */
+  cloudfront?: {
+    steps?: Array<string>;
+    function?: string;
+  };
+  /**
+   * Optional setups that also serve the tag's code files and forward analytics events (`tag` is the
+   * page's snippet for them). Every event then passes through your server or edge.
+   */
+  full?: {
+    tag?: string;
+    cloudflare_worker?: string;
+    nginx?: string;
+    apache?: string;
+    cloudfront?: {
+      steps?: Array<string>;
+      function?: string;
+    };
+  };
 }
 
 export interface DisableSiteProxyParams {
   client: ClientId;
   website: string;
+}
+
+export interface CheckSiteProxyParams {
+  client: ClientId;
+  website: string;
+}
+
+export interface CheckSiteProxyResponse {
+  state?: "working" | "wrong_key" | "not_reached" | "off" | "not_verified" | (string & {});
+  message?: string;
+  host?: string;
+  path?: string;
+  results?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
 }
 
 export interface LookupVisitorParams {

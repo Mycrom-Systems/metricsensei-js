@@ -9801,6 +9801,29 @@
    ]
   },
   {
+   "name": "checkSiteProxy",
+   "operation": "check_site_proxy",
+   "summary": "Check that a website's first-party proxy works",
+   "method": "POST",
+   "path": "/clients/{client}/tracked-sites/{website}/proxy/check",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    }
+   ]
+  },
+  {
    "name": "lookupVisitor",
    "operation": "lookup_visitor",
    "summary": "Everything we know about one visitor, person or household",
