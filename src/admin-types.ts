@@ -607,13 +607,13 @@ export interface TrackingSiteInput {
   gtm_data_layer?: string;
   gtm_event?: string;
   /**
-   * Who gets the strict-region rules (visitors in the EU/EEA, the UK and Quebec: their IDs and cookies
-   * stay on, but no device matching and nothing sent to ad platforms until they say yes). region: only
-   * visitors there. all: every visitor. "off" tracks strict-region visitors fully without a consent
-   * signal; the client takes responsibility for the laws where their visitors are, so it can only be
-   * chosen by a client admin in person on the admin page, after accepting the current Terms of Service
-   * and Privacy Policy again. Setting it here is refused; a website already "off" keeps it, and choosing
-   * region or all turns it back.
+   * Who gets the strict-region rules (visitors in the EU/EEA, the UK, Switzerland and Quebec: their IDs
+   * and cookies stay on, but no device matching and nothing sent to ad platforms until they say yes).
+   * region: only visitors there. all: every visitor. "off" tracks strict-region visitors fully without a
+   * consent signal; the client takes responsibility for the laws where their visitors are, so it can
+   * only be chosen by a client admin in person on the admin page, after accepting the current Terms of
+   * Service and Privacy Policy again. Setting it here is refused; a website already "off" keeps it, and
+   * choosing region or all turns it back.
    */
   strict_regions?: "region" | "all" | "off" | (string & {});
   /**
@@ -914,13 +914,13 @@ export interface TrackingSite {
   gtm_data_layer?: string;
   gtm_event?: string;
   /**
-   * Who gets the strict-region rules (visitors in the EU/EEA, the UK and Quebec: their IDs and cookies
-   * stay on, but no device matching and nothing sent to ad platforms until they say yes). region: only
-   * visitors there. all: every visitor. "off" tracks strict-region visitors fully without a consent
-   * signal; the client takes responsibility for the laws where their visitors are, so it can only be
-   * chosen by a client admin in person on the admin page, after accepting the current Terms of Service
-   * and Privacy Policy again. Setting it here is refused; a website already "off" keeps it, and choosing
-   * region or all turns it back.
+   * Who gets the strict-region rules (visitors in the EU/EEA, the UK, Switzerland and Quebec: their IDs
+   * and cookies stay on, but no device matching and nothing sent to ad platforms until they say yes).
+   * region: only visitors there. all: every visitor. "off" tracks strict-region visitors fully without a
+   * consent signal; the client takes responsibility for the laws where their visitors are, so it can
+   * only be chosen by a client admin in person on the admin page, after accepting the current Terms of
+   * Service and Privacy Policy again. Setting it here is refused; a website already "off" keeps it, and
+   * choosing region or all turns it back.
    */
   strict_regions?: "region" | "all" | "off" | (string & {});
   /**
