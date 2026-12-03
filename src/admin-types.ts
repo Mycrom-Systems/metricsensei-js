@@ -94,7 +94,7 @@ export interface Overview {
   trend?: {
     key: string;
     label: string;
-    interval: "hour" | "day" | "week" | "month" | (string & {});
+    interval: "minute" | "hour" | "day" | "week" | "month" | (string & {});
     format?: "number" | "money" | "percent" | "duration" | "text" | (string & {});
     series: Array<{
       key: string;
@@ -112,6 +112,15 @@ export interface Overview {
     level: "error" | "warning" | "info" | (string & {});
     count?: number;
     opens?: string;
+  }>;
+  lists?: Array<{
+    key: string;
+    label: string;
+    count_label: string;
+    rows: Array<{
+      value: string;
+      count: number;
+    }>;
   }>;
   next_steps: Array<{
     text: string;
@@ -4155,10 +4164,9 @@ export interface SaveDataSource_klaviyo {
   allowed?: Record<string, Array<string> | null> | null;
   /**
    * Connect Klaviyo: it installs our Klaviyo app in the account. One data source is one Klaviyo account,
-   * and it can be limited to kinds of data (for example reports only, no personal data). Accounts that
-   * can't install the app can paste a private API key instead (Klaviyo > Settings > API keys); a
-   * read-only key can't make changes. An object, or its JSON as a string. Stored encrypted and never
-   * returned.
+   * and it imports the whole account. Accounts that can't install the app can paste a private API key
+   * instead (Klaviyo > Settings > API keys); a read-only key can't make changes. An object, or its JSON
+   * as a string. Stored encrypted and never returned.
    */
   credentials?: {
     type: "klaviyo_oauth" | (string & {});
@@ -5401,6 +5409,11 @@ export interface GetAgencyServiceRollupParams {
   service: "analytics" | "attribution" | "seo" | "calls" | "conversions" | "optimizer" | "adplanner" | "nms" | "mapper" | "dashboards" | "sources";
   /** The period, compared with the one before. */
   days?: 7 | 28 | 90;
+  /**
+   * summary (the period's numbers) or realtime (the last 30 minutes; Analytics, Attribution and Call
+   * Tracking only).
+   */
+  view?: "summary" | "realtime";
   /** Only clients with this label. */
   label?: string;
   /** Comma-separated client IDs to narrow to (at most 50). */
@@ -5415,7 +5428,10 @@ export interface GetAgencyServiceRollupParams {
 export interface GetAgencyServiceRollupResponse {
   service: string;
   label: string;
+  view?: "summary" | "realtime" | (string & {});
   days: number;
+  /** The realtime window in minutes (view=realtime only). */
+  minutes?: number;
   scope: Record<string, unknown>;
   state: "ok" | "empty" | "partial" | "failed" | (string & {});
   partial: boolean;
@@ -5434,6 +5450,16 @@ export interface GetAgencyServiceRollupResponse {
   }>;
   attention: Array<Record<string, unknown>>;
   trend?: Record<string, unknown>;
+  /** Top lists added up across clients (view=realtime only). */
+  lists?: Array<{
+    key: string;
+    label: string;
+    count_label: string;
+    rows: Array<{
+      value: string;
+      count: number;
+    }>;
+  }>;
 }
 
 export interface RunAgencyServiceActionParams {
@@ -6240,6 +6266,36 @@ export interface GetShopifyThemeEmbedResponse {
   /** Shopify's link to allow reading themes */
   approve?: string | null;
   message?: string;
+}
+
+export interface GetShopifyCustomPixelParams {
+  client: ClientId;
+  /** The data source's name. */
+  data_source: Name;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetShopifyCustomPixelResponse {
+  status: "ready" | "our_app" | "not_signed_in" | "no_website" | "service_off" | "unavailable" | (string & {});
+  message: string;
+  /** The pixel's code to paste */
+  code: string | null;
+  /** The pixel's version */
+  version: string;
+  /** The tracked website the pixel sends to */
+  site_id: string | null;
+  /** That website's domain */
+  domain: string | null;
+  /** The services the pixel sends for */
+  services: Array<"attribution" | "analytics" | (string & {})>;
+  /** The name to give the pixel in Shopify */
+  pixel_name: string;
+  /** The store's Customer events settings page in Shopify's admin */
+  customer_events_url: string | null;
 }
 
 export interface GetBlazeoWebhookParams {
@@ -7658,7 +7714,8 @@ export interface SetDataSourceCustomerMatchParams {
   client: ClientId;
   /** The data source's name. */
   data_source: Name;
-  not_eligible: boolean;
+  terms?: "accepted" | "not_eligible" | "";
+  not_eligible?: boolean;
 }
 
 export type SetDataSourceCustomerMatchResponse = Record<string, unknown>;
@@ -9108,7 +9165,7 @@ export interface GetWebsitesOverviewResponse {
   trend?: {
     key: string;
     label: string;
-    interval: "hour" | "day" | "week" | "month" | (string & {});
+    interval: "minute" | "hour" | "day" | "week" | "month" | (string & {});
     format?: "number" | "money" | "percent" | "duration" | "text" | (string & {});
     series: Array<{
       key: string;
@@ -9126,6 +9183,15 @@ export interface GetWebsitesOverviewResponse {
     level: "error" | "warning" | "info" | (string & {});
     count?: number;
     opens?: string;
+  }>;
+  lists?: Array<{
+    key: string;
+    label: string;
+    count_label: string;
+    rows: Array<{
+      value: string;
+      count: number;
+    }>;
   }>;
   next_steps: Array<{
     text: string;
@@ -13888,6 +13954,27 @@ export interface TestOptimizerPageSpeedParams {
 
 export type TestOptimizerPageSpeedResponse = Record<string, unknown>;
 
+export interface GetOptimizerRivalSpeedParams {
+  client: ClientId;
+  /** The website's ID in Website Optimizer, from List a client's websites in Website Optimizer. */
+  website: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export type GetOptimizerRivalSpeedResponse = Record<string, unknown>;
+
+export interface CompareOptimizerRivalSpeedParams {
+  client: ClientId;
+  /** The website's ID in Website Optimizer, from List a client's websites in Website Optimizer. */
+  website: string;
+}
+
+export type CompareOptimizerRivalSpeedResponse = Record<string, unknown>;
+
 export interface ListOptimizerFixesParams {
   client: ClientId;
   /** The website's ID in Website Optimizer, from List a client's websites in Website Optimizer. */
@@ -17013,6 +17100,7 @@ export type SeoListProjectsResponse = Array<{
     weekly_email?: boolean;
     site_link_watch?: boolean;
     ai_demand?: boolean;
+    broken_links?: boolean;
   };
   brand?: string;
   business?: {
@@ -17158,6 +17246,7 @@ export interface SeoGetProjectResponse {
     weekly_email?: boolean;
     site_link_watch?: boolean;
     ai_demand?: boolean;
+    broken_links?: boolean;
   };
   brand?: string;
   business?: {
@@ -17531,7 +17620,9 @@ export interface SeoOverviewResponse {
   /**
    * What to do next, best first, from stored data only: striking_distance (a keyword on positions 4-20),
    * map_pack (the map shows for the search without the business), feature (a featured snippet or People
-   * also ask box to win) or audit (the latest audit's worst error). `value` is the estimated monthly
+   * also ask box to win), easy_win (a keyword not on page one that looks hard but has forum or Q&A
+   * results ranking) broken_linked_page (a page other sites link to that is broken now, `url`, value =
+   * the sites linking to it) or audit (the latest audit's worst error). `value` is the estimated monthly
    * click value in whole dollars, from the market's own searches and cost per click (0 with
    * `value_known` false while a city or region market's searches haven't been read; for audit, its page
    * count); `now` says where things stand in words.
@@ -17540,7 +17631,7 @@ export interface SeoOverviewResponse {
     feature?: string;
     keyword?: string;
     keyword_id?: string;
-    kind: "striking_distance" | "map_pack" | "feature" | "audit" | (string & {});
+    kind: "striking_distance" | "map_pack" | "feature" | "easy_win" | "broken_linked_page" | "audit" | (string & {});
     position?: number | null;
     rule?: string;
     text: string;
@@ -17587,6 +17678,7 @@ export interface SeoOverviewResponse {
       weekly_email?: boolean;
       site_link_watch?: boolean;
       ai_demand?: boolean;
+      broken_links?: boolean;
     };
     brand?: string;
     business?: {
@@ -17814,6 +17906,7 @@ export interface SeoCreateProjectResponse {
     weekly_email?: boolean;
     site_link_watch?: boolean;
     ai_demand?: boolean;
+    broken_links?: boolean;
   };
   brand?: string;
   business?: {
@@ -17956,6 +18049,7 @@ export interface SeoUpdateProjectResponse {
     weekly_email?: boolean;
     site_link_watch?: boolean;
     ai_demand?: boolean;
+    broken_links?: boolean;
   };
   brand?: string;
   business?: {
@@ -18353,6 +18447,13 @@ export interface SeoListKeywordsResponse {
     }>;
     /** The day AI demand was last filled. */
     ai_volume_at?: string;
+    /**
+     * An easy win: hard on paper (difficulty 50 or more), but forum or Q&A results rank for it, so Google
+     * may not have a strong answer yet.
+     */
+    easy_win?: boolean;
+    /** Why it is an easy win, in words; empty when it isn't. */
+    easy_win_why?: string;
   }>;
   next_cursor: string | null;
 }
@@ -18395,6 +18496,13 @@ export interface SeoListKeywordsItem {
   }>;
   /** The day AI demand was last filled. */
   ai_volume_at?: string;
+  /**
+   * An easy win: hard on paper (difficulty 50 or more), but forum or Q&A results rank for it, so Google
+   * may not have a strong answer yet.
+   */
+  easy_win?: boolean;
+  /** Why it is an easy win, in words; empty when it isn't. */
+  easy_win_why?: string;
 }
 
 export interface SeoTrackKeywordsParams {
@@ -18833,6 +18941,13 @@ export type SeoKeywordOverviewResponse = Array<{
     volume: number | null;
   }>;
   volume: number | null;
+  /**
+   * An easy win: hard on paper (difficulty 50 or more), but forum or Q&A results rank for it, so Google
+   * may not have a strong answer yet.
+   */
+  easy_win?: boolean;
+  /** Why it is an easy win, in words; empty when it isn't. */
+  easy_win_why?: string;
 }> | {
   action: string;
   confirm_required: true;
@@ -18951,6 +19066,11 @@ export interface SeoKeywordIdeasParams {
   include?: Array<string>;
   /** Leave out keywords containing any of these words or phrases (whole words). */
   exclude?: Array<string>;
+  /**
+   * True: only easy wins, keywords that look hard (difficulty 50 or more) but have forum or Q&A results
+   * on their page, so Google may not have a strong answer yet.
+   */
+  easy_win?: boolean;
   /** Most rows to return. */
   limit?: number;
   /** DataForSEO location code (2840 = United States); default the project's */
@@ -18976,6 +19096,13 @@ export type SeoKeywordIdeasResponse = Array<{
     volume: number | null;
   }>;
   volume: number | null;
+  /**
+   * An easy win: hard on paper (difficulty 50 or more), but forum or Q&A results rank for it, so Google
+   * may not have a strong answer yet.
+   */
+  easy_win?: boolean;
+  /** Why it is an easy win, in words; empty when it isn't. */
+  easy_win_why?: string;
 }> | {
   action: string;
   confirm_required: true;
@@ -19103,6 +19230,13 @@ export type SeoRankedKeywordsResponse = Array<{
   }>;
   url: string;
   volume: number | null;
+  /**
+   * An easy win: hard on paper (difficulty 50 or more), but forum or Q&A results rank for it, so Google
+   * may not have a strong answer yet.
+   */
+  easy_win?: boolean;
+  /** Why it is an easy win, in words; empty when it isn't. */
+  easy_win_why?: string;
 }> | {
   action: string;
   confirm_required: true;
@@ -19212,6 +19346,13 @@ export type SeoKeywordGapResponse = Array<{
   volume: number | null;
   your_position: number;
   your_url: string;
+  /**
+   * An easy win: hard on paper (difficulty 50 or more), but forum or Q&A results rank for it, so Google
+   * may not have a strong answer yet.
+   */
+  easy_win?: boolean;
+  /** Why it is an easy win, in words; empty when it isn't. */
+  easy_win_why?: string;
 }> | {
   action: string;
   confirm_required: true;
@@ -19587,6 +19728,19 @@ export type SeoBrokenBacklinksResponse = Array<{
   referring_domains: number;
   best_authority: number | null;
   from: Array<string>;
+  /** The status the page answered when we opened it (after redirects); 0 when it couldn't be opened. */
+  now_status?: number;
+  /** Where its redirects end (empty when it doesn't redirect). */
+  final_url?: string;
+  /**
+   * broken: still doesn't load; home_redirect: sends visitors to the home page; redirected: redirects to
+   * a live page (fixed); loads: loads again (fixed); unknown: couldn't be opened just now.
+   */
+  verdict?: "broken" | "home_redirect" | "redirected" | "loads" | "unknown" | (string & {});
+  /** What to do, in words. */
+  fix?: string;
+  /** True when the page still needs fixing (broken or home_redirect). */
+  todo?: boolean;
 }> | {
   action: string;
   confirm_required: true;
@@ -19596,6 +19750,150 @@ export type SeoBrokenBacklinksResponse = Array<{
   /** Lookups this call would use. */
   paid_lookups: number;
 };
+
+export interface SeoBrokenLinkedPagesParams {
+  client: ClientId;
+  /** The SEO project (one website); seo_list_projects lists them */
+  project_id?: string;
+  /** The website, instead of project_id */
+  site_id?: string;
+  /** YYYY-MM (default: the latest check) */
+  month?: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface SeoBrokenLinkedPagesResponse {
+  /** The month checked (YYYY-MM); null before the first check. */
+  month: string | null;
+  /** When the pages were last opened (UTC). */
+  checked_at: string | null;
+  /**
+   * Pages other sites link to that the backlinks index saw broken, still-broken ones first, then by
+   * linking sites.
+   */
+  pages: Array<{
+    to_url: string;
+    /** The status the backlinks index last saw. */
+    status: number | null;
+    backlinks: number;
+    referring_domains: number;
+    best_authority: number | null;
+    from: Array<string>;
+    /** The status the page answered when we opened it (after redirects); 0 when it couldn't be opened. */
+    now_status: number;
+    /** Where its redirects end (empty when it doesn't redirect). */
+    final_url: string;
+    /**
+     * broken: still doesn't load; home_redirect: sends visitors to the home page; redirected: redirects to
+     * a live page (fixed); loads: loads again (fixed); unknown: couldn't be opened just now.
+     */
+    verdict: "broken" | "home_redirect" | "redirected" | "loads" | "unknown" | (string & {});
+    /** What to do, in words. */
+    fix: string;
+    /** True when the page still needs fixing (broken or home_redirect). */
+    todo: boolean;
+  }>;
+  /** Pages still to fix. */
+  todo: number;
+  /** Pages that load again or redirect to a live page. */
+  fixed: number;
+  /** Pages that couldn't be opened just now. */
+  unknown: number;
+}
+
+export interface SeoSpeedRivalsParams {
+  client: ClientId;
+  /** The SEO project (one website); seo_list_projects lists them */
+  project_id?: string;
+  /** The website, instead of project_id */
+  site_id?: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface SeoSpeedRivalsResponse {
+  project_id: string;
+  /** The project's website. */
+  domain: string;
+  /** Up to 3 keywords, most valuable first. */
+  keywords: Array<{
+    keyword: string;
+    keyword_id: string;
+    /** The market. */
+    location_code: number;
+    /** desktop or mobile: which results were read. */
+    device: string;
+    /** The day of the rank check (YYYY-MM-DD). */
+    day: string;
+    /** The website's place. */
+    position: number;
+    /** The website's ranking page. */
+    url: string;
+    /** Estimated monthly click value in whole dollars; null while the market's searches aren't read. */
+    value: number | null;
+    /** The pages ranking above it in the top 10, best first. */
+    above: Array<{
+      /** Its place in the results. */
+      position: number | null;
+      /** The page's address. */
+      url: string;
+      /** The website it is on. */
+      domain: string;
+    }>;
+  }>;
+}
+
+export interface SeoCheckBrokenLinkedPagesParams {
+  client: ClientId;
+  /** The SEO project (one website); seo_list_projects lists them */
+  project_id: string;
+}
+
+export interface SeoCheckBrokenLinkedPagesResponse {
+  /** The month checked (YYYY-MM); null before the first check. */
+  month: string | null;
+  /** When the pages were last opened (UTC). */
+  checked_at: string | null;
+  /**
+   * Pages other sites link to that the backlinks index saw broken, still-broken ones first, then by
+   * linking sites.
+   */
+  pages: Array<{
+    to_url: string;
+    /** The status the backlinks index last saw. */
+    status: number | null;
+    backlinks: number;
+    referring_domains: number;
+    best_authority: number | null;
+    from: Array<string>;
+    /** The status the page answered when we opened it (after redirects); 0 when it couldn't be opened. */
+    now_status: number;
+    /** Where its redirects end (empty when it doesn't redirect). */
+    final_url: string;
+    /**
+     * broken: still doesn't load; home_redirect: sends visitors to the home page; redirected: redirects to
+     * a live page (fixed); loads: loads again (fixed); unknown: couldn't be opened just now.
+     */
+    verdict: "broken" | "home_redirect" | "redirected" | "loads" | "unknown" | (string & {});
+    /** What to do, in words. */
+    fix: string;
+    /** True when the page still needs fixing (broken or home_redirect). */
+    todo: boolean;
+  }>;
+  /** Pages still to fix. */
+  todo: number;
+  /** Pages that load again or redirect to a live page. */
+  fixed: number;
+  /** Pages that couldn't be opened just now. */
+  unknown: number;
+}
 
 export interface SeoBacklinkGapParams {
   client: ClientId;
@@ -24760,7 +25058,7 @@ export interface NmsOverviewResponse {
   trend?: {
     key: string;
     label: string;
-    interval: "hour" | "day" | "week" | "month" | (string & {});
+    interval: "minute" | "hour" | "day" | "week" | "month" | (string & {});
     format?: "number" | "money" | "percent" | "duration" | "text" | (string & {});
     series: Array<{
       key: string;
@@ -24778,6 +25076,15 @@ export interface NmsOverviewResponse {
     level: "error" | "warning" | "info" | (string & {});
     count?: number;
     opens?: string;
+  }>;
+  lists?: Array<{
+    key: string;
+    label: string;
+    count_label: string;
+    rows: Array<{
+      value: string;
+      count: number;
+    }>;
   }>;
   next_steps: Array<{
     text: string;

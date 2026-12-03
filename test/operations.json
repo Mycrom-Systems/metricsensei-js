@@ -1264,6 +1264,12 @@
      "sample": 7
     },
     {
+     "key": "view",
+     "wire": "view",
+     "where": "query",
+     "sample": "summary"
+    },
+    {
      "key": "label",
      "wire": "label",
      "where": "query",
@@ -2740,6 +2746,35 @@
      "wire": "check",
      "where": "query",
      "sample": true
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getShopifyCustomPixel",
+   "operation": "get_shopify_custom_pixel",
+   "summary": "The Metric Sensei custom pixel for a Shopify store on its own custom app",
+   "method": "GET",
+   "path": "/clients/{client}/data-sources/{data_source}/shopify-tracking/custom-pixel",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "data_source",
+     "wire": "data_source",
+     "where": "path",
+     "sample": "data_source-1"
     },
     {
      "key": "fields",
@@ -5411,7 +5446,7 @@
   {
    "name": "setDataSourceCustomerMatch",
    "operation": "set_data_source_customer_match",
-   "summary": "Mark a client as not eligible for Customer Match",
+   "summary": "Save a client's Customer Match choice",
    "method": "PUT",
    "path": "/clients/{client}/data-sources/{data_source}/customer-match",
    "takesKey": false,
@@ -5428,6 +5463,12 @@
      "wire": "data_source",
      "where": "path",
      "sample": "data_source-1"
+    },
+    {
+     "key": "terms",
+     "wire": "terms",
+     "where": "body",
+     "sample": "accepted"
     },
     {
      "key": "not_eligible",
@@ -18336,6 +18377,58 @@
    ]
   },
   {
+   "name": "getOptimizerRivalSpeed",
+   "operation": "get_optimizer_rival_speed",
+   "summary": "Compare speed with the pages ranking above you",
+   "method": "GET",
+   "path": "/clients/{client}/optimizer/sites/{website}/speed/rivals",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "compareOptimizerRivalSpeed",
+   "operation": "compare_optimizer_rival_speed",
+   "summary": "Compare speed with the pages above you now",
+   "method": "POST",
+   "path": "/clients/{client}/optimizer/sites/{website}/speed/rivals",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    }
+   ]
+  },
+  {
    "name": "listOptimizerFixes",
    "operation": "list_optimizer_fixes",
    "summary": "List the fixes applied to a website",
@@ -27024,6 +27117,12 @@
      ]
     },
     {
+     "key": "easy_win",
+     "wire": "easy_win",
+     "where": "body",
+     "sample": true
+    },
+    {
      "key": "limit",
      "wire": "limit",
      "where": "body",
@@ -27888,6 +27987,105 @@
      "wire": "confirm",
      "where": "body",
      "sample": true
+    }
+   ]
+  },
+  {
+   "name": "seoBrokenLinkedPages",
+   "operation": "seo_broken_linked_pages",
+   "summary": "Broken linked pages",
+   "method": "GET",
+   "path": "/clients/{client}/seo/broken-linked-pages",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "project_id",
+     "wire": "project_id",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "site_id",
+     "wire": "site_id",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "month",
+     "wire": "month",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "seoSpeedRivals",
+   "operation": "seo_speed_rivals",
+   "summary": "Pages above you",
+   "method": "GET",
+   "path": "/clients/{client}/seo/speed-rivals",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "project_id",
+     "wire": "project_id",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "site_id",
+     "wire": "site_id",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "seoCheckBrokenLinkedPages",
+   "operation": "seo_check_broken_linked_pages",
+   "summary": "Check broken linked pages again",
+   "method": "POST",
+   "path": "/clients/{client}/seo/check-broken-linked-pages",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "project_id",
+     "wire": "project_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
