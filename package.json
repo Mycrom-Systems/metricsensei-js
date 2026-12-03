@@ -1,6 +1,6 @@
 {
   "name": "@metricsensei/sdk",
-  "version": "2026.1130.5",
+  "version": "2026.1203.0",
   "description": "Metric Sensei for JavaScript and TypeScript: the Admin API and the API/MCP Gateway.",
   "license": "MIT",
   "author": "Mycrom Systems",

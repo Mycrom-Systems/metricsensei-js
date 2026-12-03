@@ -24779,6 +24779,53 @@
    "listKey": null
   },
   {
+   "name": "getConversionMatchHealth",
+   "operation": "get_conversion_match_health",
+   "summary": "Get how each ad platform took the conversions sent",
+   "method": "GET",
+   "path": "/clients/{client}/conversions/match-health",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "days",
+     "wire": "days",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "platform",
+     "wire": "platform",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "rule",
+     "wire": "rule",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "quality",
+     "wire": "quality",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "getConversionsSummary",
    "operation": "get_conversions_summary",
    "summary": "Get a client's offline conversions summary",

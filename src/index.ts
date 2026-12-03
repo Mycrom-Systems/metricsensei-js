@@ -24,7 +24,7 @@ export type * as AdminTypes from "./admin-types.ts";
 export type * as GatewayTypes from "./gateway-types.ts";
 
 /** The version of the Admin API this SDK was generated for. */
-export const ADMIN_API_VERSION = "2026-11-30";
+export const ADMIN_API_VERSION = "2026-12-03";
 /** The version of the API/MCP Gateway this SDK was generated for. */
 export const GATEWAY_API_VERSION = "2026-11-21";
 
