@@ -17448,6 +17448,9 @@ export interface SeoOverviewResponse {
       position?: number;
     };
     gsc_checked?: boolean;
+    outs?: number;
+    checks?: number;
+    avg?: boolean;
     health?: number | null;
     holding?: Array<{
       where?: string;
@@ -17512,6 +17515,8 @@ export interface SeoOverviewResponse {
       depth?: number;
       map?: number;
       panel?: boolean;
+      avg?: boolean;
+      today?: number | null;
     }>;
     stars?: number | null;
     text: string;
@@ -22553,6 +22558,9 @@ export interface SeoAlertsResponse {
       position?: number;
     };
     gsc_checked?: boolean;
+    outs?: number;
+    checks?: number;
+    avg?: boolean;
     health?: number | null;
     holding?: Array<{
       where?: string;
@@ -22617,6 +22625,8 @@ export interface SeoAlertsResponse {
       depth?: number;
       map?: number;
       panel?: boolean;
+      avg?: boolean;
+      today?: number | null;
     }>;
     stars?: number | null;
     text: string;
