@@ -7,7 +7,7 @@ The official SDK for the two Metric Sensei APIs:
 - the **API/MCP Gateway** (`GatewayClient`): a client's connected data, read through tools.
 
 It is generated from the APIs' own contracts (Admin API 2026-12-03, gateway
-2026-11-21), so every operation has a method named after it (`list_clients` is
+2026-12-05), so every operation has a method named after it (`list_clients` is
 `listClients`), and it pins those versions so an API change never surprises your code. It uses the
 built-in `fetch` and has no dependencies. On **Node.js 22, 24 and 26** it loads both ways, as an ES module
 (`import`) and as CommonJS (`require`), and signs with Node's own `crypto`; it also runs on Deno, Bun and edge

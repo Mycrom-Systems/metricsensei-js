@@ -2119,7 +2119,7 @@ export interface Connection {
 
 export interface DataSource {
   name?: string;
-  type?: "google" | "shopify" | "meta" | "wordpress" | "callrail" | "microsoft_ads" | "microsoft_365" | "bing_webmaster" | "supermetrics" | "blazeo" | "salesforce" | "mntn" | "clarity" | "vimeo" | "wistia" | "tiktok_ads" | "tiktok" | "x" | "linkedin_ads" | "pinterest_ads" | "snapchat_ads" | "reddit_ads" | "ringcentral" | "netsuite" | "quickbooks" | "hubspot" | "snapfulfil" | "techship" | "nuorder" | "repspark" | "neos" | "faire" | "mailchimp" | "gorgias" | "formstack" | "loop" | "cox_automotive" | "klaviyo" | "amazon_seller" | "walmart" | "target_plus" | "amazon_ads" | "walmart_ads" | "mirakl_connect" | "mirakl_seller" | "custom_data" | "email_inbox" | "file_import" | "file_drop" | "chat_webhook" | (string & {});
+  type?: "google" | "shopify" | "meta" | "wordpress" | "callrail" | "microsoft_ads" | "microsoft_365" | "bing_webmaster" | "supermetrics" | "blazeo" | "salesforce" | "mntn" | "clarity" | "vimeo" | "wistia" | "tiktok_ads" | "tiktok" | "x" | "linkedin_ads" | "pinterest_ads" | "snapchat_ads" | "reddit_ads" | "ringcentral" | "netsuite" | "quickbooks" | "hubspot" | "snapfulfil" | "techship" | "nuorder" | "repspark" | "neos" | "faire" | "mailchimp" | "gorgias" | "formstack" | "loop" | "cox_automotive" | "klaviyo" | "amazon_seller" | "walmart" | "tiktok_shop" | "target_plus" | "amazon_ads" | "walmart_ads" | "mirakl_connect" | "mirakl_seller" | "custom_data" | "email_inbox" | "file_import" | "file_drop" | "chat_webhook" | (string & {});
   label?: string;
   description?: string;
   auth_type?: string;
@@ -3372,8 +3372,8 @@ export interface SaveDataSource_linkedin_ads {
 
 /**
  * Connected only with Pinterest's sign-in (`start_data_source_sign_in`; send `conversions: true` there
- * to also let Offline Conversions send to it); this operation changes its label, description and
- * `allowed`.
+ * to also let Offline Conversions send to it, and `catalogs: true` to let Product Manager read and fix
+ * its catalogs); this operation changes its label, description and `allowed`.
  */
 export interface SaveDataSource_pinterest_ads {
   /** The kind of account. Can't change later. */
@@ -4262,6 +4262,30 @@ export interface SaveDataSource_walmart {
     client_secret: string;
     [key: string]: unknown;
   } | string;
+}
+
+/**
+ * Connected only with Connect TikTok Shop (`start_data_source_sign_in`: the seller account's owner or
+ * an admin approves; products only, never orders); this operation changes its label, description and
+ * `allowed`.
+ */
+export interface SaveDataSource_tiktok_shop {
+  /** The kind of account. Can't change later. */
+  type: "tiktok_shop" | (string & {});
+  /** A display name, for example "Agency Google account". */
+  label?: string;
+  description?: string;
+  /**
+   * Which accounts and properties each service may reach through this data source. Maps a service (ga4,
+   * ads, gtm, gsc, gbp, merchant, adsense, datamanager, meta_ads, callrail, microsoft_ads,
+   * bing_webmaster, supermetrics, salesforce, mntn, netsuite, hubspot, snapfulfil, techship, mailchimp,
+   * gorgias, klaviyo, amazon_seller, ...) to a list of items written "level:id", for example `{"ga4":
+   * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
+   * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
+   * out may reach everything. Leave the field out to keep the current choice. List the choices with
+   * `list_data_source_scope_choices`.
+   */
+  allowed?: Record<string, Array<string> | null> | null;
 }
 
 /**
@@ -6044,7 +6068,7 @@ export interface SaveDataSourceParams {
   /** The data source's name. */
   data_source: Name;
   /** The request body. */
-  body: SaveDataSource_google | SaveDataSource_shopify | SaveDataSource_meta | SaveDataSource_wordpress | SaveDataSource_callrail | SaveDataSource_microsoft_ads | SaveDataSource_microsoft_365 | SaveDataSource_bing_webmaster | SaveDataSource_supermetrics | SaveDataSource_blazeo | SaveDataSource_salesforce | SaveDataSource_mntn | SaveDataSource_clarity | SaveDataSource_vimeo | SaveDataSource_wistia | SaveDataSource_tiktok_ads | SaveDataSource_tiktok | SaveDataSource_x | SaveDataSource_linkedin_ads | SaveDataSource_pinterest_ads | SaveDataSource_snapchat_ads | SaveDataSource_reddit_ads | SaveDataSource_ringcentral | SaveDataSource_netsuite | SaveDataSource_quickbooks | SaveDataSource_hubspot | SaveDataSource_snapfulfil | SaveDataSource_techship | SaveDataSource_nuorder | SaveDataSource_repspark | SaveDataSource_neos | SaveDataSource_faire | SaveDataSource_mailchimp | SaveDataSource_gorgias | SaveDataSource_formstack | SaveDataSource_loop | SaveDataSource_cox_automotive | SaveDataSource_klaviyo | SaveDataSource_amazon_seller | SaveDataSource_walmart | SaveDataSource_target_plus | SaveDataSource_amazon_ads | SaveDataSource_walmart_ads | SaveDataSource_mirakl_connect | SaveDataSource_mirakl_seller | SaveDataSource_custom_data | SaveDataSource_email_inbox | SaveDataSource_file_import | SaveDataSource_file_drop | SaveDataSource_chat_webhook;
+  body: SaveDataSource_google | SaveDataSource_shopify | SaveDataSource_meta | SaveDataSource_wordpress | SaveDataSource_callrail | SaveDataSource_microsoft_ads | SaveDataSource_microsoft_365 | SaveDataSource_bing_webmaster | SaveDataSource_supermetrics | SaveDataSource_blazeo | SaveDataSource_salesforce | SaveDataSource_mntn | SaveDataSource_clarity | SaveDataSource_vimeo | SaveDataSource_wistia | SaveDataSource_tiktok_ads | SaveDataSource_tiktok | SaveDataSource_x | SaveDataSource_linkedin_ads | SaveDataSource_pinterest_ads | SaveDataSource_snapchat_ads | SaveDataSource_reddit_ads | SaveDataSource_ringcentral | SaveDataSource_netsuite | SaveDataSource_quickbooks | SaveDataSource_hubspot | SaveDataSource_snapfulfil | SaveDataSource_techship | SaveDataSource_nuorder | SaveDataSource_repspark | SaveDataSource_neos | SaveDataSource_faire | SaveDataSource_mailchimp | SaveDataSource_gorgias | SaveDataSource_formstack | SaveDataSource_loop | SaveDataSource_cox_automotive | SaveDataSource_klaviyo | SaveDataSource_amazon_seller | SaveDataSource_walmart | SaveDataSource_tiktok_shop | SaveDataSource_target_plus | SaveDataSource_amazon_ads | SaveDataSource_walmart_ads | SaveDataSource_mirakl_connect | SaveDataSource_mirakl_seller | SaveDataSource_custom_data | SaveDataSource_email_inbox | SaveDataSource_file_import | SaveDataSource_file_drop | SaveDataSource_chat_webhook;
 }
 
 export type SaveDataSourceResponse = DataSource;
@@ -26134,6 +26158,8 @@ export interface NmsScanFindingsResponse {
     triage_until?: string;
     attacked_at?: number;
     attacked_count?: number;
+    why?: string;
+    fix?: string;
   }>;
   open?: {
     critical?: number;

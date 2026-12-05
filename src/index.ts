@@ -26,7 +26,7 @@ export type * as GatewayTypes from "./gateway-types.ts";
 /** The version of the Admin API this SDK was generated for. */
 export const ADMIN_API_VERSION = "2026-12-03";
 /** The version of the API/MCP Gateway this SDK was generated for. */
-export const GATEWAY_API_VERSION = "2026-11-21";
+export const GATEWAY_API_VERSION = "2026-12-05";
 
 /** Options for both APIs behind one sign-in. */
 export interface MetricSenseiOptions extends Omit<ClientOptions, "baseUrl" | "version"> {
