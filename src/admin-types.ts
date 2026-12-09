@@ -387,6 +387,23 @@ export interface Profile {
   authenticator_app?: boolean;
   /** You can sign in with a passkey. */
   passkey_sign_in?: boolean;
+  /**
+   * When your password was set and when it expires (passwords expire a year after they are set once
+   * expiry is switched on). Empty for company or social sign-in.
+   */
+  password?: {
+    /** When the password was set (ISO 8601); empty when unknown. */
+    set_at?: string;
+    /** When it expires (ISO 8601); empty when unknown. */
+    expires_at?: string;
+    /** Whole days until it expires; null when unknown. */
+    days_left?: number | null;
+    expired?: boolean;
+    /** It expires within 14 days. */
+    warn?: boolean;
+    /** Passwords expire on this platform. */
+    expiry_on?: boolean;
+  };
   created_at?: string;
   /** Your time zone for the admin page (IANA name); empty means automatic. */
   time_zone?: string;
@@ -685,7 +702,10 @@ export interface TrackedSiteInput {
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
-   * name for the same thing and always equals it.
+   * name for the same thing and always equals it. Marketplaces and wholesale platforms (amazon_seller,
+   * walmart, target_plus, mirakl_connect, mirakl_seller, faire, nuorder, repspark) belong to the whole
+   * client and can't be newly linked to a website; a link saved before may be sent back unchanged and is
+   * ignored.
    */
   links?: Record<string, {
     /** The data source's name */
@@ -725,7 +745,10 @@ export interface TrackedSite {
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
-   * name for the same thing and always equals it.
+   * name for the same thing and always equals it. Marketplaces and wholesale platforms (amazon_seller,
+   * walmart, target_plus, mirakl_connect, mirakl_seller, faire, nuorder, repspark) belong to the whole
+   * client and can't be newly linked to a website; a link saved before may be sent back unchanged and is
+   * ignored.
    */
   links?: Record<string, {
     /** The data source's name */
@@ -9156,7 +9179,10 @@ export interface CreateTrackedSiteParams {
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
-   * name for the same thing and always equals it.
+   * name for the same thing and always equals it. Marketplaces and wholesale platforms (amazon_seller,
+   * walmart, target_plus, mirakl_connect, mirakl_seller, faire, nuorder, repspark) belong to the whole
+   * client and can't be newly linked to a website; a link saved before may be sent back unchanged and is
+   * ignored.
    */
   links?: Record<string, {
     /** The data source's name */
@@ -9324,7 +9350,10 @@ export interface UpdateTrackedSiteParams {
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
-   * name for the same thing and always equals it.
+   * name for the same thing and always equals it. Marketplaces and wholesale platforms (amazon_seller,
+   * walmart, target_plus, mirakl_connect, mirakl_seller, faire, nuorder, repspark) belong to the whole
+   * client and can't be newly linked to a website; a link saved before may be sent back unchanged and is
+   * ignored.
    */
   links?: Record<string, {
     /** The data source's name */

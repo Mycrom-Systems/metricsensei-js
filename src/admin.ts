@@ -2616,7 +2616,10 @@ export class AdminClient extends BaseClient {
    * which stays with `allowed: false`. Makes no call to the platform. `check` says when the list was
    * last checked; a service with `not_checked` has no saved list yet, and `check_problem` means its last
    * check failed and the list shown is the last good one. Refresh with `check_data_source_accounts`.
-   * Suggestions change nothing until saved with `save_data_source_mappings`.
+   * Suggestions change nothing until saved with `save_data_source_mappings`. A service with
+   * `client_wide` true (a marketplace or wholesale platform: Amazon, Walmart, Target+, Mirakl, Faire,
+   * NuORDER, RepSpark) belongs to the whole client: it is never linked to a website, so `linkable` is
+   * false and no website is shown or suggested.
    *
    * GET /clients/{client}/data-sources/{data_source}/setup/accounts
    *
@@ -2691,7 +2694,8 @@ export class AdminClient extends BaseClient {
    * One save for the services named in `services`: creates the connections, links each to its website
    * and applies the access limit. Each named service is replaced, so a used account left out loses its
    * connection and website link. Services not named are left alone. The whole request is checked before
-   * anything is written.
+   * anything is written. A website sent for a marketplace or wholesale platform (`client_wide`) is
+   * ignored: those belong to the whole client, never to one website.
    *
    * PUT /clients/{client}/data-sources/{data_source}/mappings
    *
