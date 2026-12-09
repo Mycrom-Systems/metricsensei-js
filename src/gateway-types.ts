@@ -88,6 +88,8 @@ export interface Error {
     retryable: boolean;
     /** The provider's HTTP status, when it refused. */
     provider_status?: number;
+    /** The provider's own error code, when it refused (INVALID_ARGUMENT, badRequest, 100 ...). */
+    provider_code?: string;
   };
 }
 

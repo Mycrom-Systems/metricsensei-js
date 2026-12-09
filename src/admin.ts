@@ -2758,6 +2758,34 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * Mark a setup check problem as done
+   *
+   * Hides one problem of a check that allows it (`can_mark_done` on the result, e.g. "Events are
+   * arriving" when the platform simply had nothing to send). It comes back by itself as soon as a later
+   * check gives a different answer. Nothing on the platform changes. Returns the data source's results.
+   *
+   * POST /clients/{client}/data-sources/{data_source}/setup-checks/done
+   *
+   * Who can use it: the client's admins.
+   */
+  markSetupCheckDone(params: t.MarkSetupCheckDoneParams, options?: RequestOptions): Promise<t.MarkSetupCheckDoneResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/data-sources/{data_source}/setup-checks/done", pathParams: ["client", "data_source"], body: ["check", "connection", "target"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Show a problem marked as done again
+   *
+   * Undoes Mark as done, so the problem shows (and alerts) as it did until the next check.
+   *
+   * POST /clients/{client}/data-sources/{data_source}/setup-checks/show-again
+   *
+   * Who can use it: the client's admins.
+   */
+  showSetupCheckAgain(params: t.ShowSetupCheckAgainParams, options?: RequestOptions): Promise<t.ShowSetupCheckAgainResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/data-sources/{data_source}/setup-checks/show-again", pathParams: ["client", "data_source"], body: ["check", "connection", "target"], takesKey: true }, params, options);
+  }
+
+  /**
    * Check a data source's webhooks now
    *
    * Checks the webhooks at the platform and makes missing ones again (this also runs daily).
@@ -12617,11 +12645,12 @@ export class AdminClient extends BaseClient {
   /**
    * Search Console insights
    *
-   * From the linked Search Console property: top queries, striking-distance queries (position 4-20),
-   * cannibalisation, tracked keywords' real clicks and tracking suggestions; with a linked Bing
-   * Webmaster site also Bing's top queries, striking distance and tracked keywords' Bing clicks under
-   * bing; with a linked Microsoft Clarity connection (sources.clarity) also engagement: pages winning
-   * search clicks whose visitors go straight back or barely scroll (needs a person).
+   * From the linked Search Console property: top queries, striking-distance queries (positions 4-20, or
+   * 8-20 with what to do when SEO leans on Search Console; striking_range says which), cannibalisation,
+   * tracked keywords' real clicks and tracking suggestions; with a linked Bing Webmaster site also
+   * Bing's top queries, striking distance and tracked keywords' Bing clicks under bing; with a linked
+   * Microsoft Clarity connection (sources.clarity) also engagement: pages winning search clicks whose
+   * visitors go straight back or barely scroll (needs a person).
    *
    * GET /clients/{client}/seo/search-console
    *
@@ -14378,28 +14407,29 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save location
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_location` with the same arguments the Network screen sends.
+   * `save_location` with the same arguments the Network screen sends. Create a location, or replace one
+   * (location_id): send every field you want to keep.
    *
    * POST /clients/{client}/nms/save-location
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveLocation(params: t.NmsSaveLocationParams, options?: RequestOptions): Promise<t.NmsSaveLocationResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-location", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-location", pathParams: ["client"], body: ["location_id", "name", "networks", "timezone", "update_window", "notes", "ports", "cpu", "refuse_inspected", "discovery"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete location
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_location` with the same arguments the Network screen sends.
+   * `delete_location` with the same arguments the Network screen sends. Delete an empty location.
    *
    * POST /clients/{client}/nms/delete-location
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteLocation(params: t.NmsDeleteLocationParams, options?: RequestOptions): Promise<t.NmsDeleteLocationResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-location", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-location", pathParams: ["client"], body: ["location_id"], takesKey: true }, params, options);
   }
 
   /**
@@ -14518,28 +14548,30 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save device
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_device` with the same arguments the Network screen sends.
+   * `save_device` with the same arguments the Network screen sends. Add a device, or change one
+   * (node_id); a field left out keeps its saved value. Needs ip unless detect_id is given.
    *
    * POST /clients/{client}/nms/save-device
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveDevice(params: t.NmsSaveDeviceParams, options?: RequestOptions): Promise<t.NmsSaveDeviceResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-device", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-device", pathParams: ["client"], body: ["node_id", "ip", "label", "location_id", "probe", "checks", "snmp_profile", "credentials", "vendor", "type", "model", "tags", "notes", "parent_id", "eos_date", "eol_date", "expect_minutes", "detect_id", "accept", "probe_locations", "probe_rule"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete device
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_device` with the same arguments the Network screen sends.
+   * `delete_device` with the same arguments the Network screen sends. Remove a device. Collector devices
+   * are removed under Locations instead.
    *
    * POST /clients/{client}/nms/delete-device
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteDevice(params: t.NmsDeleteDeviceParams, options?: RequestOptions): Promise<t.NmsDeleteDeviceResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-device", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-device", pathParams: ["client"], body: ["node_id"], takesKey: true }, params, options);
   }
 
   /**
@@ -14602,56 +14634,58 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save monitor
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_monitor` with the same arguments the Network screen sends.
+   * `save_monitor` with the same arguments the Network screen sends. Add a cloud monitor, or change one
+   * (monitor_id). Needs at least one check unless it is automatic.
    *
    * POST /clients/{client}/nms/save-monitor
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveMonitor(params: t.NmsSaveMonitorParams, options?: RequestOptions): Promise<t.NmsSaveMonitorResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-monitor", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-monitor", pathParams: ["client"], body: ["monitor_id", "label", "checks", "paused", "tags", "probe_locations", "probe_rule"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete monitor
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_monitor` with the same arguments the Network screen sends.
+   * `delete_monitor` with the same arguments the Network screen sends. Remove a cloud monitor.
    *
    * POST /clients/{client}/nms/delete-monitor
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteMonitor(params: t.NmsDeleteMonitorParams, options?: RequestOptions): Promise<t.NmsDeleteMonitorResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-monitor", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-monitor", pathParams: ["client"], body: ["monitor_id"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: save group
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_group` with the same arguments the Network screen sends.
+   * `save_group` with the same arguments the Network screen sends. Create a device group, or replace one
+   * (group_id): send every field you want to keep.
    *
    * POST /clients/{client}/nms/save-group
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveGroup(params: t.NmsSaveGroupParams, options?: RequestOptions): Promise<t.NmsSaveGroupResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-group", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-group", pathParams: ["client"], body: ["group_id", "name", "description", "devices", "match", "probe_locations", "probe_rule"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete group
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_group` with the same arguments the Network screen sends.
+   * `delete_group` with the same arguments the Network screen sends. Delete a device group.
    *
    * POST /clients/{client}/nms/delete-group
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteGroup(params: t.NmsDeleteGroupParams, options?: RequestOptions): Promise<t.NmsDeleteGroupResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-group", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-group", pathParams: ["client"], body: ["group_id"], takesKey: true }, params, options);
   }
 
   /**
@@ -14672,84 +14706,89 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save snmp profile
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_snmp_profile` with the same arguments the Network screen sends.
+   * `save_snmp_profile` with the same arguments the Network screen sends. Create an SNMP profile, or
+   * change one (profile_id). v1 and v2c need a community; v3 needs a username and the passwords its
+   * level uses.
    *
    * POST /clients/{client}/nms/save-snmp-profile
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveSnmpProfile(params: t.NmsSaveSnmpProfileParams, options?: RequestOptions): Promise<t.NmsSaveSnmpProfileResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-snmp-profile", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-snmp-profile", pathParams: ["client"], body: ["profile_id", "name", "version", "port", "timeout", "retries", "community", "username", "level", "auth_protocol", "priv_protocol", "auth_password", "priv_password"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete snmp profile
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_snmp_profile` with the same arguments the Network screen sends.
+   * `delete_snmp_profile` with the same arguments the Network screen sends. Delete an unused SNMP
+   * profile.
    *
    * POST /clients/{client}/nms/delete-snmp-profile
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteSnmpProfile(params: t.NmsDeleteSnmpProfileParams, options?: RequestOptions): Promise<t.NmsDeleteSnmpProfileResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-snmp-profile", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-snmp-profile", pathParams: ["client"], body: ["profile_id"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: save event rule
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_event_rule` with the same arguments the Network screen sends.
+   * `save_event_rule` with the same arguments the Network screen sends. Create a trap, syslog or restart
+   * rule, or replace one (rule_id). The first matching rule wins.
    *
    * POST /clients/{client}/nms/save-event-rule
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveEventRule(params: t.NmsSaveEventRuleParams, options?: RequestOptions): Promise<t.NmsSaveEventRuleResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-event-rule", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-event-rule", pathParams: ["client"], body: ["rule_id", "name", "match", "action", "severity", "clears", "enabled"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete event rule
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_event_rule` with the same arguments the Network screen sends.
+   * `delete_event_rule` with the same arguments the Network screen sends. Delete a trap or syslog rule.
    *
    * POST /clients/{client}/nms/delete-event-rule
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteEventRule(params: t.NmsDeleteEventRuleParams, options?: RequestOptions): Promise<t.NmsDeleteEventRuleResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-event-rule", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-event-rule", pathParams: ["client"], body: ["rule_id"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: save threshold
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_threshold` with the same arguments the Network screen sends.
+   * `save_threshold` with the same arguments the Network screen sends. Create a threshold, or replace
+   * one (threshold_id). A static one also needs value.
    *
    * POST /clients/{client}/nms/save-threshold
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveThreshold(params: t.NmsSaveThresholdParams, options?: RequestOptions): Promise<t.NmsSaveThresholdResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-threshold", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-threshold", pathParams: ["client"], body: ["threshold_id", "name", "metric", "mode", "op", "value", "rearm", "samples", "severity", "enabled", "direction", "sensitivity", "baseline_days", "scope"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete threshold
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_threshold` with the same arguments the Network screen sends.
+   * `delete_threshold` with the same arguments the Network screen sends. Delete a threshold.
    *
    * POST /clients/{client}/nms/delete-threshold
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteThreshold(params: t.NmsDeleteThresholdParams, options?: RequestOptions): Promise<t.NmsDeleteThresholdResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-threshold", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-threshold", pathParams: ["client"], body: ["threshold_id"], takesKey: true }, params, options);
   }
 
   /**
@@ -14896,70 +14935,73 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save rule
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_rule` with the same arguments the Network screen sends.
+   * `save_rule` with the same arguments the Network screen sends. Create a notification rule, or replace
+   * one (rule_id): send every field you want to keep.
    *
    * POST /clients/{client}/nms/save-rule
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveRule(params: t.NmsSaveRuleParams, options?: RequestOptions): Promise<t.NmsSaveRuleResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-rule", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-rule", pathParams: ["client"], body: ["rule_id", "name", "enabled", "match", "delay_minutes", "steps", "notify_clear"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete rule
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_rule` with the same arguments the Network screen sends.
+   * `delete_rule` with the same arguments the Network screen sends. Delete a notification rule.
    *
    * POST /clients/{client}/nms/delete-rule
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteRule(params: t.NmsDeleteRuleParams, options?: RequestOptions): Promise<t.NmsDeleteRuleResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-rule", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-rule", pathParams: ["client"], body: ["rule_id"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: save maintenance
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_maintenance` with the same arguments the Network screen sends.
+   * `save_maintenance` with the same arguments the Network screen sends. Create a maintenance window
+   * (alarms are held while it is on), or replace one (window_id).
    *
    * POST /clients/{client}/nms/save-maintenance
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveMaintenance(params: t.NmsSaveMaintenanceParams, options?: RequestOptions): Promise<t.NmsSaveMaintenanceResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-maintenance", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-maintenance", pathParams: ["client"], body: ["window_id", "name", "start", "minutes", "timezone", "repeat", "weekdays", "scope"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete maintenance
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_maintenance` with the same arguments the Network screen sends.
+   * `delete_maintenance` with the same arguments the Network screen sends. Delete a maintenance window.
    *
    * POST /clients/{client}/nms/delete-maintenance
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteMaintenance(params: t.NmsDeleteMaintenanceParams, options?: RequestOptions): Promise<t.NmsDeleteMaintenanceResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-maintenance", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-maintenance", pathParams: ["client"], body: ["window_id"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: save settings
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_settings` with the same arguments the Network screen sends.
+   * `save_settings` with the same arguments the Network screen sends. Change NMS settings; only the
+   * fields you send change.
    *
    * POST /clients/{client}/nms/save-settings
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveSettings(params: t.NmsSaveSettingsParams, options?: RequestOptions): Promise<t.NmsSaveSettingsResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-settings", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-settings", pathParams: ["client"], body: ["auto_websites", "auto_sources", "retention_days", "traps", "syslog", "syslog_max_severity", "flows", "events_per_device_per_minute", "topology_every_hours", "config_backup_hours", "default_credentials", "temperature_unit", "hardware_alarms", "storage_alarms", "threat_scan_ports", "threat_sweep_hosts", "threat_out_mb", "public_hidden_sites", "probe_locations", "probe_rule"], takesKey: true }, params, options);
   }
 
   /**
@@ -14980,14 +15022,15 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save contact
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_contact` with the same arguments the Network screen sends.
+   * `save_contact` with the same arguments the Network screen sends. Set your own alert contact (not
+   * another person's).
    *
    * POST /clients/{client}/nms/save-contact
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveContact(params: t.NmsSaveContactParams, options?: RequestOptions): Promise<t.NmsSaveContactResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-contact", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-contact", pathParams: ["client"], body: ["email", "email_on", "sms_on"], takesKey: true }, params, options);
   }
 
   /**
@@ -16358,42 +16401,44 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save status page
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_status_page` with the same arguments the Network screen sends.
+   * `save_status_page` with the same arguments the Network screen sends. Create a status page, or change
+   * one (page_id); a title is needed to create. Other fields left out keep their value.
    *
    * POST /clients/{client}/nms/save-status-page
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveStatusPage(params: t.NmsSaveStatusPageParams, options?: RequestOptions): Promise<t.NmsSaveStatusPageResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-status-page", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-status-page", pathParams: ["client"], body: ["page_id", "title", "intro", "components", "subscribe", "history", "logo", "accent", "website", "slug", "domain", "indexable"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: delete status page
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `delete_status_page` with the same arguments the Network screen sends.
+   * `delete_status_page` with the same arguments the Network screen sends. Remove a status page.
    *
    * POST /clients/{client}/nms/delete-status-page
    *
    * Who can use it: anyone signed in.
    */
   nmsDeleteStatusPage(params: t.NmsDeleteStatusPageParams, options?: RequestOptions): Promise<t.NmsDeleteStatusPageResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-status-page", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/delete-status-page", pathParams: ["client"], body: ["page_id"], takesKey: true }, params, options);
   }
 
   /**
    * Network Monitoring: save status incident
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_status_incident` with the same arguments the Network screen sends.
+   * `save_status_incident` with the same arguments the Network screen sends. Post an incident, or add an
+   * update to one (incident_id). Subscribers are emailed.
    *
    * POST /clients/{client}/nms/save-status-incident
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveStatusIncident(params: t.NmsSaveStatusIncidentParams, options?: RequestOptions): Promise<t.NmsSaveStatusIncidentResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-status-incident", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-status-incident", pathParams: ["client"], body: ["page_id", "incident_id", "title", "status", "message", "component_ids"], takesKey: true }, params, options);
   }
 
   /**
@@ -16442,14 +16487,15 @@ export class AdminClient extends BaseClient {
    * Network Monitoring: save sla targets
    *
    * Client admins, unless it is your own alert contact. Runs the Network Monitoring setup operation
-   * `save_sla_targets` with the same arguments the Network screen sends.
+   * `save_sla_targets` with the same arguments the Network screen sends. Replace all availability
+   * targets: groups and devices left out are cleared.
    *
    * POST /clients/{client}/nms/save-sla-targets
    *
    * Who can use it: anyone signed in.
    */
   nmsSaveSlaTargets(params: t.NmsSaveSlaTargetsParams, options?: RequestOptions): Promise<t.NmsSaveSlaTargetsResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/nms/save-sla-targets", pathParams: ["client"], wholeBody: true, takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/nms/save-sla-targets", pathParams: ["client"], body: ["default", "groups", "devices"], takesKey: true }, params, options);
   }
 
   /**

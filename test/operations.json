@@ -5618,6 +5618,88 @@
    ]
   },
   {
+   "name": "markSetupCheckDone",
+   "operation": "mark_setup_check_done",
+   "summary": "Mark a setup check problem as done",
+   "method": "POST",
+   "path": "/clients/{client}/data-sources/{data_source}/setup-checks/done",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "data_source",
+     "wire": "data_source",
+     "where": "path",
+     "sample": "data_source-1"
+    },
+    {
+     "key": "check",
+     "wire": "check",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "target",
+     "wire": "target",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "showSetupCheckAgain",
+   "operation": "show_setup_check_again",
+   "summary": "Show a problem marked as done again",
+   "method": "POST",
+   "path": "/clients/{client}/data-sources/{data_source}/setup-checks/show-again",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "data_source",
+     "wire": "data_source",
+     "where": "path",
+     "sample": "data_source-1"
+    },
+    {
+     "key": "check",
+     "wire": "check",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "target",
+     "wire": "target",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "syncLiveEvents",
    "operation": "sync_live_events",
    "summary": "Check a data source's webhooks now",
@@ -33259,9 +33341,65 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "location_id",
+     "wire": "location_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "networks",
+     "wire": "networks",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "timezone",
+     "wire": "timezone",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "update_window",
+     "wire": "update_window",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "notes",
+     "wire": "notes",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "ports",
+     "wire": "ports",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "cpu",
+     "wire": "cpu",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "refuse_inspected",
+     "wire": "refuse_inspected",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "discovery",
+     "wire": "discovery",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -33282,10 +33420,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "location_id",
+     "wire": "location_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33495,9 +33633,137 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "node_id",
+     "wire": "node_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "ip",
+     "wire": "ip",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "label",
+     "wire": "label",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "location_id",
+     "wire": "location_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "probe",
+     "wire": "probe",
+     "where": "body",
+     "sample": "auto"
+    },
+    {
+     "key": "checks",
+     "wire": "checks",
+     "where": "body",
+     "sample": [
+      {
+       "type": "x"
+      }
+     ]
+    },
+    {
+     "key": "snmp_profile",
+     "wire": "snmp_profile",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "credentials",
+     "wire": "credentials",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "vendor",
+     "wire": "vendor",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "type",
+     "wire": "type",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "model",
+     "wire": "model",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "tags",
+     "wire": "tags",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "notes",
+     "wire": "notes",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "parent_id",
+     "wire": "parent_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "eos_date",
+     "wire": "eos_date",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "eol_date",
+     "wire": "eol_date",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "expect_minutes",
+     "wire": "expect_minutes",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "detect_id",
+     "wire": "detect_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "accept",
+     "wire": "accept",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "probe_locations",
+     "wire": "probe_locations",
+     "where": "body",
+     "sample": "all"
+    },
+    {
+     "key": "probe_rule",
+     "wire": "probe_rule",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -33518,10 +33784,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "node_id",
+     "wire": "node_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33639,9 +33905,51 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "monitor_id",
+     "wire": "monitor_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "label",
+     "wire": "label",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "checks",
+     "wire": "checks",
+     "where": "body",
+     "sample": [
+      {
+       "type": "x"
+      }
+     ]
+    },
+    {
+     "key": "paused",
+     "wire": "paused",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "tags",
+     "wire": "tags",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "probe_locations",
+     "wire": "probe_locations",
+     "where": "body",
+     "sample": "all"
+    },
+    {
+     "key": "probe_rule",
+     "wire": "probe_rule",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -33662,10 +33970,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "monitor_id",
+     "wire": "monitor_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33685,9 +33993,47 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "group_id",
+     "wire": "group_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "description",
+     "wire": "description",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "devices",
+     "wire": "devices",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "match",
+     "wire": "match",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "probe_locations",
+     "wire": "probe_locations",
+     "where": "body",
+     "sample": "all"
+    },
+    {
+     "key": "probe_rule",
+     "wire": "probe_rule",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -33708,10 +34054,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "group_id",
+     "wire": "group_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33760,10 +34106,82 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "profile_id",
+     "wire": "profile_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "version",
+     "wire": "version",
+     "where": "body",
+     "sample": "1"
+    },
+    {
+     "key": "port",
+     "wire": "port",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "timeout",
+     "wire": "timeout",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "retries",
+     "wire": "retries",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "community",
+     "wire": "community",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "username",
+     "wire": "username",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "level",
+     "wire": "level",
+     "where": "body",
+     "sample": "authPriv"
+    },
+    {
+     "key": "auth_protocol",
+     "wire": "auth_protocol",
+     "where": "body",
+     "sample": "SHA"
+    },
+    {
+     "key": "priv_protocol",
+     "wire": "priv_protocol",
+     "where": "body",
+     "sample": "AES"
+    },
+    {
+     "key": "auth_password",
+     "wire": "auth_password",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "priv_password",
+     "wire": "priv_password",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33783,10 +34201,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "profile_id",
+     "wire": "profile_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33806,10 +34224,46 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "rule_id",
+     "wire": "rule_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "match",
+     "wire": "match",
+     "where": "body",
      "sample": {}
+    },
+    {
+     "key": "action",
+     "wire": "action",
+     "where": "body",
+     "sample": "alarm"
+    },
+    {
+     "key": "severity",
+     "wire": "severity",
+     "where": "body",
+     "sample": "critical"
+    },
+    {
+     "key": "clears",
+     "wire": "clears",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "enabled",
+     "wire": "enabled",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -33829,10 +34283,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "rule_id",
+     "wire": "rule_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -33852,9 +34306,87 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "threshold_id",
+     "wire": "threshold_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "metric",
+     "wire": "metric",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "mode",
+     "wire": "mode",
+     "where": "body",
+     "sample": "static"
+    },
+    {
+     "key": "op",
+     "wire": "op",
+     "where": "body",
+     "sample": ">"
+    },
+    {
+     "key": "value",
+     "wire": "value",
+     "where": "body",
+     "sample": 1.5
+    },
+    {
+     "key": "rearm",
+     "wire": "rearm",
+     "where": "body",
+     "sample": 1.5
+    },
+    {
+     "key": "samples",
+     "wire": "samples",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "severity",
+     "wire": "severity",
+     "where": "body",
+     "sample": "critical"
+    },
+    {
+     "key": "enabled",
+     "wire": "enabled",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "direction",
+     "wire": "direction",
+     "where": "body",
+     "sample": "above"
+    },
+    {
+     "key": "sensitivity",
+     "wire": "sensitivity",
+     "where": "body",
+     "sample": "low"
+    },
+    {
+     "key": "baseline_days",
+     "wire": "baseline_days",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "scope",
+     "wire": "scope",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -33875,10 +34407,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "threshold_id",
+     "wire": "threshold_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -34164,10 +34696,54 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "rule_id",
+     "wire": "rule_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "enabled",
+     "wire": "enabled",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "match",
+     "wire": "match",
+     "where": "body",
      "sample": {}
+    },
+    {
+     "key": "delay_minutes",
+     "wire": "delay_minutes",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "steps",
+     "wire": "steps",
+     "where": "body",
+     "sample": [
+      {
+       "channels": [
+        {
+         "type": "email"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "notify_clear",
+     "wire": "notify_clear",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -34187,10 +34763,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "rule_id",
+     "wire": "rule_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -34210,9 +34786,53 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "window_id",
+     "wire": "window_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "start",
+     "wire": "start",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "minutes",
+     "wire": "minutes",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "timezone",
+     "wire": "timezone",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "repeat",
+     "wire": "repeat",
+     "where": "body",
+     "sample": "none"
+    },
+    {
+     "key": "weekdays",
+     "wire": "weekdays",
+     "where": "body",
+     "sample": [
+      1
+     ]
+    },
+    {
+     "key": "scope",
+     "wire": "scope",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -34233,10 +34853,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "window_id",
+     "wire": "window_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -34256,9 +34876,125 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "auto_websites",
+     "wire": "auto_websites",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "auto_sources",
+     "wire": "auto_sources",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "retention_days",
+     "wire": "retention_days",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "traps",
+     "wire": "traps",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "syslog",
+     "wire": "syslog",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "syslog_max_severity",
+     "wire": "syslog_max_severity",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "flows",
+     "wire": "flows",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "events_per_device_per_minute",
+     "wire": "events_per_device_per_minute",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "topology_every_hours",
+     "wire": "topology_every_hours",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "config_backup_hours",
+     "wire": "config_backup_hours",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "default_credentials",
+     "wire": "default_credentials",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "temperature_unit",
+     "wire": "temperature_unit",
+     "where": "body",
+     "sample": "F"
+    },
+    {
+     "key": "hardware_alarms",
+     "wire": "hardware_alarms",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "storage_alarms",
+     "wire": "storage_alarms",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "threat_scan_ports",
+     "wire": "threat_scan_ports",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "threat_sweep_hosts",
+     "wire": "threat_sweep_hosts",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "threat_out_mb",
+     "wire": "threat_out_mb",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "public_hidden_sites",
+     "wire": "public_hidden_sites",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "probe_locations",
+     "wire": "probe_locations",
+     "where": "body",
+     "sample": "all"
+    },
+    {
+     "key": "probe_rule",
+     "wire": "probe_rule",
+     "where": "body",
      "sample": {}
     }
    ]
@@ -34308,10 +35044,22 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "email",
+     "wire": "email",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "email_on",
+     "wire": "email_on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "sms_on",
+     "wire": "sms_on",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -36798,10 +37546,80 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "page_id",
+     "wire": "page_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "title",
+     "wire": "title",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "intro",
+     "wire": "intro",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "components",
+     "wire": "components",
+     "where": "body",
+     "sample": [
+      {
+       "name": "x"
+      }
+     ]
+    },
+    {
+     "key": "subscribe",
+     "wire": "subscribe",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "history",
+     "wire": "history",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "logo",
+     "wire": "logo",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "accent",
+     "wire": "accent",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "slug",
+     "wire": "slug",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "domain",
+     "wire": "domain",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "indexable",
+     "wire": "indexable",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -36821,10 +37639,10 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "page_id",
+     "wire": "page_id",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -36844,10 +37662,42 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
-     "sample": {}
+     "key": "page_id",
+     "wire": "page_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "incident_id",
+     "wire": "incident_id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "title",
+     "wire": "title",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "status",
+     "wire": "status",
+     "where": "body",
+     "sample": "investigating"
+    },
+    {
+     "key": "message",
+     "wire": "message",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "component_ids",
+     "wire": "component_ids",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
     }
    ]
   },
@@ -36942,9 +37792,21 @@
      "sample": "client-1"
     },
     {
-     "key": "body",
-     "wire": "body",
-     "where": "body_whole",
+     "key": "default",
+     "wire": "default",
+     "where": "body",
+     "sample": 1.5
+    },
+    {
+     "key": "groups",
+     "wire": "groups",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "devices",
+     "wire": "devices",
+     "where": "body",
      "sample": {}
     }
    ]

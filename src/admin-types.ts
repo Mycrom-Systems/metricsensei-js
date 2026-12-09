@@ -1776,6 +1776,8 @@ export interface Error {
     retryable: boolean;
     /** The HTTP status of the outside provider that refused, when one did. */
     provider_status?: number;
+    /** The outside provider's own error code when it refused (INVALID_ARGUMENT, badRequest, 100 ...). */
+    provider_code?: string;
   };
 }
 
@@ -7801,6 +7803,8 @@ export interface GetDataSourceSetupChecksResponse {
     warning?: number;
     blocking?: number;
     unknown?: number;
+    /** Problems someone marked as done (not counted as ok). */
+    done?: number;
   };
   /** When the checks last ran ("" before the first check). */
   checked_at?: string;
@@ -7820,6 +7824,34 @@ export interface RunDataSourceSetupChecksParams {
 }
 
 export type RunDataSourceSetupChecksResponse = Record<string, unknown>;
+
+export interface MarkSetupCheckDoneParams {
+  client: ClientId;
+  /** The data source's name. */
+  data_source: Name;
+  /** The result's check key, e.g. live_events.recent */
+  check: string;
+  /** The result's connection (empty for source-level checks) */
+  connection?: string;
+  /** The result's target (empty when it has none) */
+  target?: string;
+}
+
+export type MarkSetupCheckDoneResponse = Record<string, unknown>;
+
+export interface ShowSetupCheckAgainParams {
+  client: ClientId;
+  /** The data source's name. */
+  data_source: Name;
+  /** The result's check key, e.g. live_events.recent */
+  check: string;
+  /** The result's connection (empty for source-level checks) */
+  connection?: string;
+  /** The result's target (empty when it has none) */
+  target?: string;
+}
+
+export type ShowSetupCheckAgainResponse = Record<string, unknown>;
 
 export interface SyncLiveEventsParams {
   client: ClientId;
@@ -17916,6 +17948,42 @@ export interface SeoOverviewResponse {
     traffic: number | null;
     visibility: number;
   }>;
+  /**
+   * The newest daily Search Console finds: striking (searches at average position 8-20 with many
+   * impressions over start-end, with the page Google shows and what to do) and losing (pages with 25%
+   * and 20 or more fewer search clicks than the 28 days before, with what to do). impressions and clicks
+   * are the site's own totals over start-end; enough is false when they are under 500 impressions (early
+   * signs only; records before 2026-12-09 lack it). Null before the first daily read or without Search
+   * Console.
+   */
+  search_console_finds?: {
+    day: string;
+    start: string;
+    end: string;
+    before: Array<string>;
+    impressions: number;
+    clicks: number;
+    striking: Array<{
+      query: string;
+      position: number;
+      impressions: number;
+      clicks: number;
+      ctr?: number;
+      page: string;
+      tracked: boolean;
+      recommendation: string;
+    }>;
+    losing: Array<{
+      page: string;
+      clicks_before: number;
+      clicks_now: number;
+      change_pct: number;
+      position_before: number | null;
+      position_now: number | null;
+      recommendation: string;
+    }>;
+    enough?: boolean;
+  } | null;
 }
 
 export interface SeoCreateProjectParams {
@@ -18505,6 +18573,26 @@ export interface SeoListKeywordsResponse {
     easy_win?: boolean;
     /** Why it is an easy win, in words; empty when it isn't. */
     easy_win_why?: string;
+    /**
+     * Google Search Console's own numbers for the keyword over the last 7 settled days (start-end) in the
+     * project's country, per device (null: Google showed the site on no such search). position is Google's
+     * average position where the site was shown; compare it with the rank check, which reads one results
+     * page a day. Only on projects with a Search Console property linked.
+     */
+    gsc?: {
+      start: string;
+      end: string;
+      desktop: {
+        position: number;
+        clicks: number;
+        impressions: number;
+      } | null;
+      mobile: {
+        position: number;
+        clicks: number;
+        impressions: number;
+      } | null;
+    };
   }>;
   next_cursor: string | null;
 }
@@ -18554,6 +18642,26 @@ export interface SeoListKeywordsItem {
   easy_win?: boolean;
   /** Why it is an easy win, in words; empty when it isn't. */
   easy_win_why?: string;
+  /**
+   * Google Search Console's own numbers for the keyword over the last 7 settled days (start-end) in the
+   * project's country, per device (null: Google showed the site on no such search). position is Google's
+   * average position where the site was shown; compare it with the rank check, which reads one results
+   * page a day. Only on projects with a Search Console property linked.
+   */
+  gsc?: {
+    start: string;
+    end: string;
+    desktop: {
+      position: number;
+      clicks: number;
+      impressions: number;
+    } | null;
+    mobile: {
+      position: number;
+      clicks: number;
+      impressions: number;
+    } | null;
+  };
 }
 
 export interface SeoTrackKeywordsParams {
@@ -22178,12 +22286,19 @@ export type SeoSearchConsoleResponse = {
     end: string;
     start: string;
   };
+  /**
+   * Searches near page one with many impressions (average positions in striking_range), most impressions
+   * first, each with the page Google shows most, whether it is tracked and what to do.
+   */
   striking_distance: Array<{
+    query: string;
+    position: number;
+    impressions: number;
     clicks: number;
     ctr?: number;
-    impressions: number;
-    position: number;
-    query: string;
+    page: string;
+    tracked: boolean;
+    recommendation: string;
   }>;
   suggestions: Array<{
     clicks: number;
@@ -22210,6 +22325,14 @@ export type SeoSearchConsoleResponse = {
     keyword_id: string;
     position: number | null;
   }>;
+  /**
+   * The average positions striking_distance keeps: 8-20 when SEO leans on Search Console, otherwise
+   * 4-20.
+   */
+  striking_range: {
+    from: number;
+    to: number;
+  };
 } | {
   bing?: {
     striking_distance: Array<{
@@ -22307,6 +22430,7 @@ export interface SeoContentDecayResponse {
       position_before: number | null;
       position_now: number | null;
     }>;
+    recommendation: string;
   }>;
   error?: string;
   message?: string;
@@ -27964,8 +28088,42 @@ export interface NmsClearAlarmResponse {
 
 export interface NmsSaveLocationParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this location; leave out to create one. */
+  location_id?: string;
+  /** Needed. Location name, up to 100 characters. */
+  name?: string;
+  /** The location's own networks as CIDRs, e.g. 10.1.0.0/16 (at most 200). */
+  networks?: Array<string>;
+  /** Time zone name, e.g. America/Chicago (UTC by default). */
+  timezone?: string;
+  /** When collectors may update: "any", "manual" or a range like 02:00-05:00. */
+  update_window?: string;
+  /** Free notes, up to 1000 characters. */
+  notes?: string;
+  /**
+   * Listening port overrides {listener: port}. Listeners: traps, syslog, netflow, sflow, syslog_tls,
+   * http_logs, tacacs, radius, radius_acct.
+   */
+  ports?: Record<string, unknown>;
+  /** Collector CPU limit: "auto" (default) or a percentage from 10 to 90. */
+  cpu?: string;
+  /** Refuse connections that go through TLS inspection (kept if left out). */
+  refuse_inspected?: boolean;
+  /**
+   * Automatic discovery: {ranges: [CIDR], exclude: [CIDR], every_hours: 1-720 (24), auto_add: rules,
+   * snmp_profiles: [profile IDs, at most 10]}. ranges may cover at most 65,536 addresses.
+   */
+  discovery?: {
+    /** Up to 50 rules for found devices, the first that fits wins; none fitting means review. */
+    auto_add?: Array<{
+      /** Rule name. */
+      name?: string;
+      /** Any of {vendor, type, network (CIDR), name_contains}; all given must fit. */
+      match?: Record<string, unknown>;
+      /** What to do with a match (review by default). */
+      action?: "add" | "ignore" | "review";
+    }>;
+  };
 }
 
 export interface NmsSaveLocationResponse {
@@ -28006,8 +28164,8 @@ export interface NmsSaveLocationResponse {
 
 export interface NmsDeleteLocationParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The location to delete. It must have no devices or collectors. */
+  location_id?: string;
 }
 
 export interface NmsDeleteLocationResponse {
@@ -28139,8 +28297,73 @@ export interface NmsCollectorIdsResponse {
 
 export interface NmsSaveDeviceParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this device; leave out to add one. */
+  node_id?: string;
+  /** Address or host name (needed except for custom push and controller-only devices). */
+  ip?: string;
+  /** Display name, up to 100 characters (the address by default). */
+  label?: string;
+  /** The location; picked from its networks when left out. */
+  location_id?: string;
+  /**
+   * Where it is checked from: auto (default), cloud, collector, controller or push (a custom device that
+   * reports to its push URL; it can't be changed to or from another kind).
+   */
+  probe?: "auto" | "cloud" | "collector" | "controller" | "push";
+  /**
+   * The device's checks. Names must be unique. Leave out to keep the saved checks (a new device gets
+   * ping).
+   */
+  checks?: Array<{
+    /** What to check, e.g. icmp, snmp, http, tls, tcp, dns, ssh, winrm. */
+    type: string;
+    /** A unique name for the check (the type by default), up to 60 characters. */
+    name?: string;
+    /** Seconds between runs: 60, 300 (default), 900 or 3600 (some types only). */
+    interval?: number;
+    /** Seconds to wait, 1 to 60 (10 by default). */
+    timeout?: number;
+    /** Failures in a row before it counts as down, 1 to 10 (2 by default). */
+    fail_count?: number;
+    /** false pauses this check (true by default). */
+    enabled?: boolean;
+  }>;
+  /** ID of a saved SNMP profile (nms_list_snmp_profiles). */
+  snmp_profile?: string;
+  /** Saved logins by kind {ssh|winrm|unifi|bmc|database|virt|storage: credential ID}. */
+  credentials?: Record<string, unknown>;
+  /** Vendor, up to 60 characters. */
+  vendor?: string;
+  /** Device type, e.g. router, switch, firewall, server, printer, ups (other by default). */
+  type?: string;
+  /** Model, up to 80 characters. */
+  model?: string;
+  /** Up to 20 tags, 40 characters each. */
+  tags?: Array<string>;
+  /** Free notes, up to 2000 characters. */
+  notes?: string;
+  /** ID of the device it sits behind ("" removes it). Its alarms are held while that is down. */
+  parent_id?: string;
+  /** End-of-sale date, YYYY-MM-DD ("" clears). */
+  eos_date?: string;
+  /** End-of-support date, YYYY-MM-DD ("" clears). */
+  eol_date?: string;
+  /** Custom (push) devices: minutes of silence before an alarm, 0 is off. */
+  expect_minutes?: number;
+  /** Add a new device from an Auto detect result (do not send node_id). */
+  detect_id?: string;
+  /** With detect_id: the suggestion IDs to apply (the pre-ticked ones by default). */
+  accept?: Array<string>;
+  /**
+   * Multi-location probes add-on: where cloud checks run from, "all" or a list of probe location IDs
+   * (nms_list_probe_locations). Empty or left out: use the next level up.
+   */
+  probe_locations?: "all" | Array<string>;
+  /**
+   * Multi-location probes add-on: when a check counts as down, {mode: "all"|"any"|"n", n: 1-50 (with
+   * "n")}.
+   */
+  probe_rule?: Record<string, unknown>;
 }
 
 export interface NmsSaveDeviceResponse {
@@ -28274,8 +28497,8 @@ export interface NmsSaveDeviceResponse {
 
 export interface NmsDeleteDeviceParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The device to remove (also removes its states and open alarms). */
+  node_id?: string;
 }
 
 export interface NmsDeleteDeviceResponse {
@@ -28495,8 +28718,39 @@ export interface NmsAssignLoginResponse {
 
 export interface NmsSaveMonitorParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this cloud monitor; leave out to add one. */
+  monitor_id?: string;
+  /** Display name, up to 100 characters. */
+  label?: string;
+  /** The checks (at least one, on public addresses): http, tls, tcp, dns, etc. */
+  checks?: Array<{
+    /** What to check, e.g. icmp, snmp, http, tls, tcp, dns, ssh, winrm. */
+    type: string;
+    /** A unique name for the check (the type by default), up to 60 characters. */
+    name?: string;
+    /** Seconds between runs: 60, 300 (default), 900 or 3600 (some types only). */
+    interval?: number;
+    /** Seconds to wait, 1 to 60 (10 by default). */
+    timeout?: number;
+    /** Failures in a row before it counts as down, 1 to 10 (2 by default). */
+    fail_count?: number;
+    /** false pauses this check (true by default). */
+    enabled?: boolean;
+  }>;
+  /** true pauses the monitor (the only change allowed on automatic monitors). */
+  paused?: boolean;
+  /** Up to 20 tags, 40 characters each. */
+  tags?: Array<string>;
+  /**
+   * Multi-location probes add-on: where cloud checks run from, "all" or a list of probe location IDs
+   * (nms_list_probe_locations). Empty or left out: use the next level up.
+   */
+  probe_locations?: "all" | Array<string>;
+  /**
+   * Multi-location probes add-on: when a check counts as down, {mode: "all"|"any"|"n", n: 1-50 (with
+   * "n")}.
+   */
+  probe_rule?: Record<string, unknown>;
 }
 
 export interface NmsSaveMonitorResponse {
@@ -28542,8 +28796,8 @@ export interface NmsSaveMonitorResponse {
 
 export interface NmsDeleteMonitorParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The cloud monitor to remove. Automatic monitors can only be paused. */
+  monitor_id?: string;
 }
 
 export interface NmsDeleteMonitorResponse {
@@ -28552,8 +28806,29 @@ export interface NmsDeleteMonitorResponse {
 
 export interface NmsSaveGroupParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this group; leave out to create one. */
+  group_id?: string;
+  /** Needed. Group name, up to 100 characters. */
+  name?: string;
+  /** Up to 500 characters. */
+  description?: string;
+  /** Hand-picked device IDs (at most 20,000). */
+  devices?: Array<string>;
+  /**
+   * Add devices automatically: any of {vendor, type, name_contains, tags: [..], location_ids: [..],
+   * network: CIDR}; a device must fit all that are given.
+   */
+  match?: Record<string, unknown>;
+  /**
+   * Multi-location probes add-on: where cloud checks run from, "all" or a list of probe location IDs
+   * (nms_list_probe_locations). Empty or left out: use the next level up.
+   */
+  probe_locations?: "all" | Array<string>;
+  /**
+   * Multi-location probes add-on: when a check counts as down, {mode: "all"|"any"|"n", n: 1-50 (with
+   * "n")}.
+   */
+  probe_rule?: Record<string, unknown>;
 }
 
 export interface NmsSaveGroupResponse {
@@ -28570,8 +28845,8 @@ export interface NmsSaveGroupResponse {
 
 export interface NmsDeleteGroupParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The group to delete (its devices stay). */
+  group_id?: string;
 }
 
 export interface NmsDeleteGroupResponse {
@@ -28601,8 +28876,32 @@ export type NmsListSnmpProfilesResponse = Array<{
 
 export interface NmsSaveSnmpProfileParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this profile; leave out to create one. */
+  profile_id?: string;
+  /** Profile name, up to 60 characters. */
+  name?: string;
+  /** SNMP version (2c by default). */
+  version?: "1" | "2c" | "3";
+  /** UDP port (161 by default). */
+  port?: number;
+  /** Seconds, 1 to 30 (3 by default). */
+  timeout?: number;
+  /** Retries, 0 to 5 (1 by default). */
+  retries?: number;
+  /** v1 and v2c: the community string (a secret; left empty keeps the saved one). */
+  community?: string;
+  /** v3: the user name (required for v3). */
+  username?: string;
+  /** v3 security level (authPriv by default). */
+  level?: "authPriv" | "authNoPriv" | "noAuthNoPriv";
+  /** v3 (SHA256 by default). */
+  auth_protocol?: "SHA" | "SHA256" | "SHA512" | "MD5";
+  /** v3 (AES by default). */
+  priv_protocol?: "AES" | "AES192" | "AES256" | "DES";
+  /** v3 with authentication: at least 8 characters (a secret; empty keeps the saved one). */
+  auth_password?: string;
+  /** v3 authPriv: at least 8 characters (a secret; empty keeps the saved one). */
+  priv_password?: string;
 }
 
 export interface NmsSaveSnmpProfileResponse {
@@ -28617,8 +28916,8 @@ export interface NmsSaveSnmpProfileResponse {
 
 export interface NmsDeleteSnmpProfileParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The SNMP profile to delete. No device may use it. */
+  profile_id?: string;
 }
 
 export interface NmsDeleteSnmpProfileResponse {
@@ -28627,8 +28926,23 @@ export interface NmsDeleteSnmpProfileResponse {
 
 export interface NmsSaveEventRuleParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this rule; leave out to create one. */
+  rule_id?: string;
+  /** Needed. Rule name, up to 100 characters. */
+  name?: string;
+  /**
+   * Needed. What it catches, at least one of {kind: trap|syslog|restart, trap_oid: dotted number,
+   * text_contains, program, max_syslog_severity: 0-7, location_ids, group_ids}.
+   */
+  match?: Record<string, unknown>;
+  /** alarm (default), event or ignore. */
+  action?: "alarm" | "event" | "ignore";
+  /** Alarm severity (minor by default). */
+  severity?: "critical" | "major" | "minor" | "warning" | "normal";
+  /** What clears the alarm, same fields as match. */
+  clears?: Record<string, unknown>;
+  /** false turns it off (true by default). */
+  enabled?: boolean;
 }
 
 export interface NmsSaveEventRuleResponse {
@@ -28647,19 +28961,48 @@ export interface NmsSaveEventRuleResponse {
 
 export interface NmsDeleteEventRuleParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The event rule to delete. */
+  rule_id?: string;
 }
 
 export interface NmsDeleteEventRuleResponse {
   deleted?: boolean;
 }
 
-export interface NmsSaveThresholdParams {
+export type NmsSaveThresholdParams = {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
-}
+  /** Change this threshold; leave out to create one. */
+  threshold_id?: string;
+  /** Needed. Threshold name, up to 100 characters. */
+  name?: string;
+  /** Needed. Measurement name, * allowed, e.g. cpu.pct or if.*.in_errors. */
+  metric?: string;
+  /** static (default) or dynamic (a learned normal range). */
+  mode?: "static" | "dynamic";
+  /** Static: alarm when the reading is above (>, default) or below (<) value. */
+  op?: ">" | "<";
+  /** Static: the limit. Required for a static threshold. */
+  value?: number;
+  /** Static: clears when back past this (value by default); on the safe side of value. */
+  rearm?: number;
+  /** Readings in a row past the line before alarming (1 to 60; dynamic: hours, 1 to 24). */
+  samples?: number;
+  /** Alarm severity (minor by default). */
+  severity?: "critical" | "major" | "minor" | "warning" | "normal";
+  /** false turns it off (true by default). */
+  enabled?: boolean;
+  /** Dynamic: above (default), below or both. */
+  direction?: "above" | "below" | "both";
+  /** Dynamic: low, medium (default) or high. */
+  sensitivity?: "low" | "medium" | "high";
+  /** Dynamic: days of history to learn from, 7 to 28 (14 by default). */
+  baseline_days?: number;
+  /**
+   * Who it covers: {location_ids, group_ids, node_ids} (all devices when empty). Dynamic ones may also
+   * name monitor_ids.
+   */
+  scope?: Record<string, unknown>;
+};
 
 export interface NmsSaveThresholdResponse {
   baseline_days?: number;
@@ -28686,8 +29029,8 @@ export interface NmsSaveThresholdResponse {
 
 export interface NmsDeleteThresholdParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The threshold to delete. */
+  threshold_id?: string;
 }
 
 export interface NmsDeleteThresholdResponse {
@@ -28847,8 +29190,40 @@ export type NmsListRulesResponse = Array<unknown>;
 
 export interface NmsSaveRuleParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this rule; leave out to create one. */
+  rule_id?: string;
+  /** Needed. Rule name, up to 100 characters. */
+  name?: string;
+  /** false turns it off (true by default). */
+  enabled?: boolean;
+  /**
+   * Which alarms: {min_severity (minor by default), kinds: [..], location_ids: [..], tags: [..],
+   * group_ids: [..]}; empty lists match all.
+   */
+  match?: {
+    /** Lowest severity that matches. */
+    min_severity?: "critical" | "major" | "minor" | "warning" | "normal";
+  };
+  /** Wait before the first message, 0 to 1440. */
+  delay_minutes?: number;
+  /** Needed. 1 to 5 steps in order of after_minutes (up to 10,080). */
+  steps?: Array<{
+    /** Minutes after the alarm starts (0 by default). */
+    after_minutes?: number;
+    /** Where to send, at least one. */
+    channels: Array<{
+      /** Channel kind. */
+      type: "email" | "sms" | "slack" | "teams" | "pagerduty" | "webhook";
+      /** email and sms: the people to tell (at least one, at most 50). */
+      to?: Array<string>;
+      /** slack, teams and webhook: the https webhook address (a secret; left empty keeps the saved one). */
+      url?: string;
+      /** pagerduty: the routing key (a secret; left empty keeps the saved one). */
+      routing_key?: string;
+    }>;
+  }>;
+  /** Also tell when the alarm clears (true by default). */
+  notify_clear?: boolean;
 }
 
 export interface NmsSaveRuleResponse {
@@ -28878,8 +29253,8 @@ export interface NmsSaveRuleResponse {
 
 export interface NmsDeleteRuleParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The notification rule to delete (its channel secrets go too). */
+  rule_id?: string;
 }
 
 export interface NmsDeleteRuleResponse {
@@ -28888,8 +29263,22 @@ export interface NmsDeleteRuleResponse {
 
 export interface NmsSaveMaintenanceParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this window; leave out to create one. */
+  window_id?: string;
+  /** Needed. Window name, up to 100 characters. */
+  name?: string;
+  /** Needed. First start in the window's time zone, like 2026-11-14T22:00. */
+  start?: string;
+  /** How long it lasts, 1 to 10,080 (60 by default). */
+  minutes?: number;
+  /** Time zone name (UTC by default). */
+  timezone?: string;
+  /** none (default), daily or weekly. */
+  repeat?: "none" | "daily" | "weekly";
+  /** Weekly only: days it runs, 0 (Monday) to 6 (Sunday). */
+  weekdays?: Array<number>;
+  /** What it covers: {location_ids, node_ids, monitor_ids, group_ids}; everything when all are empty. */
+  scope?: Record<string, unknown>;
 }
 
 export interface NmsSaveMaintenanceResponse {
@@ -28911,8 +29300,8 @@ export interface NmsSaveMaintenanceResponse {
 
 export interface NmsDeleteMaintenanceParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The maintenance window to delete. */
+  window_id?: string;
 }
 
 export interface NmsDeleteMaintenanceResponse {
@@ -28921,8 +29310,52 @@ export interface NmsDeleteMaintenanceResponse {
 
 export interface NmsSaveSettingsParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Monitor the client's websites automatically. */
+  auto_websites?: boolean;
+  /** Monitor the client's data sources' APIs automatically. */
+  auto_sources?: boolean;
+  /** Days of history kept, 30 to 800. */
+  retention_days?: number;
+  /** Receive SNMP traps. */
+  traps?: boolean;
+  /** Receive syslog. */
+  syslog?: boolean;
+  /** Keep syslog up to this level, 0 (emergency) to 7 (debug). */
+  syslog_max_severity?: number;
+  /** Receive NetFlow, IPFIX and sFlow. */
+  flows?: boolean;
+  /** Event rate limit per device, 1 to 6000. */
+  events_per_device_per_minute?: number;
+  /** How often neighbour, MAC and ARP tables are read: 1, 6 or 24. */
+  topology_every_hours?: number;
+  /** How often configs are backed up: 6, 12, 24 or 168. */
+  config_backup_hours?: number;
+  /** Default saved logins by kind {kind: credential ID}; replaces the set. */
+  default_credentials?: Record<string, unknown>;
+  /** Show temperatures in F or C. */
+  temperature_unit?: "F" | "C";
+  /** Hardware alarm switches {switch: true|false}; unlisted ones keep their value. */
+  hardware_alarms?: Record<string, unknown>;
+  /** Storage alarm switches {switch: true|false}; unlisted ones keep their value. */
+  storage_alarms?: Record<string, unknown>;
+  /** Threat Detection: ports in 5 minutes that count as a scan, 10 to 10,000. */
+  threat_scan_ports?: number;
+  /** Threat Detection: hosts in 5 minutes that count as a sweep, 10 to 10,000. */
+  threat_sweep_hosts?: number;
+  /** Threat Detection: MB out in 5 minutes that count as a spike, 10 to 100,000. */
+  threat_out_mb?: number;
+  /** Website IDs kept off the public pages (at most 500); replaces the list. */
+  public_hidden_sites?: Array<string>;
+  /**
+   * Multi-location probes add-on: where cloud checks run from, "all" or a list of probe location IDs
+   * (nms_list_probe_locations). Empty or left out: use the next level up.
+   */
+  probe_locations?: "all" | Array<string>;
+  /**
+   * Multi-location probes add-on: when a check counts as down, {mode: "all"|"any"|"n", n: 1-50 (with
+   * "n")}.
+   */
+  probe_rule?: Record<string, unknown>;
 }
 
 export interface NmsSaveSettingsResponse {
@@ -28984,8 +29417,12 @@ export interface NmsGetContactResponse {
 
 export interface NmsSaveContactParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Your alert email address (your sign-in email when empty). */
+  email?: string;
+  /** Send you alert emails (true by default). */
+  email_on?: boolean;
+  /** You agree to alert texts, sent only to your verified Profile phone. */
+  sms_on?: boolean;
 }
 
 export interface NmsSaveContactResponse {
@@ -32812,8 +33249,43 @@ export interface NmsExtscanWatchSettingsResponse {
 
 export interface NmsSaveStatusPageParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Change this page; leave out to create one (at most 5). */
+  page_id?: string;
+  /** Page title customers see, up to 100 characters. */
+  title?: string;
+  /** Short intro, up to 500 characters. */
+  intro?: string;
+  /** Up to 30 parts of the page; replaces the list. */
+  components?: Array<{
+    /** Keep this component (leave out for a new one). */
+    component_id?: string;
+    /** Component name, up to 80 characters. */
+    name: string;
+    /** Heading it is listed under, up to 60 characters. */
+    section?: string;
+    /** Devices it shows. */
+    node_ids?: Array<string>;
+    /** Cloud monitors it shows. */
+    monitor_ids?: Array<string>;
+    /** Device groups it shows. */
+    group_ids?: Array<string>;
+  }>;
+  /** Let visitors subscribe to email updates (true by default). */
+  subscribe?: boolean;
+  /** Show the last 90 days (true by default). */
+  history?: boolean;
+  /** A PNG, JPEG or WebP data: address, at most 100 KB. */
+  logo?: string;
+  /** Colour #rrggbb, dark enough for white text. */
+  accent?: string;
+  /** Link to your website (https). */
+  website?: string;
+  /** Readable address /status/<slug>: 3 to 40 lowercase letters, digits and single dashes. */
+  slug?: string;
+  /** Your own address, e.g. status.example.com; the answer lists the DNS records to add. */
+  domain?: string;
+  /** Let search engines list it (prod only, off by default). */
+  indexable?: boolean;
 }
 
 export interface NmsSaveStatusPageResponse {
@@ -32865,8 +33337,8 @@ export interface NmsSaveStatusPageResponse {
 
 export interface NmsDeleteStatusPageParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The status page to remove, with its incidents and subscribers. */
+  page_id?: string;
 }
 
 export interface NmsDeleteStatusPageResponse {
@@ -32875,8 +33347,18 @@ export interface NmsDeleteStatusPageResponse {
 
 export interface NmsSaveStatusIncidentParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** Needed. The status page. */
+  page_id?: string;
+  /** Add an update to this incident; leave out to post a new one. */
+  incident_id?: string;
+  /** New incident only: title, up to 120 characters. */
+  title?: string;
+  /** investigating (default), identified, monitoring or resolved. */
+  status?: "investigating" | "identified" | "monitoring" | "resolved";
+  /** Needed. What customers read, up to 2000 characters. Subscribers are emailed. */
+  message?: string;
+  /** New incident only: IDs of the page's components it affects. */
+  component_ids?: Array<string>;
 }
 
 export interface NmsSaveStatusIncidentResponse {
@@ -32952,8 +33434,12 @@ export interface NmsDiscoveryPreviewResponse {
 
 export interface NmsSaveSlaTargetsParams {
   client: ClientId;
-  /** The request body. */
-  body?: Record<string, unknown>;
+  /** The client's availability target in percent, 50 to 100 (99.9 by default). */
+  default?: number;
+  /** Targets by device group {group_id: percent}. */
+  groups?: Record<string, unknown>;
+  /** Targets by device {node_id: percent}. */
+  devices?: Record<string, unknown>;
 }
 
 export interface NmsSaveSlaTargetsResponse {
