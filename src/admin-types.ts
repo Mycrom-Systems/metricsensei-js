@@ -1398,7 +1398,8 @@ export interface TrackingReport {
   interval?: "hour" | "day" | (string & {});
   /**
    * sessions, refreshes, submits, new_browsers, returning, recovered, recovered_fuzzy, resent (calls the
-   * tag kept after a failed send and sent again), identified, contact_captured
+   * tag kept after a failed send and sent again), identified, contact_captured, hash_late (form submits
+   * sent before the tag's hs.js file ran, so only the email hash was kept)
    */
   counts?: Record<string, number>;
   /** browsers, devices, people, households (estimates) */
@@ -1542,6 +1543,26 @@ export interface AiUsageAlert {
   emailed?: boolean;
 }
 
+/**
+ * Requests about one client to one AI feature on one day that were asked to wait a minute because more
+ * than the agency's requests a minute came in. Counts and times only.
+ */
+export interface AiWait {
+  day?: string;
+  client?: ClientId;
+  name?: string;
+  /** The AI feature, in words (Sensei, Map with AI, an AI helper, ...). */
+  feature?: string;
+  /** The feature's internal name. */
+  service?: string;
+  /** How many requests had to wait that day. */
+  count?: number;
+  /** The last one's time (UTC). */
+  at?: string;
+  /** The requests a minute in force then. */
+  per_minute?: number;
+}
+
 export interface AgencyAiUsage {
   agency?: AgencyId;
   period?: string;
@@ -1613,8 +1634,19 @@ export interface AgencyAiUsage {
     stop_usd?: number | null;
   }>;
   alerts?: Array<AiUsageAlert>;
-  /** False while requests asked to wait a minute are not recorded (the alerts are unusual-use days only). */
+  /**
+   * True while requests asked to wait a minute are recorded (`waits`); false: they aren't recorded and
+   * the alerts are unusual-use days only.
+   */
   waits_recorded?: boolean;
+  /**
+   * This month's requests asked to wait a minute (more than `runaway_per_minute` requests a minute about
+   * one client), one row per UTC day, client and feature, the latest first. Empty while `waits_recorded`
+   * is false.
+   */
+  waits?: Array<AiWait>;
+  /** Set when the waits couldn't be read (then `waits` is empty but doesn't mean none). */
+  waits_error?: string;
   /** The information line shown for a few weeks after AI Services was turned on for every client. */
   notice?: {
     kind?: string;
@@ -7055,6 +7087,48 @@ export interface GetShopifyCustomPixelResponse {
   customer_events_url: string | null;
 }
 
+export interface GetShopifyProxyStatusParams {
+  client: ClientId;
+  /** The data source's name. */
+  data_source: Name;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetShopifyProxyStatusResponse {
+  /** The store's myshopify.com address */
+  shop: string;
+  /** The store's website */
+  site_id?: string | null;
+  /** That website's domain */
+  domain?: string | null;
+  /** Whether it is switched on for the platform */
+  switch_on: boolean;
+  in_use: boolean;
+  state: "in_use" | "switch_off" | "custom_app" | "no_website" | "not_store_host" | "own_proxy" | "analytics_off" | "embed_not_active" | "unknown" | (string & {});
+  reasons: Array<{
+    code?: string;
+    message?: string;
+  }>;
+  /** The last 7 days (null when they couldn't be read) */
+  counts: {
+    served?: number;
+    error_total?: number;
+    /** Refused batches by status (400, 403, 404, 413, 429, 503) */
+    errors?: Record<string, number>;
+    last_served_at?: string | null;
+  } | null;
+  window_days: number;
+  /** True when some of the counts couldn't be read just now */
+  partial?: boolean;
+  /** The help section's title */
+  help?: string;
+  note?: string;
+}
+
 export interface GetBlazeoWebhookParams {
   client: ClientId;
   /** The data source's name. */
@@ -10503,8 +10577,17 @@ export interface GetMatchAccuracyResponse {
   min_checks: number;
   min_accuracy: number;
   sample_every: number;
+  merge_check_on: boolean;
+  hold_back_every: number;
+  outcome_days: number;
+  silent_counts_as_right: boolean;
   server_measure_only: boolean;
   checks: number;
+  merges: {
+    wrong: number;
+    right: number;
+    silent: number;
+  };
   accuracy: number | null;
   enough_data: boolean;
   groups: Array<{
@@ -10514,6 +10597,13 @@ export interface GetMatchAccuracyResponse {
     wrong: number;
     none: number;
     checks: number;
+    merges: {
+      wrong: number;
+      right: number;
+      silent: number;
+    };
+    gate_right: number;
+    gate_wrong: number;
     accuracy: number | null;
     enough_data: boolean;
     state: "measuring" | "on" | "paused" | "off" | (string & {});
@@ -10744,6 +10834,61 @@ export interface GetCrossDeviceStatusResponse {
   at?: number | null;
   /** When joined paths were last removed after a "no" or a setting change (Unix seconds) */
   stripped_at?: number | null;
+  /** The status in plain words */
+  message?: string;
+}
+
+export interface GetLifetimeTouchStatusParams {
+  client: ClientId;
+  website: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetLifetimeTouchStatusResponse {
+  site_id?: string;
+  domain?: string;
+  name?: string;
+  /** Whether the platform looks lifetime first touches up yet */
+  switch?: boolean;
+  /**
+   * running: first touches were looked up on some of the last 30 days; empty: looked up, but no purchase
+   * with an order ID yet; not_built: on, but no day looked up yet (`why` not_built); off: `why` switch,
+   * attribution_off or analytics_off; error: the status couldn't be read (`why` unavailable).
+   */
+  state?: "running" | "empty" | "not_built" | "off" | "error" | (string & {});
+  why?: string | null;
+  /** First day read (30 days before today) */
+  first?: string;
+  /** Last day read (yesterday) */
+  last?: string;
+  /** Days in the range read */
+  days?: number;
+  /** Days in the range with touch paths */
+  days_built?: number;
+  /** Days whose build looked first touches up */
+  days_looked_up?: number;
+  first_looked_up?: string | null;
+  last_looked_up?: string | null;
+  /** Purchases with an order ID on the looked-up days */
+  purchases?: number;
+  /** Purchases whose first marketing touch was found */
+  found?: number;
+  /** found / purchases (0 to 1) */
+  share?: number | null;
+  /** Purchases whose first touch is older than their 90-day path (the ones Lifetime credits on top) */
+  added?: number;
+  /** Purchases whose first touch was already a visit of their path */
+  inside?: number;
+  /** Median days from the added first touches to their purchases */
+  median_days?: number | null;
+  /** The longest of those */
+  oldest_days?: number | null;
+  /** The client's visitor-record retention: how far back a first touch can be */
+  retention_months?: number;
   /** The status in plain words */
   message?: string;
 }
@@ -11798,6 +11943,60 @@ export interface GetSiteProxyResponse {
   /** How long Safari keeps the visitor ID: 400 once a check saw the proxy working, else 7. */
   safari_days?: number;
   /**
+   * Whether the platform recommends loading the tag from the website's own domain (switch
+   * proxy_default_install).
+   */
+  switch_on?: boolean;
+  /** What the Install tab puts first. */
+  recommended?: "own_domain" | "id_only" | (string & {});
+  /** The tag's file name under the path (default t.js). */
+  tag_file?: string;
+  /** The file name the snippet uses: a new name only once a check fetched it through the proxy. */
+  tag_file_served?: string;
+  /** How the page loads the tag. */
+  loader?: "file" | "inline" | (string & {});
+  /** What the last check got at <path>/<tag_file>. */
+  tag_state?: "" | "served" | "not_found" | "other" | (string & {});
+  /** What the page's Content-Security-Policy does to the inline loader, at the last check. */
+  csp_state?: "" | "none" | "allows" | "nonce" | "hash" | (string & {});
+  /**
+   * When a check last got no answer from the website for the ID call (timeout, DNS, connection error,
+   * out of time, or a 5xx or 429 from the site's server); `check_state` stays the last good answer. A
+   * definite answer that isn't the proxy's (a redirect, 404, another 4xx, a 200 page without the check's
+   * probe) sets `check_state` to `not_reached` instead. Empty after the next check that got an answer.
+   */
+  unknown_at?: string;
+  /** When a check last couldn't read the tag file; `tag_state` stays the last good answer. */
+  tag_unknown_at?: string;
+  /** When a check last couldn't read the home page's headers; `csp_state` stays the last good answer. */
+  csp_unknown_at?: string;
+  /** Every address the proxy answers on the website. */
+  paths?: Array<string>;
+  /** The page's snippet for the own-domain install (external file or inline loader). */
+  own_tag?: string;
+  /**
+   * The inline loader: code, bytes, max_bytes, its CSP source sha256 (from these exact bytes) and the
+   * snippets.
+   */
+  inline?: {
+    code?: string;
+    bytes?: number;
+    max_bytes?: number;
+    sha256?: string;
+    snippet?: string;
+    nonce_snippet?: string;
+  };
+  /**
+   * Sessions of the last 7 days by how their ID call reached us (proxy, shop, domain, cdn), both
+   * Regions; null when they can't be read.
+   */
+  routes?: {
+    days?: number;
+    counts?: Record<string, number>;
+    other?: number;
+    labels?: Record<string, string>;
+  } | null;
+  /**
    * The drop-in relay files that answer on this path (one per language; `file` only in the answer that
    * shows the key).
    */
@@ -11817,8 +12016,18 @@ export interface EnableSiteProxyParams {
   client: ClientId;
   website: string;
   path?: string;
-  /** The drop-in relay file's language, when the website installs one. */
-  relay?: "php" | "node" | "python" | "aspnet" | "java" | "ruby" | "go" | "perl";
+  /**
+   * The drop-in relay file's language, when the website installs one, or `netlify`/`vercel` for a
+   * function that serves the tag and the ID call only.
+   */
+  relay?: "php" | "node" | "python" | "aspnet" | "java" | "ruby" | "go" | "perl" | "netlify" | "vercel";
+  /** The tag's file name under the path. Kept when left out. */
+  tag_file?: string;
+  /**
+   * How the page loads the tag: an external script tag (`file`) or the inline loader. Kept when left
+   * out.
+   */
+  loader?: "file" | "inline";
 }
 
 export interface EnableSiteProxyResponse {
@@ -11834,6 +12043,31 @@ export interface EnableSiteProxyResponse {
    * first.
    */
   path_warning?: string;
+  /** The tag's file name under the path. */
+  tag_file?: string;
+  /** The file name the snippet uses until a check sees the new one. */
+  tag_file_served?: string;
+  /** Set when something already answers at a newly chosen tag file name. */
+  tag_file_warning?: string;
+  loader?: "file" | "inline" | (string & {});
+  /** Every address the proxy answers on the website. */
+  paths?: Array<string>;
+  /** The inline loader with its CSP hash, as in get_site_proxy. */
+  inline?: Record<string, unknown>;
+  /**
+   * Optional setups that also serve the tag's code files and forward analytics events (`tag` is the
+   * page's snippet for them). Every event then passes through your server or edge.
+   */
+  full?: {
+    tag?: string;
+    cloudflare_worker?: string;
+    nginx?: string;
+    apache?: string;
+    cloudfront?: {
+      steps?: Array<string>;
+      function?: string;
+    };
+  };
   /**
    * The drop-in relay files that answer on this path (one per language; `file` only in the answer that
    * shows the key).
@@ -11865,21 +12099,15 @@ export interface EnableSiteProxyResponse {
     steps?: Array<string>;
     function?: string;
   };
-  /**
-   * Optional setups that also serve the tag's code files and forward analytics events (`tag` is the
-   * page's snippet for them). Every event then passes through your server or edge.
-   */
-  full?: {
-    tag?: string;
-    cloudflare_worker?: string;
-    nginx?: string;
-    apache?: string;
-    cloudfront?: {
-      steps?: Array<string>;
-      function?: string;
-    };
-  };
 }
+
+export interface SetSiteProxyLoaderParams {
+  client: ClientId;
+  website: string;
+  loader: "file" | "inline";
+}
+
+export type SetSiteProxyLoaderResponse = Record<string, unknown>;
 
 export interface DisableSiteProxyParams {
   client: ClientId;
@@ -11896,6 +12124,8 @@ export interface CheckSiteProxyResponse {
   message?: string;
   host?: string;
   path?: string;
+  /** Whether the best host answered at all (false for a timeout, DNS or connection error, 5xx or 429). */
+  reached?: boolean;
   results?: Array<Record<string, unknown>>;
   [key: string]: unknown;
 }
@@ -12115,6 +12345,45 @@ export interface FixDashboardTileParams {
 }
 
 export type FixDashboardTileResponse = Record<string, unknown>;
+
+export interface RefineDashboardParams {
+  client: ClientId;
+  /** The dashboard as it is now (spec v1) */
+  spec: Record<string, unknown>;
+  /** What to change, in plain words (up to 1000 characters) */
+  request: string;
+  /** Optional: earlier requests in this editing session (the last three are used) */
+  history?: Array<string>;
+}
+
+export interface RefineDashboardResponse {
+  /**
+   * Work that carries on after the answer. Read `status_url` until `status` is `done` or `failed`, then
+   * read `result_url`. Every operation that starts background work answers one.
+   */
+  job?: Job;
+  [key: string]: unknown;
+}
+
+export interface GetDashboardChangeParams {
+  client: ClientId;
+  /** The request's ID, from Change a dashboard with AI. */
+  refine: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetDashboardChangeResponse {
+  /**
+   * Work that carries on after the answer. Read `status_url` until `status` is `done` or `failed`, then
+   * read `result_url`. Every operation that starts background work answers one.
+   */
+  job?: Job;
+  [key: string]: unknown;
+}
 
 export interface ExportDashboardParams {
   client: ClientId;
@@ -14413,6 +14682,46 @@ export interface GetClickQualityStatusParams {
 }
 
 export type GetClickQualityStatusResponse = Record<string, unknown>;
+
+export interface GetTagWidgetsParams {
+  client: ClientId;
+  website: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetTagWidgetsResponse {
+  site_id: string;
+  state: "off" | "no_attribution" | "setting_off" | "unknown" | "nothing_yet" | "counting" | (string & {});
+  /** name (tag_widgets) and on */
+  switch: Record<string, unknown>;
+  /** The website's Count form submits setting */
+  count_submits?: boolean;
+  /** The website's Count embedded forms and booking widgets setting */
+  count_widgets?: boolean;
+  /** Tools detected in the last 35 days */
+  detected?: number;
+  /** All the tools' submits in the last 7 days */
+  events_7d?: number;
+  widgets: Array<{
+    key?: string;
+    name?: string;
+    kind?: "Booking" | "Form" | "Sign-up form" | (string & {});
+    detected?: boolean;
+    /** UTC day, YYYY-MM-DD */
+    last_seen?: string | null;
+    events_7d?: number;
+  }>;
+  /** recent_days, lookback_days and the first and last UTC day read */
+  window: Record<string, unknown>;
+  /** Why the counts couldn't be read */
+  note?: string;
+  help?: string;
+  as_of: string;
+}
 
 export interface SaveSmartEventParams {
   client: ClientId;
@@ -18392,6 +18701,21 @@ export interface GetConversionsProfitParams {
 }
 
 export type GetConversionsProfitResponse = Record<string, unknown>;
+
+export interface RebuildConversionsCostBookParams {
+  client: ClientId;
+  /** The Shopify store's data source name (Get conversions profit: stores[].source). */
+  store: string;
+}
+
+export interface RebuildConversionsCostBookResponse {
+  /**
+   * Work that carries on after the answer. Read `status_url` until `status` is `done` or `failed`, then
+   * read `result_url`. Every operation that starts background work answers one.
+   */
+  job?: Job;
+  [key: string]: unknown;
+}
 
 export interface ListConversionRulesParams {
   client: ClientId;

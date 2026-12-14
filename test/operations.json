@@ -2820,6 +2820,35 @@
    ]
   },
   {
+   "name": "getShopifyProxyStatus",
+   "operation": "get_shopify_proxy_status",
+   "summary": "Whether a Shopify store sends its tracking through the store's own address",
+   "method": "GET",
+   "path": "/clients/{client}/data-sources/{data_source}/shopify-tracking/proxy-status",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "data_source",
+     "wire": "data_source",
+     "where": "path",
+     "sample": "data_source-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "getBlazeoWebhook",
    "operation": "get_blazeo_webhook",
    "summary": "Whether Blazeo is sending leads to a Blazeo data source",
@@ -8972,6 +9001,35 @@
    ]
   },
   {
+   "name": "getLifetimeTouchStatus",
+   "operation": "get_lifetime_touch_status",
+   "summary": "Whether the website's purchases get their lifetime first marketing touch, and how far back it reaches",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/lifetime-touch",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "listCrossDeviceStatus",
    "operation": "list_cross_device_status",
    "summary": "Every website of the client with its cross-device paths setting and status",
@@ -10827,6 +10885,47 @@
      "wire": "relay",
      "where": "body",
      "sample": "php"
+    },
+    {
+     "key": "tag_file",
+     "wire": "tag_file",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "loader",
+     "wire": "loader",
+     "where": "body",
+     "sample": "file"
+    }
+   ]
+  },
+  {
+   "name": "setSiteProxyLoader",
+   "operation": "set_site_proxy_loader",
+   "summary": "Choose how the page loads the tag from the website's own domain",
+   "method": "PATCH",
+   "path": "/clients/{client}/tracked-sites/{website}/proxy",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "loader",
+     "wire": "loader",
+     "where": "body",
+     "sample": "file"
     }
    ]
   },
@@ -11458,6 +11557,72 @@
      "wire": "refresh",
      "where": "body",
      "sample": true
+    }
+   ]
+  },
+  {
+   "name": "refineDashboard",
+   "operation": "refine_dashboard",
+   "summary": "Change a dashboard with AI",
+   "method": "POST",
+   "path": "/clients/{client}/dashboards/ai/refine",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "spec",
+     "wire": "spec",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "request",
+     "wire": "request",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "history",
+     "wire": "history",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "getDashboardChange",
+   "operation": "get_dashboard_change",
+   "summary": "Get a dashboard change from AI",
+   "method": "GET",
+   "path": "/clients/{client}/dashboard-changes/{refine}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "refine",
+     "wire": "refine",
+     "where": "path",
+     "sample": "refine-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
     }
    ]
   },
@@ -16837,6 +17002,35 @@
    "summary": "Whether a website's paid click quality is being counted",
    "method": "GET",
    "path": "/clients/{client}/tracked-sites/{website}/click-quality",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getTagWidgets",
+   "operation": "get_tag_widgets",
+   "summary": "Which embedded forms and booking widgets the tracking tag counted on a website",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/widgets",
    "takesKey": false,
    "noContent": false,
    "args": [
@@ -26235,6 +26429,29 @@
      "key": "fields",
      "wire": "fields",
      "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "rebuildConversionsCostBook",
+   "operation": "rebuild_conversions_cost_book",
+   "summary": "Rebuild a store's cost book",
+   "method": "POST",
+   "path": "/clients/{client}/conversions/profit/rebuild",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "store",
+     "wire": "store",
+     "where": "body",
      "sample": "x"
     }
    ]
