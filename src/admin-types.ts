@@ -913,6 +913,11 @@ export interface TrackedSite {
    * cross_device setting is kept but has no effect.
    */
   cross_device_live?: boolean;
+  /**
+   * Websites: whether Shopify checkout recordings run on the platform yet. While false, the website's
+   * shopify_checkout Analytics setting is kept but has no effect.
+   */
+  checkout_live?: boolean;
   /** Only in update_tracked_site's answer, when the save changed cross_device: from and to (booleans). */
   cross_device_changed?: Record<string, unknown>;
   /**
@@ -7126,6 +7131,57 @@ export interface GetShopifyProxyStatusResponse {
   partial?: boolean;
   /** The help section's title */
   help?: string;
+  note?: string;
+}
+
+export interface GetShopifyCheckoutStatusParams {
+  client: ClientId;
+  /** The data source's name. */
+  data_source: Name;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetShopifyCheckoutStatusResponse {
+  /** The store's myshopify.com address */
+  shop: string;
+  /** The store's website */
+  site_id?: string | null;
+  /** That website's domain */
+  domain?: string | null;
+  /** Whether checkout recording is on for the platform */
+  switch_on: boolean;
+  /** The website's shopify_checkout Analytics setting */
+  setting_on: boolean;
+  /** Whether the client has the Session replay add-on */
+  replay_addon?: boolean;
+  on: boolean;
+  state: "on" | "no_website" | "custom_app" | "switch_off" | "analytics_off" | "setting_off" | "sampling_off" | "not_plus" | (string & {});
+  reasons: Array<{
+    code?: string;
+    message?: string;
+  }>;
+  capture: {
+    replay_percent?: number;
+    heatmap_percent?: number;
+  };
+  /** Whether the store is on Shopify Plus */
+  plus?: boolean | null;
+  /** The store's Shopify plan name */
+  plan?: string | null;
+  /** Which pages are recorded */
+  pages?: string;
+  /** The help section's title */
+  help?: string;
+  /** When the website's last checkout recording started (null when none in 30 days) */
+  last_recorded?: string | null;
+  /** Whether a checkout was recorded in 30 days */
+  recorded?: "yes" | "none" | "unknown" | (string & {});
+  /** Why it shows "No visitors yet" (on */
+  waiting?: string;
   note?: string;
 }
 
@@ -14213,6 +14269,11 @@ export interface ListAnalyticsReplaysParams {
   goal?: string;
   /** true for new visitors only, false for returning ones. */
   new_visitor?: boolean;
+  /**
+   * checkout for Shopify checkout recordings only (recorded by the Shopify app's pixel as blank boxes,
+   * marked `checkout` on each recording), web for the website's own pages only.
+   */
+  source?: "checkout" | "web";
   /** Only visits at least this long. */
   min_seconds?: number;
   /** Only visits at most this long. */
@@ -14721,6 +14782,64 @@ export interface GetTagWidgetsResponse {
   note?: string;
   help?: string;
   as_of: string;
+}
+
+export interface GetTagSignalsParams {
+  client: ClientId;
+  website: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetTagSignalsResponse {
+  site_id: string;
+  tag_warnings: "off" | "quiet" | "live" | (string & {});
+  signals: Array<{
+    signal?: "tag_visits" | "pixel_visits" | "recordings" | "clicks" | (string & {});
+    label?: string;
+    state?: "flag" | (string & {});
+    cause?: "pixel_only" | "pixel_gone" | "no_recordings" | "no_clicks" | (string & {});
+    what?: string;
+    fix?: string;
+    since?: string;
+    flagged_at?: string;
+    usual_a_day?: number;
+    muted_until?: string | null;
+  }>;
+  help?: string;
+}
+
+export interface RecheckTagSignalsParams {
+  client: ClientId;
+  website: string;
+}
+
+export interface RecheckTagSignalsResponse {
+  site_id?: string;
+  checked_at?: string;
+  /** signal name to its state, cause and numbers */
+  states?: Record<string, unknown>;
+  tag_warnings?: "off" | "quiet" | "live" | (string & {});
+  signals?: Array<Record<string, unknown>>;
+  help?: string;
+}
+
+export interface MuteTagWarningParams {
+  client: ClientId;
+  website: string;
+  signal: "tag_visits" | "pixel_visits" | "recordings" | "clicks" | "all";
+  days?: number;
+  /** Take the mute away (no days) */
+  clear?: boolean;
+}
+
+export interface MuteTagWarningResponse {
+  signal?: string;
+  muted_until?: string | null;
+  by?: string;
 }
 
 export interface SaveSmartEventParams {

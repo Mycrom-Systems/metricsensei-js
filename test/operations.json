@@ -2849,6 +2849,35 @@
    ]
   },
   {
+   "name": "getShopifyCheckoutStatus",
+   "operation": "get_shopify_checkout_status",
+   "summary": "Whether a Shopify store's checkout is recorded for session replay and heatmaps",
+   "method": "GET",
+   "path": "/clients/{client}/data-sources/{data_source}/shopify-tracking/checkout-status",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "data_source",
+     "wire": "data_source",
+     "where": "path",
+     "sample": "data_source-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "getBlazeoWebhook",
    "operation": "get_blazeo_webhook",
    "summary": "Whether Blazeo is sending leads to a Blazeo data source",
@@ -16037,6 +16066,12 @@
      "sample": true
     },
     {
+     "key": "source",
+     "wire": "source",
+     "where": "query",
+     "sample": "checkout"
+    },
+    {
      "key": "min_seconds",
      "wire": "min_seconds",
      "where": "query",
@@ -17051,6 +17086,99 @@
      "wire": "fields",
      "where": "query",
      "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getTagSignals",
+   "operation": "get_tag_signals",
+   "summary": "Which tag data a website stopped sending",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/tag-signals",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "recheckTagSignals",
+   "operation": "recheck_tag_signals",
+   "summary": "Check a website's tag data now",
+   "method": "POST",
+   "path": "/clients/{client}/tracked-sites/{website}/tag-signals/recheck",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    }
+   ]
+  },
+  {
+   "name": "muteTagWarning",
+   "operation": "mute_tag_warning",
+   "summary": "Mute or unmute a tag data warning",
+   "method": "POST",
+   "path": "/clients/{client}/tracked-sites/{website}/tag-signals/mute",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "signal",
+     "wire": "signal",
+     "where": "body",
+     "sample": "tag_visits"
+    },
+    {
+     "key": "days",
+     "wire": "days",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "clear",
+     "wire": "clear",
+     "where": "body",
+     "sample": true
     }
    ]
   },
