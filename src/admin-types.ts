@@ -5580,6 +5580,11 @@ export interface GetMyNotificationsResponse {
   change_notices?: boolean;
   /** True if you get the morning email of your agency tasks due and overdue. */
   task_emails?: boolean;
+  /**
+   * True if you get SEO's one daily email of alerts across your clients (turn it off to stop all SEO
+   * emails to you for every client
+   */
+  seo_digest?: boolean;
 }
 
 export interface SetMyNotificationsParams {
@@ -5591,6 +5596,8 @@ export interface SetMyNotificationsParams {
   change_notices?: boolean;
   /** The morning email of your agency tasks due and overdue */
   task_emails?: boolean;
+  /** SEO's one daily email of alerts across your clients */
+  seo_digest?: boolean;
 }
 
 export interface SetMyNotificationsResponse {
@@ -5602,6 +5609,11 @@ export interface SetMyNotificationsResponse {
   change_notices?: boolean;
   /** True if you get the morning email of your agency tasks due and overdue. */
   task_emails?: boolean;
+  /**
+   * True if you get SEO's one daily email of alerts across your clients (turn it off to stop all SEO
+   * emails to you for every client
+   */
+  seo_digest?: boolean;
 }
 
 export interface GetSetupChecksOverviewParams {

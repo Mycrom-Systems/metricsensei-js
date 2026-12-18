@@ -170,6 +170,10 @@ export class AdminClient extends BaseClient {
    * whether you get emails about platform changes (Shopify, Google, Meta, Microsoft) that the clients
    * you manage need to act on (on unless you turned it off). `task_emails`: whether you get the morning
    * email of your agency tasks due today and overdue (Dashboards; on unless you turned it off).
+   * `seo_digest`: whether you get SEO's one daily email (7 to 10 AM Eastern) listing the alerts of every
+   * client you get SEO alerts for (on unless you turned it off; turning it off stops all SEO emails to
+   * you for every client: the daily alerts, the Monday summary and the setup email; scheduled PDF
+   * reports are separate).
    *
    * GET /me/notifications
    *
@@ -187,7 +191,7 @@ export class AdminClient extends BaseClient {
    * Who can use it: anyone signed in.
    */
   setMyNotifications(params: t.SetMyNotificationsParams = {}, options?: RequestOptions): Promise<t.SetMyNotificationsResponse> {
-    return this.call({ method: "PUT", path: "/me/notifications", body: ["setup_digest", "maintenance", "change_notices", "task_emails"] }, params, options);
+    return this.call({ method: "PUT", path: "/me/notifications", body: ["setup_digest", "maintenance", "change_notices", "task_emails", "seo_digest"] }, params, options);
   }
 
   /**
@@ -13090,21 +13094,22 @@ export class AdminClient extends BaseClient {
   /**
    * Change an SEO project
    *
-   * Change a project's settings (only those given): name, market, device, extra locations, competitors,
-   * business, linked sources, crawl, alerts, report schedule, local_grid {frequency: off, weekly or
-   * monthly, weekday, keywords (up to 10), size, spacing_km; each point of a scheduled run is billed},
-   * brand, ai_prompts, ai {engines: the AI assistants the prompts are asked of (chatgpt, gemini,
-   * perplexity, claude, ai_mode), frequency: weekly or daily; each prompt x assistant is one AI check
-   * per check, an AI Mode one five}. alerts also switches on keyword_gains (free), new_keywords
-   * (monthly, a heavy lookup billed as three), link_watch (monthly, three paid lookups: the site's new
-   * and lost links, and how many linking sites each competitor gained and lost; replaces
-   * site_link_watch), site_link_watch (on by default, free: the site's own new and lost links each
-   * month), brand_watch (weekly, a heavy lookup billed as three: new pages naming the brand), site_facts
-   * (free alerts when the business's details stop matching or flip back), listing_watch (weekly, two
-   * paid lookups: the Google Maps listing, duplicates and Yelp) and ai_demand (on by default: once a
-   * month each tracked keyword's AI demand, one paid lookup up to 200 keywords, a heavy lookup above)
-   * and broken_links (on by default: once a month the pages other sites link to that are broken, opened
-   * again; one paid lookup, only in a month with broken pages).
+   * Change a project's settings (only those given): name, market, device, extra locations, deep_tracking
+   * (true: the daily rank check reads the top 100 instead of the top 30, and each tracked keyword counts
+   * as three per market), competitors, business, linked sources, crawl, alerts, report schedule,
+   * local_grid {frequency: off, weekly or monthly, weekday, keywords (up to 10), size, spacing_km; each
+   * point of a scheduled run is billed}, brand, ai_prompts, ai {engines: the AI assistants the prompts
+   * are asked of (chatgpt, gemini, perplexity, claude, ai_mode), frequency: weekly or daily; each prompt
+   * x assistant is one AI check per check, an AI Mode one five}. alerts also switches on keyword_gains
+   * (free), new_keywords (monthly, a heavy lookup billed as three), link_watch (monthly, three paid
+   * lookups: the site's new and lost links, and how many linking sites each competitor gained and lost;
+   * replaces site_link_watch), site_link_watch (on by default, free: the site's own new and lost links
+   * each month), brand_watch (weekly, a heavy lookup billed as three: new pages naming the brand),
+   * site_facts (free alerts when the business's details stop matching or flip back), listing_watch
+   * (weekly, two paid lookups: the Google Maps listing, duplicates and Yelp) and ai_demand (on by
+   * default: once a month each tracked keyword's AI demand, one paid lookup up to 200 keywords, a heavy
+   * lookup above) and broken_links (on by default: once a month the pages other sites link to that are
+   * broken, opened again; one paid lookup, only in a month with broken pages).
    *
    * POST /clients/{client}/seo/update-project
    *
@@ -13246,9 +13251,9 @@ export class AdminClient extends BaseClient {
    *
    * Tracked keywords with volume, difficulty and latest position per device/market (position, previous,
    * URL, SERP features, competitors' positions) and, with a linked Bing Webmaster site, Bing's weekly
-   * average position, clicks and impressions (bing). Checks read the top 30 (all Google shows without a
-   * sign-in since 2026-12-16); a keyword not in them has no position and, with Search Console linked,
-   * Google's own average position in past_depth. Filter by tag or text q.
+   * average position, clicks and impressions (bing). Checks read the top 30 (the top 100 with deep
+   * tracking); a keyword not in them has no position and, with Search Console linked, Google's own
+   * average position in past_depth. Filter by tag or text q.
    *
    * GET /clients/{client}/seo/list-keywords
    *

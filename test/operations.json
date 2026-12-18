@@ -229,6 +229,12 @@
      "wire": "task_emails",
      "where": "body",
      "sample": true
+    },
+    {
+     "key": "seo_digest",
+     "wire": "seo_digest",
+     "where": "body",
+     "sample": true
     }
    ]
   },
