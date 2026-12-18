@@ -21287,6 +21287,18 @@ export interface SeoListKeywordsResponse {
       prev_url?: string;
       /** The business's place in the map pack (local pack), 1-3, or null when it isn't in it. */
       map_position?: number | null;
+      /**
+       * For a keyword not in the results the check read: Google's own average position from Search Console
+       * (whole country, last 7 settled days), only when Search Console is linked, the market is in the
+       * project's country and Google showed the site often enough
+       */
+      past_depth?: {
+        end?: string;
+        impressions?: number;
+        position: number;
+        source: "search_console" | (string & {});
+        start?: string;
+      };
     }>;
     tags: Array<string>;
     volume: number | null;
@@ -21356,6 +21368,18 @@ export interface SeoListKeywordsItem {
     prev_url?: string;
     /** The business's place in the map pack (local pack), 1-3, or null when it isn't in it. */
     map_position?: number | null;
+    /**
+     * For a keyword not in the results the check read: Google's own average position from Search Console
+     * (whole country, last 7 settled days), only when Search Console is linked, the market is in the
+     * project's country and Google showed the site often enough
+     */
+    past_depth?: {
+      end?: string;
+      impressions?: number;
+      position: number;
+      source: "search_console" | (string & {});
+      start?: string;
+    };
   }>;
   tags: Array<string>;
   volume: number | null;
