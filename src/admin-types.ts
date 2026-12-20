@@ -14796,6 +14796,44 @@ export interface GetTagWidgetsResponse {
   as_of: string;
 }
 
+export interface GetFillStatusParams {
+  client: ClientId;
+  website: string;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export interface GetFillStatusResponse {
+  site_id: string;
+  state: "off" | "no_attribution" | "setting_off" | "unknown" | "nothing_yet" | "counting" | (string & {});
+  /** name (tag_fill_fields) and on */
+  switch: Record<string, unknown>;
+  /** The website's Fill form fields setting */
+  fill_setting?: boolean;
+  /** Kinds reported in the last 35 days */
+  seen?: number;
+  /** All the kinds' reports in the last 7 days (rough) */
+  events_7d?: number;
+  kinds: Array<{
+    key?: "field" | "placeholder" | "landing_page_group" | "ip" | "iframe" | "typeform" | (string & {});
+    name?: string;
+    what?: string;
+    seen?: boolean;
+    /** UTC day, YYYY-MM-DD */
+    last_seen?: string | null;
+    events_7d?: number;
+  }>;
+  /** recent_days, lookback_days and the first and last UTC day read */
+  window: Record<string, unknown>;
+  /** Why the counts couldn't be read */
+  note?: string;
+  help?: string;
+  as_of: string;
+}
+
 export interface GetTagSignalsParams {
   client: ClientId;
   website: string;

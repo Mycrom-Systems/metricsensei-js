@@ -17096,6 +17096,35 @@
    ]
   },
   {
+   "name": "getFillStatus",
+   "operation": "get_fill_status",
+   "summary": "Which kinds of extra form fill the tracking tag did on a website",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/fill",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "getTagSignals",
    "operation": "get_tag_signals",
    "summary": "Which tag data a website stopped sending",

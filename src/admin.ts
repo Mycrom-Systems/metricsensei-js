@@ -7912,6 +7912,29 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * Which kinds of extra form fill the tracking tag did on a website
+   *
+   * The card under a website's Attribution > Forms settings. One row per kind of fill the tag does while
+   * the platform switch `tag_fill_fields` is on: fields named `ms_...`, `[ms_...]` placeholders, landing
+   * page group, the visitor's address into a field named `ms_ip`, `data-ms-src` frames and Typeform
+   * hidden fields. `seen` is true when the tag reported the kind in the last 35 UTC days, `last_seen`
+   * the newest UTC day (null when none), `events_7d` a rough count for the last 7 UTC days. The tag
+   * reports on calls it already makes (the start of a visit, and when a form is sent), so `seen` false
+   * means "not reported", not "broken", and the counts are approximate. `state` is `off` (the platform
+   * switch), `no_attribution` (the website doesn't run Attribution's tag), `setting_off` (the website's
+   * "Fill form fields" setting is off; `fill_setting` says so), `unknown` (the counts couldn't be read;
+   * `note` says why), `nothing_yet` or `counting`. Read-only: counts only, no values, nothing about a
+   * visitor. `help` is the help article's ID.
+   *
+   * GET /clients/{client}/tracked-sites/{website}/fill
+   *
+   * Who can use it: the client's admins.
+   */
+  getFillStatus(params: t.GetFillStatusParams, options?: RequestOptions): Promise<t.GetFillStatusResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/tracked-sites/{website}/fill", pathParams: ["client", "website"], query: ["fields"] }, params, options);
+  }
+
+  /**
    * Which tag data a website stopped sending
    *
    * The tag data warnings of one website. Every hour Analytics compares each signal (`tag_visits`:
