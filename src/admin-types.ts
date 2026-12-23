@@ -141,6 +141,7 @@ export interface Overview {
     label: string;
     interval: "minute" | "hour" | "day" | "week" | "month" | (string & {});
     format?: "number" | "money" | "percent" | "duration" | "text" | (string & {});
+    currency?: string;
     series: Array<{
       key: string;
       label: string;
@@ -151,6 +152,7 @@ export interface Overview {
       label: string;
       points: Array<Array<unknown>>;
     }>;
+    so_far?: boolean;
   };
   attention: Array<{
     text: string;
@@ -835,6 +837,11 @@ export interface TrackedSiteInput {
    */
   settings?: Record<string, Record<string, unknown>>;
   /**
+   * Changing a website only. True: Analytics' alert and digest emails go again to the addresses in
+   * mail_stopped that are still on the lists.
+   */
+  send_again?: boolean;
+  /**
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
@@ -878,6 +885,11 @@ export interface TrackedSite {
    */
   settings?: Record<string, Record<string, unknown>>;
   /**
+   * Changing a website only. True: Analytics' alert and digest emails go again to the addresses in
+   * mail_stopped that are still on the lists.
+   */
+  send_again?: boolean;
+  /**
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
@@ -897,6 +909,15 @@ export interface TrackedSite {
   kind_label?: string;
   /** Services that actually run (on for the site and for the client) */
   running?: Array<string>;
+  /**
+   * Addresses on Analytics' alert and digest lists that get nothing any more, because the agency that
+   * added them no longer looks after the client. Left out when there are none. Send send_again to start
+   * them again.
+   */
+  mail_stopped?: {
+    alerts?: Array<string>;
+    digest?: Array<string>;
+  };
   /**
    * Websites: false while another account holds this domain. The website is then paused and can't be
    * switched on; see domain_note.
@@ -1810,6 +1831,7 @@ export interface AgencyUser {
   email?: string;
   status?: string;
   enabled?: boolean;
+  /** When the account was made. Only for Metric Sensei's own staff. */
   created_at?: string;
   role?: "agency_admin" | "agency_user" | (string & {});
 }
@@ -2518,6 +2540,11 @@ export interface Client {
    */
   ai_keep_off_by?: string;
   ai_keep_off_at?: string;
+  /**
+   * When the client moved here from another agency: its agency is billed for it from then on, and the
+   * agency before for the time up to it. Empty for a client that didn't move.
+   */
+  billed_from?: string;
 }
 
 /** An agency's example client and what is in it. With no example client only `state` (`none`) is there. */
@@ -2563,6 +2590,11 @@ export interface SandboxClient {
    */
   ai_keep_off_by?: string;
   ai_keep_off_at?: string;
+  /**
+   * When the client moved here from another agency: its agency is billed for it from then on, and the
+   * agency before for the time up to it. Empty for a client that didn't move.
+   */
+  billed_from?: string;
   /**
    * `ready` to use, `deleting` (being removed in the background) or `none` (the agency has no example
    * client).
@@ -2666,6 +2698,12 @@ export interface DataSource {
   failing_since?: string;
   /** When its sign-in was removed with Disconnect (empty while connected) */
   disconnected_at?: string;
+  /**
+   * True when reports, alerts and feeds are no longer sent to it, because an agency the client has left
+   * signed it in. Signing in again with the client's own login or address starts them again. Left out
+   * otherwise.
+   */
+  sends_stopped?: boolean;
   /**
    * When it is deleted for good, while it is scheduled for deletion (it doesn't sync meanwhile); empty
    * otherwise.
@@ -3058,6 +3096,7 @@ export interface Person {
   /** `must_set_password` while the invitation is open, then `active`. */
   status?: "active" | "must_set_password" | "must_reset_password" | "unconfirmed" | "external_sign_in" | "archived" | "locked" | "unknown" | (string & {});
   enabled?: boolean;
+  /** When the account was made. Only for Metric Sensei's own staff. */
   created_at?: string;
   /** Metric Sensei's own staff. */
   admin?: boolean;
@@ -3159,6 +3198,8 @@ export interface MyAccess {
     paused?: boolean;
     /** The agency the client belongs to. */
     agency?: string;
+    /** True when you reach the client only through its agency. */
+    through_agency?: boolean;
   }>;
   /** The agencies you are an admin of. */
   managed_agencies?: Array<string>;
@@ -3248,7 +3289,9 @@ export interface SaveDataSource_google {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3301,7 +3344,9 @@ export interface SaveDataSource_shopify {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3341,7 +3386,9 @@ export interface SaveDataSource_meta {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3382,7 +3429,9 @@ export interface SaveDataSource_wordpress {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3416,7 +3465,9 @@ export interface SaveDataSource_callrail {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3449,7 +3500,9 @@ export interface SaveDataSource_microsoft_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3483,7 +3536,9 @@ export interface SaveDataSource_microsoft_365 {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3516,7 +3571,9 @@ export interface SaveDataSource_bing_webmaster {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3557,7 +3614,9 @@ export interface SaveDataSource_supermetrics {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3603,7 +3662,9 @@ export interface SaveDataSource_salesforce {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3638,7 +3699,9 @@ export interface SaveDataSource_mntn {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3682,7 +3745,9 @@ export interface SaveDataSource_clarity {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3719,7 +3784,9 @@ export interface SaveDataSource_vimeo {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3752,7 +3819,9 @@ export interface SaveDataSource_wistia {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -3785,7 +3854,9 @@ export interface SaveDataSource_tiktok_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3808,7 +3879,9 @@ export interface SaveDataSource_tiktok {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3831,7 +3904,9 @@ export interface SaveDataSource_x {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3855,7 +3930,9 @@ export interface SaveDataSource_linkedin_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3879,7 +3956,9 @@ export interface SaveDataSource_pinterest_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3903,7 +3982,9 @@ export interface SaveDataSource_snapchat_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3927,7 +4008,9 @@ export interface SaveDataSource_reddit_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3951,7 +4034,9 @@ export interface SaveDataSource_x_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -3974,7 +4059,9 @@ export interface SaveDataSource_ringcentral {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4031,7 +4118,9 @@ export interface SaveDataSource_netsuite {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4068,7 +4157,9 @@ export interface SaveDataSource_quickbooks {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4088,12 +4179,12 @@ export interface SaveDataSource_quickbooks {
 
 /**
  * Usually connected with Connect HubSpot (`start_data_source_sign_in`). To paste instead, send a
- * private app's access token as `api_key` (no live events then).
+ * service key (or an older private app's token) as `api_key` (no live events then).
  */
 export interface SaveDataSource_hubspot {
   /** The kind of account. Can't change later. */
   type: "hubspot" | (string & {});
-  /** A HubSpot private app's access token (`pat-...`). */
+  /** A HubSpot service key, or an older private app's access token (`pat-...`). */
   api_key?: string;
   /** A display name, for example "Agency Google account". */
   label?: string;
@@ -4106,14 +4197,16 @@ export interface SaveDataSource_hubspot {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
    * Connect HubSpot: it installs our HubSpot app in the account. One data source is one HubSpot account,
-   * and it can be limited to particular objects. Accounts that can't install the app can paste a private
-   * app access token instead (Settings > Integrations > Private Apps); live events need the app. An
-   * object, or its JSON as a string. Stored encrypted and never returned.
+   * and it can be limited to particular objects. Accounts that can't install the app can paste a service
+   * key instead (Development > Keys > Service keys; an older private app's token works too); live events
+   * need the app. An object, or its JSON as a string. Stored encrypted and never returned.
    */
   credentials?: {
     type: "hubspot_oauth" | (string & {});
@@ -4152,7 +4245,9 @@ export interface SaveDataSource_snapfulfil {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4197,7 +4292,9 @@ export interface SaveDataSource_techship {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4269,7 +4366,9 @@ export interface SaveDataSource_nuorder {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -4301,7 +4400,9 @@ export interface SaveDataSource_repspark {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4353,7 +4454,9 @@ export interface SaveDataSource_neos {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4396,7 +4499,9 @@ export interface SaveDataSource_faire {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4439,7 +4544,9 @@ export interface SaveDataSource_mailchimp {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4483,7 +4590,9 @@ export interface SaveDataSource_gorgias {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4539,7 +4648,9 @@ export interface SaveDataSource_formstack {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4586,7 +4697,9 @@ export interface SaveDataSource_calendly {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4636,7 +4749,9 @@ export interface SaveDataSource_typeform {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4695,7 +4810,9 @@ export interface SaveDataSource_loop {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4740,7 +4857,9 @@ export interface SaveDataSource_cox_automotive {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4779,7 +4898,9 @@ export interface SaveDataSource_klaviyo {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4819,7 +4940,9 @@ export interface SaveDataSource_amazon_seller {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4861,7 +4984,9 @@ export interface SaveDataSource_walmart {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4903,7 +5028,9 @@ export interface SaveDataSource_tiktok_shop {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
 }
@@ -4937,7 +5064,9 @@ export interface SaveDataSource_target_plus {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -4972,7 +5101,9 @@ export interface SaveDataSource_amazon_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -5012,7 +5143,9 @@ export interface SaveDataSource_walmart_ads {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -5057,7 +5190,9 @@ export interface SaveDataSource_mirakl_connect {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -5106,7 +5241,9 @@ export interface SaveDataSource_mirakl_seller {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -5247,7 +5384,9 @@ export interface SaveDataSource_podscribe {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -5366,7 +5505,9 @@ export interface SaveDataSource_chat_webhook {
    * ["account:123", "property:456"], "ads": ["customer:1234567890"]}`, or to null for everything.
    * Picking a parent (an account) includes everything under it. Replaces the whole choice: services left
    * out may reach everything. Leave the field out to keep the current choice. List the choices with
-   * `list_data_source_scope_choices`.
+   * `list_data_source_scope_choices`. When the client's agency connected the sign-in, a client's own
+   * admin can narrow the choice but not add to it (403), unless the same call sends `credentials` of
+   * their own.
    */
   allowed?: Record<string, Array<string> | null> | null;
   /**
@@ -6836,6 +6977,8 @@ export interface CheckDataSourcesParams {
 export interface CheckDataSourcesResponse {
   data_sources?: Array<DataSource>;
   alerts?: Array<Alert>;
+  /** Names of the data sources that couldn't be checked this time */
+  not_checked?: Array<string>;
 }
 
 export interface SaveDataSourceParams {
@@ -9113,6 +9256,8 @@ export interface ListDataSourceScopeChoicesResponse {
   }>;
   /** The current choice as "level:id" items, or null when the service may reach everything */
   selected?: Array<string> | null;
+  /** Why this caller may not add items and what to do, or empty when they may */
+  only_agency_adds?: string;
   /** Why the list couldn't be loaded (for example a missing permission) */
   error?: string;
   /** Pass as `cursor` to get the next page; null on the last page. */
@@ -9195,11 +9340,13 @@ export interface InviteClientUserResponse {
   /** The person's login ID. */
   username: string;
   email: string;
-  /** The account's state: `must_set_password` until they first sign in, then `active`. */
+  /** Only in Metric Sensei staff's answers. For everyone, the people list shows it. */
   status?: string;
+  /** Only in Metric Sensei staff's answers. For everyone, the people list shows it. */
   enabled?: boolean;
+  /** Only in Metric Sensei staff's answers. */
   created_at?: string;
-  /** True if an invitation email was sent (a new account); false if they already had one. */
+  /** Only in Metric Sensei staff's answers: true if the account is new and was emailed an invitation. */
   invited?: boolean;
   client: string;
   role: "manager" | "user" | (string & {});
@@ -9761,11 +9908,13 @@ export interface InviteAgencyUserResponse {
   /** The person's login ID. */
   username: string;
   email: string;
-  /** The account's state: `must_set_password` until they first sign in, then `active`. */
+  /** Only in Metric Sensei staff's answers. For everyone, the people list shows it. */
   status?: string;
+  /** Only in Metric Sensei staff's answers. For everyone, the people list shows it. */
   enabled?: boolean;
+  /** Only in Metric Sensei staff's answers. */
   created_at?: string;
-  /** True if an invitation email was sent (a new account); false if they already had one. */
+  /** Only in Metric Sensei staff's answers: true if the account is new and was emailed an invitation. */
   invited?: boolean;
   agency: string;
   role: "agency_admin" | "agency_user" | (string & {});
@@ -9932,6 +10081,11 @@ export interface SetClientServiceResponse {
    */
   ai_keep_off_by?: string;
   ai_keep_off_at?: string;
+  /**
+   * When the client moved here from another agency: its agency is billed for it from then on, and the
+   * agency before for the time up to it. Empty for a client that didn't move.
+   */
+  billed_from?: string;
 }
 
 export interface SetClientLabelsParams {
@@ -10320,6 +10474,11 @@ export interface CreateTrackedSiteParams {
    */
   settings?: Record<string, Record<string, unknown>>;
   /**
+   * Changing a website only. True: Analytics' alert and digest emails go again to the addresses in
+   * mail_stopped that are still on the lists.
+   */
+  send_again?: boolean;
+  /**
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
    * used by every service. Replaces the whole set when sent. settings.analytics.sources is the older
@@ -10393,6 +10552,7 @@ export interface GetWebsitesOverviewResponse {
     label: string;
     interval: "minute" | "hour" | "day" | "week" | "month" | (string & {});
     format?: "number" | "money" | "percent" | "duration" | "text" | (string & {});
+    currency?: string;
     series: Array<{
       key: string;
       label: string;
@@ -10403,6 +10563,7 @@ export interface GetWebsitesOverviewResponse {
       label: string;
       points: Array<Array<unknown>>;
     }>;
+    so_far?: boolean;
   };
   attention: Array<{
     text: string;
@@ -10490,6 +10651,11 @@ export interface UpdateTrackedSiteParams {
    * domain, subdomains, name and status.
    */
   settings?: Record<string, Record<string, unknown>>;
+  /**
+   * Changing a website only. True: Analytics' alert and digest emails go again to the addresses in
+   * mail_stopped that are still on the lists.
+   */
+  send_again?: boolean;
   /**
    * The client's connections that are this website, by kind (gsc, ga4, ads, gbp, bing_webmaster, clarity
    * ...), each {connection, ...} with the property, account or site it points at. Linked once here and
@@ -12378,6 +12544,11 @@ export interface SetDashboardEmailParams {
   people?: Array<unknown>;
   /** Hour of the day to send, in the time zone of the dashboard. */
   hour?: number;
+  /**
+   * Also send again to outside addresses that stopped when the client left the agency that added them
+   * (listed as outside_stopped). Client admins.
+   */
+  send_again?: boolean;
   /** Further fields for the body. */
   extraBody?: Record<string, unknown>;
 }
@@ -12667,6 +12838,11 @@ export interface SetReportDestinationsParams {
   report: string;
   /** The destinations, each with a type: email, https, file or sheets. */
   destinations?: Array<unknown>;
+  /**
+   * Also send again to outside addresses that stopped when the client left the agency that added them
+   * (listed as outside_stopped). Client admins.
+   */
+  send_again?: boolean;
   /** Further fields for the body. */
   extraBody?: Record<string, unknown>;
 }
@@ -13482,6 +13658,13 @@ export interface GetAnalyticsOverviewParams {
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
   /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
+  /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
    * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
    */
@@ -13525,6 +13708,13 @@ export interface GetAnalyticsBreakdownParams {
   compare_end?: string;
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
+  /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
   /**
    * Whose numbers: ours, ga4 or blended (the last two need GA4 linked). Without it: your saved choice
    * (Get your Analytics preferences), else ours. The answer's `data` says which.
@@ -13610,6 +13800,13 @@ export interface GetAnalyticsDrillParams {
   compare_end?: string;
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
+  /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
   /**
    * Whose numbers: ours, ga4 or blended (the last two need GA4 linked). Without it: your saved choice
    * (Get your Analytics preferences), else ours. The answer's `data` says which.
@@ -13726,6 +13923,13 @@ export interface GetAnalyticsEventsParams {
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
   /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
+  /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
    * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
    */
@@ -13764,6 +13968,13 @@ export interface GetAnalyticsGoalsParams {
   compare_end?: string;
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
+  /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
   /**
    * Whose numbers: ours, ga4 or blended (the last two need GA4 linked). Without it: your saved choice
    * (Get your Analytics preferences), else ours. The answer's `data` says which.
@@ -13823,6 +14034,13 @@ export interface GetAnalyticsRevenueParams {
   compare_end?: string;
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
+  /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
   /** channel (default), source_medium, campaign, entry_page or event. */
   by?: string;
   /**
@@ -15535,6 +15753,13 @@ export interface GetAnalyticsGa4Params {
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
   /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
+  /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
    * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
    */
@@ -15663,6 +15888,13 @@ export interface GetAnalyticsReportParams {
   compare_end?: string;
   /** 1 to line compared days up by day of the week (previous: whole weeks back; year: 52 weeks back). */
   match_weekday?: "0" | "1";
+  /**
+   * `counted` also counts suspected bot visits, in every number of the answer: ask for it when you
+   * compare two answers, because the newest two days aren't checked for suspected bots yet. When the
+   * answer's own two periods aren't checked alike, its `change` already counts them in both
+   * (`suspected_bots.note` says so).
+   */
+  bots?: "counted";
   /**
    * Whose numbers: ours, ga4 or blended (the last two need GA4 linked). Without it: your saved choice
    * (Get your Analytics preferences), else ours. The answer's `data` says which.
@@ -16997,6 +17229,11 @@ export interface SetBusinessOverviewEmailParams {
   overview: string;
   on?: boolean;
   recipients?: Array<string>;
+  /**
+   * Also send again to listed addresses that stopped when the client left the agency that added them
+   * (the overview's `email.outside_stopped`). Client admins.
+   */
+  send_again?: boolean;
   /** Further fields for the body. */
   extraBody?: Record<string, unknown>;
 }
@@ -17290,6 +17527,11 @@ export interface UpdateTrackingNumberParams {
   text_sms?: "settings" | "on" | "off";
   /** Addresses this number's texts are emailed to (up to 10); empty uses the client's text_emails. */
   text_emails?: Array<string>;
+  /**
+   * True: texts are emailed again to the number's addresses that stopped when the client left the agency
+   * that added them (text_emails_stopped in the answers).
+   */
+  send_again?: boolean;
   /**
    * What a call to this number is worth when the client's call_value_rule gives it one, in the
    * currency's main unit (e.g. 120.00); null uses the client's call_value_cents. Shown only in Call
@@ -17744,6 +17986,11 @@ export interface UpdateCallSettingsParams {
   text_sms?: boolean;
   /** Addresses texts are emailed to (up to 10). */
   text_emails?: Array<string>;
+  /**
+   * True: texts are emailed again to the addresses that stopped when the client left the agency that
+   * added them (text_emails_stopped in the answers).
+   */
+  send_again?: boolean;
   /**
    * Which calls to the client's own tracking numbers get the default value: off (the default), answered
    * (answered with at least call_value_min_seconds of talk), qualified (marked Qualified) or every call.
@@ -19862,6 +20109,11 @@ export interface GetSandboxClientResponse {
   ai_keep_off_by?: string;
   ai_keep_off_at?: string;
   /**
+   * When the client moved here from another agency: its agency is billed for it from then on, and the
+   * agency before for the time up to it. Empty for a client that didn't move.
+   */
+  billed_from?: string;
+  /**
    * `ready` to use, `deleting` (being removed in the background) or `none` (the agency has no example
    * client).
    */
@@ -20073,6 +20325,7 @@ export type SeoListProjectsResponse = Array<{
    * targets, client address or visitor city); the screen asks a person to set the market
    */
   market_flag?: "not_found" | null | (string & {});
+  outside_stopped?: Array<string>;
 }>;
 
 export interface SeoGetProjectParams {
@@ -20219,6 +20472,7 @@ export interface SeoGetProjectResponse {
    * targets, client address or visitor city); the screen asks a person to set the market
    */
   market_flag?: "not_found" | null | (string & {});
+  outside_stopped?: Array<string>;
 }
 
 export interface SeoOverviewParams {
@@ -20378,6 +20632,11 @@ export interface SeoOverviewResponse {
     };
     errors: number;
     finished: string;
+    /**
+     * Share of crawled pages with no error (0-100). Always 0 when `no_pages_read` is true: then there is
+     * no health to tell. With `stopped_early` it is only for the pages that were read, not the site's
+     * health.
+     */
     health: number;
     indexable: number;
     max_pages: number;
@@ -20408,11 +20667,26 @@ export interface SeoOverviewResponse {
      * worked out again.
      */
     health_before?: number | null;
+    /**
+     * True when the audit couldn't read any page (robots.txt blocks them, or the site can't be reached).
+     * Left out otherwise.
+     */
+    no_pages_read?: boolean;
+    /**
+     * True when the audit was ended before it had read every page it found, so its health and counts are
+     * only for the pages it read. Left out otherwise.
+     */
+    stopped_early?: boolean;
   } | null;
-  /** Site health of each finished audit, oldest first. */
+  /**
+   * Site health of each finished audit, oldest first. Null for one that couldn't read the site, or only
+   * a part of it (`stopped_early`).
+   */
   audit_trend?: Array<{
     day: string;
     health: number | null;
+    /** True when the audit was ended before it had read every page it found. Left out otherwise. */
+    stopped_early?: boolean;
   }>;
   averages?: {
     avg_position: number;
@@ -20656,6 +20930,7 @@ export interface SeoOverviewResponse {
      * targets, client address or visitor city); the screen asks a person to set the market
      */
     market_flag?: "not_found" | null | (string & {});
+    outside_stopped?: Array<string>;
   };
   range?: string;
   ranks: {
@@ -20920,6 +21195,7 @@ export interface SeoCreateProjectResponse {
    * targets, client address or visitor city); the screen asks a person to set the market
    */
   market_flag?: "not_found" | null | (string & {});
+  outside_stopped?: Array<string>;
 }
 
 export interface SeoUpdateProjectParams {
@@ -21063,6 +21339,7 @@ export interface SeoUpdateProjectResponse {
    * targets, client address or visitor city); the screen asks a person to set the market
    */
   market_flag?: "not_found" | null | (string & {});
+  outside_stopped?: Array<string>;
 }
 
 export interface SeoDeleteProjectParams {
@@ -22969,6 +23246,11 @@ export type SeoListAuditsResponse = Array<{
   };
   errors: number;
   finished: string;
+  /**
+   * Share of crawled pages with no error (0-100). Always 0 when `no_pages_read` is true: then there is
+   * no health to tell. With `stopped_early` it is only for the pages that were read, not the site's
+   * health.
+   */
   health: number;
   indexable: number;
   max_pages: number;
@@ -22999,6 +23281,16 @@ export type SeoListAuditsResponse = Array<{
    * worked out again.
    */
   health_before?: number | null;
+  /**
+   * True when the audit couldn't read any page (robots.txt blocks them, or the site can't be reached).
+   * Left out otherwise.
+   */
+  no_pages_read?: boolean;
+  /**
+   * True when the audit was ended before it had read every page it found, so its health and counts are
+   * only for the pages it read. Left out otherwise.
+   */
+  stopped_early?: boolean;
 }>;
 
 export interface SeoAuditParams {
@@ -23027,6 +23319,11 @@ export interface SeoAuditResponse {
   };
   errors: number;
   finished: string;
+  /**
+   * Share of crawled pages with no error (0-100). Always 0 when `no_pages_read` is true: then there is
+   * no health to tell. With `stopped_early` it is only for the pages that were read, not the site's
+   * health.
+   */
   health: number;
   indexable: number;
   issues: Array<{
@@ -23078,6 +23375,16 @@ export interface SeoAuditResponse {
    * worked out again.
    */
   health_before?: number | null;
+  /**
+   * True when the audit couldn't read any page (robots.txt blocks them, or the site can't be reached).
+   * Left out otherwise.
+   */
+  no_pages_read?: boolean;
+  /**
+   * True when the audit was ended before it had read every page it found, so its health and counts are
+   * only for the pages it read. Left out otherwise.
+   */
+  stopped_early?: boolean;
   /**
    * Work that carries on after the answer. Read `status_url` until `status` is `done` or `failed`, then
    * read `result_url`. Every operation that starts background work answers one.
@@ -23291,6 +23598,11 @@ export interface SeoCrawlSummaryResponse {
     };
     errors: number;
     finished: string;
+    /**
+     * Share of crawled pages with no error (0-100). Always 0 when `no_pages_read` is true: then there is
+     * no health to tell. With `stopped_early` it is only for the pages that were read, not the site's
+     * health.
+     */
     health: number;
     indexable: number;
     max_pages: number;
@@ -23321,6 +23633,16 @@ export interface SeoCrawlSummaryResponse {
      * worked out again.
      */
     health_before?: number | null;
+    /**
+     * True when the audit couldn't read any page (robots.txt blocks them, or the site can't be reached).
+     * Left out otherwise.
+     */
+    no_pages_read?: boolean;
+    /**
+     * True when the audit was ended before it had read every page it found, so its health and counts are
+     * only for the pages it read. Left out otherwise.
+     */
+    stopped_early?: boolean;
   } | null;
   domain: string;
   pages: Array<{
@@ -28047,6 +28369,7 @@ export interface NmsOverviewResponse {
     label: string;
     interval: "minute" | "hour" | "day" | "week" | "month" | (string & {});
     format?: "number" | "money" | "percent" | "duration" | "text" | (string & {});
+    currency?: string;
     series: Array<{
       key: string;
       label: string;
@@ -28057,6 +28380,7 @@ export interface NmsOverviewResponse {
       label: string;
       points: Array<Array<unknown>>;
     }>;
+    so_far?: boolean;
   };
   attention: Array<{
     text: string;
@@ -28931,6 +29255,7 @@ export interface NmsListScanBlocksResponse {
     };
     report_outside: Array<string>;
     report_digest: "" | "weekly" | "monthly" | (string & {});
+    report_stopped: Array<string>;
   }>;
   limits: {
     collector_days: number;
@@ -32055,6 +32380,11 @@ export interface NmsSaveRuleParams {
   };
   /** Wait before the first message, 0 to 1440. */
   delay_minutes?: number;
+  /**
+   * true: also send again to the addresses and channels in the rule's stopped, which an agency the
+   * client has left set up.
+   */
+  send_again?: boolean;
   /** Needed. 1 to 5 steps in order of after_minutes (up to 10,080). */
   steps?: Array<{
     /** Minutes after the alarm starts (0 by default). */
@@ -32086,8 +32416,10 @@ export interface NmsSaveRuleResponse {
     tags: Array<unknown>;
     [key: string]: unknown;
   };
+  missed_at?: string;
   name: string;
   notify_clear: boolean;
+  reaches_nobody?: boolean;
   rule_id: string;
   steps: Array<{
     after_minutes: number;
@@ -32098,6 +32430,10 @@ export interface NmsSaveRuleResponse {
       [key: string]: unknown;
     }>;
   }>;
+  stopped?: {
+    channels: Array<string>;
+    emails: Array<string>;
+  };
 }
 
 export interface NmsDeleteRuleParams {
@@ -34765,6 +35101,7 @@ export interface NmsSaveAiReportSettingsResponse {
   hour: number;
   recipients: Array<string>;
   rule_ids: Array<string>;
+  stopped?: Array<string>;
   timezone: string;
   weekday: string;
 }
@@ -35688,6 +36025,7 @@ export interface NmsExtscanShareLinksResponse {
     created_by: string;
     expired: boolean;
     views: number;
+    stopped: boolean;
   }>;
 }
 
@@ -35707,6 +36045,7 @@ export interface NmsExtscanShareCreateResponse {
   expired: boolean;
   views: number;
   url: string;
+  stopped: boolean;
 }
 
 export interface NmsExtscanShareRevokeParams {

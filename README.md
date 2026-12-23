@@ -15,7 +15,12 @@ runtimes (Web Crypto there).
 
 ## Install
 
-    npm install @metricsensei/sdk
+The package is not on npm yet, so install it from this repository (npm builds it while it installs):
+
+    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1205.18"
+
+npm 12 refuses packages from git unless you allow them: add `--allow-git=root` to the command. npm 10 needs nothing
+extra.
 
 ## Five-minute quickstart
 

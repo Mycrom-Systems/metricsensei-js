@@ -1,6 +1,6 @@
 {
   "name": "@metricsensei/sdk",
-  "version": "2026.1205.17",
+  "version": "2026.1205.18",
   "description": "Metric Sensei for JavaScript and TypeScript: the Admin API and the API/MCP Gateway.",
   "license": "MIT",
   "author": "Mycrom Systems",
@@ -39,9 +39,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --experimental-strip-types --test test/runtime.test.ts test/operations.test.ts test/auth.test.ts",
     "test:node": "npm run build && node --test test/node/esm.test.mjs test/node/cjs.test.cjs",
+    "prepare": "npm run build",
     "prepublishOnly": "npm run build && npm run test:node"
   },
   "devDependencies": {
-    "typescript": ">=5.8"
+    "typescript": ">=6.0 <8"
   }
 }
