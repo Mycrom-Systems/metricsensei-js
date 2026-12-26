@@ -157,7 +157,11 @@ export interface DataQueryParams {
   end_date?: string;
   /** Columns to group by. */
   dimensions?: Array<string>;
-  /** Metric names (summed), or {column, agg, alias} with agg one of sum, min, max, count. */
+  /**
+   * Metric names (summed), or {column, agg, alias} with agg one of sum, min, max, count. A level kept
+   * per day (stock value, products after a sync, keywords in the top 10) isn't added up over days:
+   * without date in dimensions it is the newest day's.
+   */
   metrics?: Array<unknown>;
   /** Conditions every row must meet. */
   filters?: Array<{
@@ -185,10 +189,23 @@ export interface DataQueryParams {
    */
   data_source?: string;
   /**
+   * Supermetrics datasets only: also show the rows of accounts you read directly too (they are left out
+   * by default so spend isn't counted twice; the answer's duplicates_hidden says which).
+   */
+  include_duplicates?: boolean;
+  /**
    * Show summed money in one currency: "reporting" (the client's reporting currency) or a code such as
-   * EUR or USD. Each row is converted with the European Central Bank's rate of its own day; rows in a
-   * currency without a rate are left out and counted in skipped_rows. Needs a dataset with a currency
-   * column and summed metrics.
+   * EUR or USD. Each row is converted with the European Central Bank's rate of its own day (a forecast's
+   * days to come with today's rate: rates_note says so). A row without a rate (or a currency) keeps its
+   * counts but its money is left out: skipped_rows counts such rows and money_partial names the metrics
+   * that are short, so don't divide those by a count. Needs a dataset with a currency column and summed
+   * metrics.
    */
   convert_to?: string;
+  /**
+   * Customer IDs (ms_customer_id) that turned out to be one person are answered as one ID, where you can
+   * read every data source that showed it. True answers the ID each record was first stored with
+   * instead.
+   */
+  stored_customer_ids?: boolean;
 }

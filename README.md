@@ -6,7 +6,7 @@ The official SDK for the two Metric Sensei APIs:
   the paid services' operations;
 - the **API/MCP Gateway** (`GatewayClient`): a client's connected data, read through tools.
 
-It is generated from the APIs' own contracts (Admin API 2026-12-03, gateway
+It is generated from the APIs' own contracts (Admin API 2026-12-17, gateway
 2026-12-05), so every operation has a method named after it (`list_clients` is
 `listClients`), and it pins those versions so an API change never surprises your code. It uses the
 built-in `fetch` and has no dependencies. On **Node.js 22, 24 and 26** it loads both ways, as an ES module
@@ -17,7 +17,7 @@ runtimes (Web Crypto there).
 
 The package is not on npm yet, so install it from this repository (npm builds it while it installs):
 
-    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1205.18"
+    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1217.0"
 
 npm 12 refuses packages from git unless you allow them: add `--allow-git=root` to the command. npm 10 needs nothing
 extra.
@@ -77,7 +77,7 @@ extra.
   returning a fresh one for each call). A retired credential is answered `401 key_retired`. The gateway also
   gets `Metric-Sensei-Client` from `client` (a key limited to one client may leave it out).
 - **Versions.** Each client sends `Metric-Sensei-Version` with the version this SDK was generated for.
-  `version: "2026-12-03"` pins a version explicitly, `version: null` follows the latest. Each API lists
+  `version: "2026-12-17"` pins a version explicitly, `version: null` follows the latest. Each API lists
   the versions it still serves at `/versions` (for example https://api.metricsensei.com/versions).
 - **Errors.** Every failure is an `ApiError` with the API's own fields: `code`, `message`, `requestId`,
   `field`, `retryable`, `providerStatus`, and `status`. Subclasses name the common ones (`NotFoundError`,
