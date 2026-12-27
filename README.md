@@ -17,7 +17,7 @@ runtimes (Web Crypto there).
 
 The package is not on npm yet, so install it from this repository (npm builds it while it installs):
 
-    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1217.0"
+    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1217.1"
 
 npm 12 refuses packages from git unless you allow them: add `--allow-git=root` to the command. npm 10 needs nothing
 extra.

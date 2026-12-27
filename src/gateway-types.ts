@@ -167,7 +167,10 @@ export interface DataQueryParams {
   filters?: Array<{
     /** The column to test. */
     column: string;
-    /** How to compare (default eq). */
+    /**
+     * How to compare (default eq). ne, not_in and not_contains keep rows whose column is empty; ne "" (or
+     * 0) keeps only rows with a value.
+     */
     op?: "eq" | "ne" | "in" | "not_in" | "contains" | "not_contains" | "starts_with" | "gt" | "gte" | "lt" | "lte" | "matches";
     /** The value to compare with (a list for in / not_in). */
     value: unknown;

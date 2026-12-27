@@ -474,6 +474,12 @@
      "sample": "x"
     },
     {
+     "key": "device",
+     "wire": "device",
+     "where": "query",
+     "sample": "x"
+    },
+    {
      "key": "fields",
      "wire": "fields",
      "where": "query",
@@ -1284,6 +1290,46 @@
    ],
    "iterator": "iterAgencyScheduledDeletions",
    "listKey": "scheduled_deletions"
+  },
+  {
+   "name": "getAgencyClosure",
+   "operation": "get_agency_closure",
+   "summary": "See whether an agency's account is closed",
+   "method": "GET",
+   "path": "/agencies/{agency}/closure",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "openClosedAccount",
+   "operation": "open_closed_account",
+   "summary": "Open a closed account for an export",
+   "method": "POST",
+   "path": "/agencies/{agency}/closure/open",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    }
+   ]
   },
   {
    "name": "listMyScheduledDeletions",
@@ -3974,6 +4020,12 @@
      "sample": true
     },
     {
+     "key": "margin_figures",
+     "wire": "margin_figures",
+     "where": "body",
+     "sample": true
+    },
+    {
      "key": "tiktok_permission",
      "wire": "tiktok_permission",
      "where": "body",
@@ -4116,6 +4168,12 @@
     {
      "key": "personal_plain",
      "wire": "personal_plain",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "margin_figures",
+     "wire": "margin_figures",
      "where": "body",
      "sample": true
     },
@@ -23045,6 +23103,12 @@
      "wire": "sender",
      "where": "body",
      "sample": {}
+    },
+    {
+     "key": "sign_in",
+     "wire": "sign_in",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -23062,6 +23126,112 @@
      "wire": "agency",
      "where": "path",
      "sample": "agency-1"
+    }
+   ]
+  },
+  {
+   "name": "listClientPortalSignIns",
+   "operation": "list_client_portal_sign_ins",
+   "summary": "List who is signed in on the agency's client portal",
+   "method": "GET",
+   "path": "/agencies/{agency}/client-portal/sign-ins",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterClientPortalSignIns",
+   "listKey": null
+  },
+  {
+   "name": "endClientPortalSignIns",
+   "operation": "end_client_portal_sign_ins",
+   "summary": "Sign everyone out of the agency's client portal",
+   "method": "DELETE",
+   "path": "/agencies/{agency}/client-portal/sign-ins",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    }
+   ]
+  },
+  {
+   "name": "endClientPortalSignIn",
+   "operation": "end_client_portal_sign_in",
+   "summary": "Sign one person out of the agency's client portal",
+   "method": "DELETE",
+   "path": "/agencies/{agency}/client-portal/sign-ins/{sign_in}",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "sign_in",
+     "wire": "sign_in",
+     "where": "path",
+     "sample": "sign_in-1"
+    }
+   ]
+  },
+  {
+   "name": "sendClientPortalLink",
+   "operation": "send_client_portal_link",
+   "summary": "Email someone in a client the client portal's address",
+   "method": "POST",
+   "path": "/agencies/{agency}/client-portal/clients/{client}/people/{username}/link",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "username",
+     "wire": "username",
+     "where": "path",
+     "sample": "username-1"
     }
    ]
   },
@@ -27342,6 +27512,12 @@
      "sample": 1
     },
     {
+     "key": "swap_text_links",
+     "wire": "swap_text_links",
+     "where": "body",
+     "sample": true
+    },
+    {
      "key": "sales_window_days",
      "wire": "sales_window_days",
      "where": "body",
@@ -31004,6 +31180,24 @@
      "wire": "share_margins",
      "where": "body",
      "sample": true
+    },
+    {
+     "key": "crm_brake_count",
+     "wire": "crm_brake_count",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "crm_brake_share",
+     "wire": "crm_brake_share",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "crm_held",
+     "wire": "crm_held",
+     "where": "body",
+     "sample": "let_through"
     },
     {
      "key": "lead_notices",

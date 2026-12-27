@@ -323,7 +323,7 @@ export interface CallText {
   visit?: Record<string, unknown>;
   /** no_caller_id, no_visitor, limit_reached ... */
   signals?: Array<string>;
-  /** sent, off, over_limit, no_address, no_mail or sending. */
+  /** sent, unsure (the mail service never answered), off, over_limit, no_address, no_mail or sending. */
   email_status?: string;
   /** How many addresses the email went to. */
   emailed_to?: number;
@@ -1964,6 +1964,11 @@ export interface DataSharingDestination {
   /** Personal details as plain values; only a person on the page can tick it */
   personal_plain?: boolean;
   /**
+   * Send item costs and other margin figures (what products cost, QuickBooks account balances and profit
+   * and loss); left out without it, and only a person on the page can tick it
+   */
+  margin_figures?: boolean;
+  /**
    * The seller gave written permission to send TikTok Shop data here; only a person on the page can tick
    * it
    */
@@ -2596,6 +2601,10 @@ export interface CurrentUsage {
     projected?: string;
     /** What wasn't charged while the agency was paused; left out when it wasn't. */
     paused?: string;
+    /** When the client wasn't charged because it was disabled; left out when it wasn't. */
+    disabled?: string;
+    /** When nothing was charged because the account was closed; left out when it wasn't. */
+    closed?: string;
   }>;
 }
 
@@ -2695,6 +2704,10 @@ export interface ClientCurrentUsage {
   projected?: string;
   /** What wasn't charged while the agency was paused; left out when it wasn't. */
   paused?: string;
+  /** When the client wasn't charged because it was disabled; left out when it wasn't. */
+  disabled?: string;
+  /** When nothing was charged because the account was closed; left out when it wasn't. */
+  closed?: string;
   services?: Array<{
     service?: string;
     label?: string;
@@ -3129,6 +3142,30 @@ export interface ScheduledDeletion {
   example?: boolean;
 }
 
+/** Whether an agency's account is closed, and its dates. */
+export interface AgencyClosure {
+  /** The agency's ID. */
+  agency?: string;
+  /**
+   * `warned`: it closes on `closes_at`. `closed`: its data is kept until `keep_until`. `handed_over`:
+   * its deletion waits out its 7 days.
+   */
+  status?: "open" | "warned" | "closed" | "handed_over" | (string & {});
+  /** An unpaid invoice, a free trial that ended without a card, or closed by Metric Sensei. */
+  reason?: "unpaid" | "trial" | "ended" | (string & {});
+  /** The unpaid invoices and their amount in words. Empty when nothing is owed. */
+  unpaid?: string;
+  closes_at?: string;
+  closed_at?: string;
+  keep_until?: string;
+  /** When everything is deleted for good. */
+  deletes_at?: string;
+  /** While the account is open for an export: when that ends. Else empty. */
+  open_until?: string;
+  /** Whether its admins can open it for an export now. */
+  can_open?: boolean;
+}
+
 export interface ScheduledDeletionList {
   scheduled_deletions?: Array<ScheduledDeletion>;
 }
@@ -3394,7 +3431,8 @@ export interface DataSource {
   disconnected_at?: string;
   /**
    * Salesforce only: when the agreement to store its data was withdrawn (empty while agreed). Its stored
-   * data is hidden everywhere until a client admin agrees again; the connection stays.
+   * data and live events are hidden everywhere, nothing new is stored and no conversion made from them
+   * is sent until a client admin agrees again; the connection stays.
    */
   storage_withdrawn_at?: string;
   /**
@@ -4515,7 +4553,8 @@ export interface SaveDataSource_supermetrics {
   /**
    * Supermetrics only: connector IDs to offer, for example `["AW", "FA"]` (Google Ads, Facebook Ads).
    * Needed when the API key can't list the team's logins (no `ds_logins_read` scope). Can be sent
-   * without `api_key` to change the list and keep the saved key.
+   * without `api_key` to change the list and keep the saved key; a new `api_key` sent without it keeps
+   * the saved list.
    */
   connectors?: Array<string>;
   /** A display name, for example "Agency Google account". */
@@ -6878,6 +6917,8 @@ export interface RunServerToolParams {
   service?: string;
   /** A ping or trace request's id (path). */
   id?: string;
+  /** `mobile` (default) or `desktop` (speed). */
+  device?: string;
   /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
    * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
@@ -7298,6 +7339,23 @@ export interface ListAgencyScheduledDeletionsResponse {
   has_more?: boolean;
 }
 
+export interface GetAgencyClosureParams {
+  agency: AgencyId;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+}
+
+export type GetAgencyClosureResponse = AgencyClosure;
+
+export interface OpenClosedAccountParams {
+  agency: AgencyId;
+}
+
+export type OpenClosedAccountResponse = AgencyClosure;
+
 export interface ListMyScheduledDeletionsParams {
   /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
@@ -7574,6 +7632,8 @@ export interface ListAgencyClientsResponse {
     client_name: string;
     /** The client's reporting currency, or empty when not set. */
     currency: string;
+    /** The agency's own labels for the client. Only for the agency's own people. */
+    labels?: Array<string>;
   }>;
   shown: number;
   of: number;
@@ -7594,6 +7654,8 @@ export interface ListAgencyClientsItem {
   client_name: string;
   /** The client's reporting currency, or empty when not set. */
   currency: string;
+  /** The agency's own labels for the client. Only for the agency's own people. */
+  labels?: Array<string>;
 }
 
 export interface ListAgencyActivityParams {
@@ -8936,6 +8998,11 @@ export interface DataSharingSaveParams {
   /** Personal details as plain values; only a person on the page can tick it */
   personal_plain?: boolean;
   /**
+   * Send item costs and other margin figures (what products cost, QuickBooks account balances and profit
+   * and loss); left out without it, and only a person on the page can tick it
+   */
+  margin_figures?: boolean;
+  /**
    * The seller gave written permission to send TikTok Shop data here; only a person on the page can tick
    * it
    */
@@ -8993,6 +9060,11 @@ export interface DataSharingUpdateParams {
   personal_hashes?: boolean;
   /** Personal details as plain values; only a person on the page can tick it */
   personal_plain?: boolean;
+  /**
+   * Send item costs and other margin figures (what products cost, QuickBooks account balances and profit
+   * and loss); left out without it, and only a person on the page can tick it
+   */
+  margin_figures?: boolean;
   /**
    * The seller gave written permission to send TikTok Shop data here; only a person on the page can tick
    * it
@@ -9419,6 +9491,11 @@ export interface ListDatasetJoinsResponse {
   people: {
     looks_marketplace?: boolean;
     confirmed?: boolean;
+    /**
+     * A manager took the confirmation back, and the rows matched before are being taken off their
+     * customers (within about an hour).
+     */
+    unlinking?: boolean;
   };
   help: string;
   /** Pass as `cursor` to get the next page; null on the last page. */
@@ -19155,6 +19232,8 @@ export interface SetAgencyClientPortalParams {
     local?: string;
     domain?: string;
   } | null;
+  /** Whether clients may sign in on the address. */
+  sign_in?: boolean;
 }
 
 export type SetAgencyClientPortalResponse = Record<string, unknown>;
@@ -19162,6 +19241,43 @@ export type SetAgencyClientPortalResponse = Record<string, unknown>;
 export interface RemoveAgencyClientPortalParams {
   agency: AgencyId;
 }
+
+export interface ListClientPortalSignInsParams {
+  agency: AgencyId;
+  /**
+   * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
+   * each item; `next_cursor` and `has_more` always stay. Leave out for everything.
+   */
+  fields?: string;
+  /** How many to return (default 50; more than 200 is lowered to it). */
+  limit?: number;
+  /**
+   * `next_cursor` from the previous answer, unchanged, to get the next page. Leave out for the first
+   * page.
+   */
+  cursor?: string;
+}
+
+export type ListClientPortalSignInsResponse = Record<string, unknown>;
+
+export interface EndClientPortalSignInsParams {
+  agency: AgencyId;
+}
+
+export interface EndClientPortalSignInParams {
+  agency: AgencyId;
+  /** The sign-in's `id` from `list_client_portal_sign_ins`. */
+  sign_in: string;
+}
+
+export interface SendClientPortalLinkParams {
+  agency: AgencyId;
+  client: ClientId;
+  /** The person's username (from list_client_users or list_agency_users), not their email. */
+  username: string;
+}
+
+export type SendClientPortalLinkResponse = Record<string, unknown>;
 
 export interface GetOptimizerAccessParams {
   client: ClientId;
@@ -20321,7 +20437,7 @@ export interface GetCallsOverviewParams {
   client: ClientId;
   /** First day, YYYY-MM-DD (default 29 days before end_date). */
   start_date?: string;
-  /** Last day, YYYY-MM-DD (default today, UTC). */
+  /** Last day, YYYY-MM-DD (default the client's today). */
   end_date?: string;
   /**
    * Which calls: own (calls to the client's tracking numbers, the default), outside (calls to the
@@ -20341,7 +20457,7 @@ export interface GetCallsSalesParams {
   client: ClientId;
   /** First call day, YYYY-MM-DD (default 29 days before end_date). At most 92 days. */
   start_date?: string;
-  /** Last call day, YYYY-MM-DD (default today, UTC). */
+  /** Last call day, YYYY-MM-DD (default today in the client's reporting time zone, else UTC). */
   end_date?: string;
   /** sales (default) or missed. */
   view?: "sales" | "missed";
@@ -20632,7 +20748,7 @@ export interface ListCallsParams {
   client: ClientId;
   /** First day, YYYY-MM-DD (default 29 days before end_date). */
   start_date?: string;
-  /** Last day, YYYY-MM-DD (default today, UTC). */
+  /** Last day, YYYY-MM-DD (default the client's today). */
   end_date?: string;
   /** Only calls to this tracking number. */
   number_id?: string;
@@ -20675,7 +20791,7 @@ export interface ListCallTextsParams {
   client: ClientId;
   /** First day, YYYY-MM-DD (default 29 days before end_date). */
   start_date?: string;
-  /** Last day, YYYY-MM-DD (default today, UTC). */
+  /** Last day, YYYY-MM-DD (default the client's today). */
   end_date?: string;
   /** Only texts to this tracking number. */
   number_id?: string;
@@ -20703,6 +20819,8 @@ export interface ListCallTextsResponse {
   start?: string;
   /** Last day (YYYY-MM-DD). */
   end?: string;
+  /** The time zone the days are in, such as America/New_York. */
+  time_zone?: string;
   /** True while there is a next page. */
   has_more?: boolean;
 }
@@ -20949,6 +21067,12 @@ export interface UpdateCallSettingsParams {
   /** Delete recordings after this many days (0 keeps them until deleted). */
   keep_recordings_days?: number;
   /**
+   * Offered only where get_call_settings shows it, off by default. true: the websites' 'Text us' (sms:)
+   * links text the visitor's tracking number, for numbers that can take texts, so those texts arrive in
+   * Call Tracking instead of on the business's own phone and each is billed as a text received.
+   */
+  swap_text_links?: boolean;
+  /**
    * Sales from callers (get_calls_sales): count orders by the same customer placed within this many days
    * after a call (default 30).
    */
@@ -21011,7 +21135,7 @@ export interface GetCallInsightsParams {
   client: ClientId;
   /** First day, YYYY-MM-DD (default 29 days before end_date). */
   start_date?: string;
-  /** Last day, YYYY-MM-DD (default today, UTC). */
+  /** Last day, YYYY-MM-DD (default the client's today). */
   end_date?: string;
   /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
@@ -21090,7 +21214,7 @@ export interface AskAcrossCallsParams {
   question: string;
   /** First day, YYYY-MM-DD (default 29 days before end_date). */
   start_date?: string;
-  /** Last day, YYYY-MM-DD (default today, UTC). */
+  /** Last day, YYYY-MM-DD (default the client's today). */
   end_date?: string;
 }
 
@@ -22501,6 +22625,12 @@ export interface UpdateConversionsSettingsParams {
    * client_admin_in_person).
    */
   share_margins?: boolean;
+  /** More take-backs than this due in a day wait for a person. */
+  crm_brake_count?: number;
+  /** The same, as a percent of recent sends (at least 3). */
+  crm_brake_share?: number;
+  /** Decide the take-backs that are waiting. */
+  crm_held?: "let_through" | "keep";
   /** Instant lead notices. Replaces the saved setting. */
   lead_notices?: {
     /** Send lead notices. */
@@ -23423,6 +23553,8 @@ export type SeoListProjectsResponse = Array<{
     ai_demand?: boolean;
     broken_links?: boolean;
     search_interest?: boolean;
+    recipients_set?: boolean;
+    webhook_set?: boolean;
   };
   brand?: string;
   business?: {
@@ -23460,6 +23592,7 @@ export type SeoListProjectsResponse = Array<{
     sections: Array<string>;
     notes: string;
     ai_summary: boolean;
+    recipients_set?: boolean;
   };
   retention_months?: number;
   sources?: {
@@ -23571,6 +23704,8 @@ export interface SeoGetProjectResponse {
     ai_demand?: boolean;
     broken_links?: boolean;
     search_interest?: boolean;
+    recipients_set?: boolean;
+    webhook_set?: boolean;
   };
   brand?: string;
   business?: {
@@ -23608,6 +23743,7 @@ export interface SeoGetProjectResponse {
     sections: Array<string>;
     notes: string;
     ai_summary: boolean;
+    recipients_set?: boolean;
   };
   retention_months?: number;
   sources?: {
@@ -24031,6 +24167,8 @@ export interface SeoOverviewResponse {
       ai_demand?: boolean;
       broken_links?: boolean;
       search_interest?: boolean;
+      recipients_set?: boolean;
+      webhook_set?: boolean;
     };
     brand?: string;
     business?: {
@@ -24068,6 +24206,7 @@ export interface SeoOverviewResponse {
       sections: Array<string>;
       notes: string;
       ai_summary: boolean;
+      recipients_set?: boolean;
     };
     retention_months?: number;
     sources?: {
@@ -27184,6 +27323,13 @@ export interface SeoSiteFactsResponse {
   }>;
   offers: {
     ads_read: number | null;
+    ads_stored?: {
+      as_of?: string;
+      incomplete_days?: Array<string>;
+      old?: boolean;
+      older?: boolean;
+      reason?: string;
+    } | null;
     capped: Array<unknown> | null;
     errors: Record<string, unknown> | null;
     issues: Array<{
@@ -27360,6 +27506,13 @@ export interface SeoSetSiteFactsResponse {
   }>;
   offers: {
     ads_read: number | null;
+    ads_stored?: {
+      as_of?: string;
+      incomplete_days?: Array<string>;
+      old?: boolean;
+      older?: boolean;
+      reason?: string;
+    } | null;
     capped: Array<unknown> | null;
     errors: Record<string, unknown> | null;
     issues: Array<{
@@ -27534,6 +27687,13 @@ export interface SeoCheckSiteFactsResponse {
   }>;
   offers: {
     ads_read: number | null;
+    ads_stored?: {
+      as_of?: string;
+      incomplete_days?: Array<string>;
+      old?: boolean;
+      older?: boolean;
+      reason?: string;
+    } | null;
     capped: Array<unknown> | null;
     errors: Record<string, unknown> | null;
     issues: Array<{
@@ -27710,6 +27870,13 @@ export type SeoLookupListingsResponse = {
   }>;
   offers: {
     ads_read: number | null;
+    ads_stored?: {
+      as_of?: string;
+      incomplete_days?: Array<string>;
+      old?: boolean;
+      older?: boolean;
+      reason?: string;
+    } | null;
     capped: Array<unknown> | null;
     errors: Record<string, unknown> | null;
     issues: Array<{
@@ -27894,6 +28061,13 @@ export type SeoFindOldDetailsResponse = {
   }>;
   offers: {
     ads_read: number | null;
+    ads_stored?: {
+      as_of?: string;
+      incomplete_days?: Array<string>;
+      old?: boolean;
+      older?: boolean;
+      reason?: string;
+    } | null;
     capped: Array<unknown> | null;
     errors: Record<string, unknown> | null;
     issues: Array<{
@@ -29500,6 +29674,7 @@ export interface SeoVerifyProspectResponse {
     nofollow: boolean;
     text: string | null;
   }>;
+  saved?: boolean;
 }
 
 export interface SeoLogAnalysesParams {
@@ -31042,6 +31217,14 @@ export interface NmsCollectorReleaseResponse {
     version: string;
   }>;
   image: string;
+  prices?: null | {
+    client_fee?: number;
+    currency?: string;
+    metrics?: Record<string, {
+      included?: number;
+      price?: number;
+    }>;
+  };
   release: null | {
     created?: number;
     notes?: string;
@@ -31488,7 +31671,7 @@ export interface NmsListEventsParams {
   client: ClientId;
   /** The day to show, YYYY-MM-DD in UTC (default today). */
   day?: string;
-  /** Most rows to return (default 200). The answer says truncated when there may be more. */
+  /** Most rows to return (default 200, at most 1000). The answer says truncated when there may be more. */
   limit?: number;
   /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
@@ -34389,7 +34572,7 @@ export interface NmsSecurityFindingsParams {
   host?: string;
   /** Only events of this severity. */
   severity?: "critical" | "high" | "medium" | "low";
-  /** Most rows to return (default 200). The answer says truncated when there may be more. */
+  /** Most rows to return (default 200, at most 1000). The answer says truncated when there may be more. */
   limit?: number;
   /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
@@ -34417,7 +34600,7 @@ export interface NmsSecurityChangesParams {
   client: ClientId;
   /** A scanned website's host, from nms_security_overview */
   host: string;
-  /** Most rows to return (default 100). The answer says truncated when there may be more. */
+  /** Most rows to return (default 100, at most 500). The answer says truncated when there may be more. */
   limit?: number;
   /**
    * Only these fields of the answer, comma-separated (`fields=client,name`). On a list it applies to
@@ -35959,6 +36142,11 @@ export interface NmsSaveRuleParams {
       url?: string;
       /** pagerduty: the routing key (a secret; left empty keeps the saved one). */
       routing_key?: string;
+      /**
+       * Shown on a rule's channel that has a saved URL or key; send it back with an empty url or routing_key
+       * to keep that channel's own.
+       */
+      saved?: string;
     }>;
   }>;
   /** Also tell when the alarm clears (true by default). */
@@ -39245,6 +39433,14 @@ export interface NmsListApiSecretsParams {
 
 export interface NmsListApiSecretsResponse {
   names?: Array<string>;
+  prices?: null | {
+    client_fee?: number;
+    currency?: string;
+    metrics?: Record<string, {
+      included?: number;
+      price?: number;
+    }>;
+  };
 }
 
 export interface NmsSaveApiSecretParams {

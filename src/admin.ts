@@ -319,7 +319,7 @@ export class AdminClient extends BaseClient {
    * Who can use it: anyone signed in.
    */
   runServerTool(params: t.RunServerToolParams, options?: RequestOptions): Promise<t.RunServerToolResponse> {
-    return this.call({ method: "GET", path: "/server-tools/{tool}", pathParams: ["tool"], query: ["client", "name", "names", "type", "ip", "q", "selector", "url", "host", "port", "service", "id", "fields"] }, params, options);
+    return this.call({ method: "GET", path: "/server-tools/{tool}", pathParams: ["tool"], query: ["client", "name", "names", "type", "ip", "q", "selector", "url", "host", "port", "service", "id", "device", "fields"] }, params, options);
   }
 
   /**
@@ -740,6 +740,38 @@ export class AdminClient extends BaseClient {
    */
   iterAgencyScheduledDeletions(params: Omit<t.ListAgencyScheduledDeletionsParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.ScheduledDeletion, void, undefined> {
     return this.paginate((page) => this.listAgencyScheduledDeletions(page, options), "scheduled_deletions", params);
+  }
+
+  /**
+   * See whether an agency's account is closed
+   *
+   * An account paused for 30 days, because an invoice is unpaid or its free trial ended without a card,
+   * is closed after a warning a week before. Its data is kept 30 more days and is then deleted after the
+   * usual 7 days in which it can be restored. Paying, or adding a card after a trial, opens it again.
+   * `status` is open for every other account.
+   *
+   * GET /agencies/{agency}/closure
+   *
+   * Who can use it: the agency's admins.
+   */
+  getAgencyClosure(params: t.GetAgencyClosureParams, options?: RequestOptions): Promise<t.GetAgencyClosureResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/closure", pathParams: ["agency"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * Open a closed account for an export
+   *
+   * Opens a closed account for 3 days, so its people can look at their Dashboards and download their
+   * stored data in Data Sources' Explorer on the admin page. The services stay paused: nothing is sent,
+   * imported or charged. It works once; Metric Sensei support can open it again. It takes up to a minute
+   * to start.
+   *
+   * POST /agencies/{agency}/closure/open
+   *
+   * Who can use it: the agency's admins.
+   */
+  openClosedAccount(params: t.OpenClosedAccountParams, options?: RequestOptions): Promise<t.OpenClosedAccountResponse> {
+    return this.call({ method: "POST", path: "/agencies/{agency}/closure/open", pathParams: ["agency"], takesKey: true }, params, options);
   }
 
   /**
@@ -1884,7 +1916,8 @@ export class AdminClient extends BaseClient {
    *
    * Newest first: when, from, subject, the result (`stored`, `dropped_spam`, `dropped_virus`,
    * `dropped_unauthenticated`, `dropped_sender_not_allowed`, `rate_limited`) and what happened to each
-   * attachment. Bodies are never kept in the log. Lines are kept 90 days.
+   * attachment. Bodies are never kept in the log. Lines are kept 90 days. For AI apps, the sender and
+   * any email or phone number in the subject are masked.
    *
    * GET /clients/{client}/data-sources/{data_source}/email-inbox/messages
    *
@@ -2059,10 +2092,12 @@ export class AdminClient extends BaseClient {
    * `state`: `agreed` (the agreement to store Salesforce data stands: withdraw it first), `can_delete`
    * (withdrawn, so the stored records are hidden from every report, dashboard, Sensei and data sharing,
    * and a client or agency admin can delete them), `deleting` (asked; done within the hour) or `deleted`
-   * (`deleted_on`). `deletes` and `keeps` list what goes and what stays, `live_sends` says when
-   * conversions made from live Salesforce events are still sent to ad platforms ("" when not), and
-   * `page` is the data source's page, where an admin confirms the delete by typing the data source's
-   * name after a fresh sign-in (`confirm`). The delete itself is only on that page.
+   * (`deleted_on`). `deletes` and `keeps` list what goes and what stays, `live_sends` says what happens
+   * to conversions made from Salesforce records while the agreement to send them to ad platforms still
+   * stands ("" when it doesn't: they aren't sent while storage is withdrawn, and go on after a new
+   * storage agreement), and `page` is the data source's page, where an admin confirms the delete by
+   * typing the data source's name after a fresh sign-in (`confirm`). The delete itself is only on that
+   * page.
    *
    * GET /clients/{client}/data-sources/{data_source}/salesforce-storage/delete-data
    *
@@ -2185,15 +2220,15 @@ export class AdminClient extends BaseClient {
    * a destination waits as a pending change until a person confirms it on the client's Data sharing
    * page, and nothing is delivered before that. City, postal code, job title and the names of companies,
    * suppliers and deals go only with one of the personal ticks, and then as they are stored. Personal
-   * details (`personal_hashes`, `personal_plain`) and the TikTok Shop permission (`tiktok_permission`)
-   * can only be ticked by a person on that page.
+   * details (`personal_hashes`, `personal_plain`), margin figures (`margin_figures`) and the TikTok Shop
+   * permission (`tiktok_permission`) can only be ticked by a person on that page.
    *
    * POST /clients/{client}/data-sharing
    *
    * Who can use it: the client's admins.
    */
   dataSharingSave(params: t.DataSharingSaveParams, options?: RequestOptions): Promise<t.DataSharingSaveResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/data-sharing", pathParams: ["client"], body: ["name", "kind", "bucket", "prefix", "region", "role_arn", "datasets", "data_sources", "history_months", "hour", "timezone", "paused", "personal_hashes", "personal_plain", "tiktok_permission"], takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/data-sharing", pathParams: ["client"], body: ["name", "kind", "bucket", "prefix", "region", "role_arn", "datasets", "data_sources", "history_months", "hour", "timezone", "paused", "personal_hashes", "personal_plain", "margin_figures", "tiktok_permission"], takesKey: true }, params, options);
   }
 
   /**
@@ -2201,9 +2236,11 @@ export class AdminClient extends BaseClient {
    *
    * The destination (fields as in data_sharing_list) with `trust_policy` and `permission_policy` (the
    * two policies its role in the client's AWS account needs), `load_setup` (copy-ready BigQuery or
-   * Snowflake commands that load the delivered files; empty for S3), `reminders` (what the client must
-   * do itself with its copy, such as deleting LinkedIn rows after a year and X Ads rows after 90 days;
-   * tell the person) and the `datasets` it may take.
+   * Snowflake commands that load the delivered files; empty for S3), `by_record` (its datasets whose
+   * files are split by record, `part=<number>/`, because a row's day can change; the others are split by
+   * day, `dt=<day>/`), `reminders` (what the client must do itself with its copy, such as deleting
+   * LinkedIn rows after a year and X Ads rows after 90 days; tell the person) and the `datasets` it may
+   * take.
    *
    * GET /clients/{client}/data-sharing/{destination}
    *
@@ -2229,7 +2266,7 @@ export class AdminClient extends BaseClient {
    * Who can use it: the client's admins.
    */
   dataSharingUpdate(params: t.DataSharingUpdateParams, options?: RequestOptions): Promise<t.DataSharingUpdateResponse> {
-    return this.call({ method: "PUT", path: "/clients/{client}/data-sharing/{destination}", pathParams: ["client", "destination"], body: ["name", "kind", "bucket", "prefix", "region", "role_arn", "datasets", "data_sources", "history_months", "hour", "timezone", "paused", "personal_hashes", "personal_plain", "tiktok_permission"] }, params, options);
+    return this.call({ method: "PUT", path: "/clients/{client}/data-sharing/{destination}", pathParams: ["client", "destination"], body: ["name", "kind", "bucket", "prefix", "region", "role_arn", "datasets", "data_sources", "history_months", "hour", "timezone", "paused", "personal_hashes", "personal_plain", "margin_figures", "tiktok_permission"] }, params, options);
   }
 
   /**
@@ -2525,8 +2562,9 @@ export class AdminClient extends BaseClient {
    * `new`: suggested, `accepted`, `dismissed`), `strength` (`exact` or `likely`), `transform` (empty
    * when the values match as written), `in_join_map`, and evidence numbers (`contained`, `covers`,
    * `distinct`, `matched`; never a value), plus the dataset's last `check` and `people`
-   * (`looks_marketplace`, `confirmed`: whether its rows are matched to customers). Fields marked as
-   * personal data are never compared by value. Any member of the client may read it.
+   * (`looks_marketplace`, `confirmed`: whether its rows are matched to customers, `unlinking`: rows
+   * matched before are being taken off their customers). Fields marked as personal data are never
+   * compared by value. Any member of the client may read it.
    *
    * GET /clients/{client}/data-sources/{data_source}/datasets/{dataset}/joins
    *
@@ -2553,7 +2591,8 @@ export class AdminClient extends BaseClient {
    * the values match as written; it never changes a number or an order chain. `{"action":
    * "confirm_people"}` says a dataset that looks like marketplace buyers (the list's `people`) holds the
    * client's own people, so the warehouse matches its rows to customers; `"unconfirm_people"` stops new
-   * matches.
+   * matches and takes the rows matched before off their customers within about an hour (audiences and
+   * conversions already sent are not taken back). Confirming again before that calls it off.
    *
    * POST /clients/{client}/data-sources/{data_source}/datasets/{dataset}/joins
    *
@@ -2569,7 +2608,8 @@ export class AdminClient extends BaseClient {
    * The rows, newest first by the dataset's `delete_by` field or else its first date field (without one,
    * last received first), with `total_rows`. To filter, group and sum, use the `custom_data_query` tool.
    * Any member of the client may read them; for client users without the personal data permission,
-   * fields marked as personal data are masked.
+   * fields marked as personal data are masked. AI apps get every value that holds people's details
+   * masked.
    *
    * GET /clients/{client}/data-sources/{data_source}/datasets/{dataset}/rows
    *
@@ -2679,7 +2719,8 @@ export class AdminClient extends BaseClient {
    * reads: ready for `create_dataset` and as the import's `mapping`) and `import` (`transport`,
    * `data_source`, `folder`, `pattern`, `options`): the fields a scheduled file import needs to read
    * this spreadsheet on its own, and `sheets`: the names of the spreadsheet's tabs (or the workbook's
-   * worksheets). Nothing is saved.
+   * worksheets). Nothing is saved. For AI apps, people's details in the rows are masked, and a sheet
+   * without column headings isn't shown.
    *
    * `location` for Google Sheets: `spreadsheet_id` (or the spreadsheet's link), optional `tab` (default
    * the first) and `range` (A1 notation, e.g. `A1:F500`). For Excel: `drive_id`, `item_id` (from
@@ -2777,7 +2818,8 @@ export class AdminClient extends BaseClient {
    * Downloads the newest file in `folder` matching `pattern` and returns its `columns`, its first `rows`
    * (default 20, at most 100), `total_rows`, `warnings`, the spreadsheet's `sheets`, and
    * `suggested_fields` (Custom data fields with guessed types; each `column` is ready to use in a
-   * `mapping`). Nothing is saved.
+   * `mapping`). Nothing is saved. For AI apps, people's details in the rows are masked, and a file
+   * without column headings isn't shown.
    *
    * Files read: CSV, TSV and pipe-separated text (delimiter and encoding detected), Excel (.xlsx, .xlsm
    * whose macros never run, and old .xls), OpenDocument (.ods), JSON, NDJSON and XML, also inside .gz or
@@ -3993,7 +4035,8 @@ export class AdminClient extends BaseClient {
    * Events a data source received by webhook
    *
    * Newest first, without payloads (get_live_event has the payload). Kept for 25 months. Page with
-   * `cursor` (the `next_cursor` of the previous page).
+   * `cursor` (the `next_cursor` of the previous page). People's details are masked for AI apps (e.g.
+   * `a•••@example.com`).
    *
    * GET /clients/{client}/data-sources/{data_source}/live-events/events
    *
@@ -4012,6 +4055,7 @@ export class AdminClient extends BaseClient {
    * One received event with its payload
    *
    * The platform's payload as received, plus details fetched afterwards (e.g. a lead's answers).
+   * People's details are masked for AI apps (e.g. `a•••@example.com`).
    *
    * GET /clients/{client}/data-sources/{data_source}/live-events/events/{event}
    *
@@ -4891,8 +4935,9 @@ export class AdminClient extends BaseClient {
    * Set a client's labels and the agency people who look after it
    *
    * The agency's own labels for a client (up to 20, each up to 40 letters, digits, spaces or `. & ' + /
-   * - _`) and its `assignees`: usernames of people in the client or its agency. Send only the list that
-   * changes; an empty list removes it. Dashboards' All Clients view shows both and filters by them.
+   * - _`) and its `assignees`: usernames of people in the client or its agency (someone already assigned
+   * who has since left may stay). Send only the list that changes; an empty list removes it. Dashboards'
+   * All Clients view shows both and filters by them.
    *
    * PATCH /clients/{client}/labels
    *
@@ -5207,6 +5252,9 @@ export class AdminClient extends BaseClient {
    * Use it with Braintree's client SDK (Hosted Fields or Drop-in) to collect a card; send the nonce it
    * returns to Save a card. Card numbers never reach Metric Sensei.
    *
+   * The answer can carry `new_card_charge`: the declined invoices a new default card pays when it is
+   * saved on the Billing page. Saving a card through the API charges nothing.
+   *
    * GET /agencies/{agency}/card-form-token
    *
    * Who can use it: the agency's admins.
@@ -5217,6 +5265,10 @@ export class AdminClient extends BaseClient {
 
   /**
    * Save a card for automatic charges
+   *
+   * Saves the card and charges nothing. To pay an invoice whose card was declined, call `pay_invoice`
+   * afterwards. (On the Billing page, a new default card can pay the declined invoices the Add card
+   * dialog listed.)
    *
    * POST /agencies/{agency}/cards
    *
@@ -5494,16 +5546,18 @@ export class AdminClient extends BaseClient {
    * first one is worked out; it is read-only and ignored when sent. For an iOS or Android app (while
    * session replay for apps is offered), only a fixed percent records: `{}`, Auto and `{"mode": "off"}`
    * record nothing; `mask_text` is true unless sent as false (an app's text is hidden by default), and
-   * the app must also ask each person's consent through its SDK), and `heatmap_sample` (how many visits'
-   * click positions are kept for heatmaps. `"auto"` or leaving it unset, the default, is Auto: about
-   * 5,000 visits a month per website, worked out from its last 28 days once a day, 1 to 100%. A number
-   * from 1 to 100 is that fixed percent, and 0 is off. `{"mode": "auto"|"fixed"|"off", "sample": 25}` is
-   * accepted too. `heatmap_auto_sample` is the percent Auto uses now; it is read-only and ignored when
-   * sent. Rage and dead clicks are always counted). The reports themselves are API/MCP Gateway tools
-   * (`analytics_*`); with GA4 linked, `analytics_report`, `analytics_breakdown`, `analytics_goals` and
-   * `analytics_standard_report` take `data` (ours, ga4 or blended; without it, the person's saved
-   * choice, else ours), and `analytics_audience` and `analytics_data_check` add GA4-only breakdowns and
-   * the ours-vs-GA4 check.
+   * the app must also ask each person's consent through its SDK. `"outlines": true` (apps only, once
+   * offered; off by default) records SwiftUI and Jetpack Compose screens as outlines, bars and boxes
+   * without their words, instead of one grey box; it needs iOS or Android SDK 1.6.0 or newer in the
+   * app), and `heatmap_sample` (how many visits' click positions are kept for heatmaps. `"auto"` or
+   * leaving it unset, the default, is Auto: about 5,000 visits a month per website, worked out from its
+   * last 28 days once a day, 1 to 100%. A number from 1 to 100 is that fixed percent, and 0 is off.
+   * `{"mode": "auto"|"fixed"|"off", "sample": 25}` is accepted too. `heatmap_auto_sample` is the percent
+   * Auto uses now; it is read-only and ignored when sent. Rage and dead clicks are always counted). The
+   * reports themselves are API/MCP Gateway tools (`analytics_*`); with GA4 linked, `analytics_report`,
+   * `analytics_breakdown`, `analytics_goals` and `analytics_standard_report` take `data` (ours, ga4 or
+   * blended; without it, the person's saved choice, else ours), and `analytics_audience` and
+   * `analytics_data_check` add GA4-only breakdowns and the ours-vs-GA4 check.
    *
    * PATCH /clients/{client}/tracked-sites/{website}
    *
@@ -6350,6 +6404,9 @@ export class AdminClient extends BaseClient {
 
   /**
    * Download the copy of the visitor's data (JSON, kept 7 days)
+   *
+   * For people and their own API keys. AI apps can't read it, because it is everything held about one
+   * visitor.
    *
    * GET /clients/{client}/privacy-requests/{privacy_request}/export
    *
@@ -9447,7 +9504,8 @@ export class AdminClient extends BaseClient {
    * Item costs for the store reports' gross margin come from Shopify's cost per item and from your own
    * Product costs table. This says whether a table is linked to the website (`linked`, its Analytics
    * source `product_costs`), how many rows it holds (`rows`, empty when none is linked), and the CSV
-   * template (`template_csv`, `columns`, `applies_to`).
+   * template (`template_csv`, `columns`, `applies_to`). A server API key needs the permission "May read
+   * item costs and margins", also to add or replace costs.
    *
    * GET /clients/{client}/tracked-sites/{website}/product-costs
    *
@@ -9488,7 +9546,9 @@ export class AdminClient extends BaseClient {
    * share with any cost (`overall.any`). Also the 200 busiest products with the source and unit cost
    * used, and the 200 busiest with no cost from any source (`missing`, with `missing_count`). A website
    * with no store linked answers `has_store: false`. When the data warehouse can't answer, this is an
-   * error with a message, never an empty list.
+   * error with a message, never an empty list. Without the right to see item costs (a server API key
+   * needs the permission "May read item costs and margins"), `unit_cost` is left out and `costs_hidden`
+   * is true.
    *
    * GET /clients/{client}/tracked-sites/{website}/product-costs/coverage
    *
@@ -10520,7 +10580,10 @@ export class AdminClient extends BaseClient {
    * One changing route of an agency's Business overviews: `{"method": "POST" | "PUT" | "PATCH" |
    * "DELETE", "path": "overviews..." , "body": {...}}`. For example `POST overviews` with the overview's
    * name, schedule and `scope` (all clients, a label, or up to 50 clients), `POST
-   * overviews/{overview}/run` or `POST overviews/{overview}/send`.
+   * overviews/{overview}/run` or `POST overviews/{overview}/send`. An agency overview stays inside the
+   * agency: it can't have a public link, and it can only be emailed to the agency's own people who can
+   * see every client the report read (checked each time it is sent). When one of those clients has
+   * QuickBooks or TikTok Shop connected, the email says that a report is ready, without its figures.
    *
    * POST /agencies/{agency}/ai-overviews
    *
@@ -10768,7 +10831,10 @@ export class AdminClient extends BaseClient {
    * `sender.records`) and a `note` in words when something needs the agency's attention. `sender.paused`
    * names why sending stopped (`bounces` or `complaints`); `sender.health` gives the last 7 days' sends
    * and rates against the limits. Paused sending stays paused until Metric Sensei support turns it back
-   * on. For the agency's own admins. Not found while the client portal isn't available yet.
+   * on. `sign_in` says whether clients may sign in on the address (`on`), whether the address is `ready`
+   * for it, how many people are `signed_in` now and how many sign-ins the last 30 days had (`recent`);
+   * null while signing in there isn't available yet. For the agency's own admins. Not found while the
+   * client portal isn't available yet.
    *
    * GET /agencies/{agency}/client-portal
    *
@@ -10782,23 +10848,25 @@ export class AdminClient extends BaseClient {
    * Set the agency's client portal address or email sender
    *
    * `host` is an address on the agency's own domain (for example `reports.agency.com`; "" removes it).
-   * `sender` is `{name, local, domain}` (mail goes from `"name" <local@domain>`; null removes it). Leave
-   * either out to keep it. Answers the same as the GET, with the DNS records to add. Custom addresses
-   * are free.
+   * `sender` is `{name, local, domain}` (mail goes from `"name" <local@domain>`; null removes it).
+   * `sign_in` true lets the clients' people sign in on the live address and see the dashboards and
+   * reports shared with them; false ends every sign-in there. A new address starts with it off. Leave
+   * any of them out to keep it. Only a person can set `sign_in`, or change the address while it is on.
+   * Answers the same as the GET, with the DNS records to add. Custom addresses are free.
    *
    * PUT /agencies/{agency}/client-portal
    *
    * Who can use it: the agency's admins.
    */
   setAgencyClientPortal(params: t.SetAgencyClientPortalParams, options?: RequestOptions): Promise<t.SetAgencyClientPortalResponse> {
-    return this.call({ method: "PUT", path: "/agencies/{agency}/client-portal", pathParams: ["agency"], body: ["host", "sender"] }, params, options);
+    return this.call({ method: "PUT", path: "/agencies/{agency}/client-portal", pathParams: ["agency"], body: ["host", "sender", "sign_in"] }, params, options);
   }
 
   /**
    * Stop using the agency's own address and email sender
    *
    * Links and mail go back to Metric Sensei's address and sender (mail stays held while sending is
-   * paused).
+   * paused). While client sign-in is on, this ends it for everyone, so only a person can.
    *
    * DELETE /agencies/{agency}/client-portal
    *
@@ -10806,6 +10874,71 @@ export class AdminClient extends BaseClient {
    */
   removeAgencyClientPortal(params: t.RemoveAgencyClientPortalParams, options?: RequestOptions): Promise<void> {
     return this.call({ method: "DELETE", path: "/agencies/{agency}/client-portal", pathParams: ["agency"] }, params, options);
+  }
+
+  /**
+   * List who is signed in on the agency's client portal
+   *
+   * The people signed in on the agency's own address now, newest visit first (100 at most; `total`
+   * counts all): `id`, `email`, the `clients` they see there, `from_agency` for the agency's own people,
+   * when they signed in and were last seen. Refused (409) while client sign-in is off. For the agency's
+   * own admins.
+   *
+   * GET /agencies/{agency}/client-portal/sign-ins
+   *
+   * Who can use it: the agency's admins.
+   */
+  listClientPortalSignIns(params: t.ListClientPortalSignInsParams, options?: RequestOptions): Promise<t.ListClientPortalSignInsResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/client-portal/sign-ins", pathParams: ["agency"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listClientPortalSignIns, fetching page after page (List who is signed in on the
+   * agency's client portal).
+   */
+  iterClientPortalSignIns(params: Omit<t.ListClientPortalSignInsParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listClientPortalSignIns(page, options), null, params);
+  }
+
+  /**
+   * Sign everyone out of the agency's client portal
+   *
+   * Ends every sign-in on the agency's own address at once. People can sign in again. For people only.
+   *
+   * DELETE /agencies/{agency}/client-portal/sign-ins
+   *
+   * Who can use it: the agency's admins.
+   */
+  endClientPortalSignIns(params: t.EndClientPortalSignInsParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/agencies/{agency}/client-portal/sign-ins", pathParams: ["agency"] }, params, options);
+  }
+
+  /**
+   * Sign one person out of the agency's client portal
+   *
+   * Ends one sign-in, on the device it was made on. The person can sign in again. For people only.
+   *
+   * DELETE /agencies/{agency}/client-portal/sign-ins/{sign_in}
+   *
+   * Who can use it: the agency's admins.
+   */
+  endClientPortalSignIn(params: t.EndClientPortalSignInParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/agencies/{agency}/client-portal/sign-ins/{sign_in}", pathParams: ["agency", "sign_in"] }, params, options);
+  }
+
+  /**
+   * Email someone in a client the client portal's address
+   *
+   * Sends one email with the agency's address, where the person signs in as they always do. It holds no
+   * password or code, comes from the agency's own sender when it has one, and goes at most three times a
+   * day to a person. Refused (409) while client sign-in is off. For people only.
+   *
+   * POST /agencies/{agency}/client-portal/clients/{client}/people/{username}/link
+   *
+   * Who can use it: the agency's admins.
+   */
+  sendClientPortalLink(params: t.SendClientPortalLinkParams, options?: RequestOptions): Promise<t.SendClientPortalLinkResponse> {
+    return this.call({ method: "POST", path: "/agencies/{agency}/client-portal/clients/{client}/people/{username}/link", pathParams: ["agency", "client", "username"], takesKey: true }, params, options);
   }
 
   /**
@@ -11974,7 +12107,8 @@ export class AdminClient extends BaseClient {
    * overview shares (tiles against the period before, calls per day, needs attention, next steps),
    * `checklist` the setup steps (Get Started), `call_back` the missed callers nobody called back
    * (counted, the newest 20 listed) and `pool_health` the websites whose number pool ran out lately
-   * (null when that couldn't be checked).
+   * (null when that couldn't be checked). Days are the client's own: `time_zone` in the answer names
+   * their time zone.
    *
    * GET /clients/{client}/calls/overview
    *
@@ -11996,7 +12130,8 @@ export class AdminClient extends BaseClient {
    * `group_by=call` (revenue per call) is for client and agency admins only, never for AI apps or the
    * assistant (403 `call_level_hidden`); everyone else gets totals. `state`: ok, counting (still being
    * worked out: ask again in a minute), waiting (orders don't carry customer IDs yet), empty,
-   * unavailable (try again shortly).
+   * unavailable (try again shortly). `days_zone` names the time zone of the days: the client's reporting
+   * time zone, else UTC.
    *
    * GET /clients/{client}/calls/sales
    *
@@ -12202,7 +12337,8 @@ export class AdminClient extends BaseClient {
    * List calls
    *
    * The call log, newest first: when, the caller (the number in full for admins, masked for users and
-   * always for an AI app; city and state), which number and source, status, length and mark.
+   * always for an AI app; city and state), which number and source, status, length and mark. Days are
+   * the client's own: `time_zone` in the answer names their time zone.
    *
    * GET /clients/{client}/calls/calls
    *
@@ -12223,9 +12359,10 @@ export class AdminClient extends BaseClient {
    * Texts (SMS and MMS) received by the client's tracking numbers, newest first, kept 90 days: when, the
    * sender (in full for admins, masked for users; their area), the number texted, the website and
    * marketing it was matched to, how many pictures or files it had (never kept), whether it was emailed
-   * (`email_status`: sent, off, over_limit, no_address, no_mail or sending) and whether it came past the
-   * client's daily texts limit. The message itself is in `message`, also for AI apps on /mcp; a channel
-   * that may not read it gets `message_hidden: true`. Nobody is texted back.
+   * (`email_status`: sent, unsure (the mail service never answered), off, over_limit, no_address,
+   * no_mail or sending) and whether it came past the client's daily texts limit. The message itself is
+   * in `message`, also for AI apps on /mcp; a channel that may not read it gets `message_hidden: true`.
+   * Nobody is texted back. Days are the client's own: `time_zone` in the answer names their time zone.
    *
    * GET /clients/{client}/calls/texts
    *
@@ -12420,7 +12557,14 @@ export class AdminClient extends BaseClient {
    * (recording_notice_off and, when it is off, recording_notice_ack: who accepted the warning and when;
    * recording_notice_warning is the warning's text), transcripts, AI notes, topics, how long recordings
    * are kept, whether texts are emailed and to whom (text_forward, text_emails), whether they are
-   * forwarded by text to the people who asked (text_sms) and (admins only) blocked numbers.
+   * forwarded by text to the people who asked (text_sms), where offered whether the websites' 'Text us'
+   * links use tracking numbers (swap_text_links, with text_price, dollars per text received, and
+   * text_numbers, how many website numbers can take texts) and (admins only) blocked numbers. `timezone`
+   * is for business hours and call flows; `days_time_zone` is the time zone calls are counted in,
+   * `reporting_time_zone` the client's choice for all its reports (changed with PATCH
+   * /clients/{client}/details), and `days_follow_reporting` says whether calls follow it. prices holds
+   * the list prices in force (currency, client_fee and, per metric, price and included), not what this
+   * client's plan or discount makes of them; null when they can't be read.
    *
    * GET /clients/{client}/calls/settings
    *
@@ -12446,7 +12590,7 @@ export class AdminClient extends BaseClient {
    * Who can use it: anyone signed in.
    */
   updateCallSettings(params: t.UpdateCallSettingsParams, options?: RequestOptions): Promise<t.UpdateCallSettingsResponse> {
-    return this.call({ method: "PATCH", path: "/clients/{client}/calls/settings", pathParams: ["client"], body: ["forward_to", "timezone", "hours", "closed_action", "closed_message", "missed_message", "whisper", "spam_block", "spam_challenge", "spam_challenge_message", "missed_action", "record_calls", "recording_notice", "recording_notice_off", "recording_notice_acknowledged", "transcribe", "outside_transcripts", "ai_notes", "keywords", "keep_recordings_days", "sales_window_days", "blocked_numbers", "text_forward", "text_sms", "text_emails", "send_again", "call_value_rule", "call_value_cents", "call_value_min_seconds", "call_value_currency"], extraBody: true }, params, options);
+    return this.call({ method: "PATCH", path: "/clients/{client}/calls/settings", pathParams: ["client"], body: ["forward_to", "timezone", "hours", "closed_action", "closed_message", "missed_message", "whisper", "spam_block", "spam_challenge", "spam_challenge_message", "missed_action", "record_calls", "recording_notice", "recording_notice_off", "recording_notice_acknowledged", "transcribe", "outside_transcripts", "ai_notes", "keywords", "keep_recordings_days", "swap_text_links", "sales_window_days", "blocked_numbers", "text_forward", "text_sms", "text_emails", "send_again", "call_value_rule", "call_value_cents", "call_value_min_seconds", "call_value_currency"], extraBody: true }, params, options);
   }
 
   /**
@@ -12473,7 +12617,8 @@ export class AdminClient extends BaseClient {
    * Get tags and topics heard in calls
    *
    * The tags and keyword topics of the calls in the days, in total and per week (`weeks`, Monday first),
-   * and how many calls have a transcript. Own calls only.
+   * and how many calls have a transcript. Own calls only. Days are the client's own: `time_zone` in the
+   * answer names their time zone.
    *
    * GET /clients/{client}/calls/insights
    *
@@ -13390,7 +13535,8 @@ export class AdminClient extends BaseClient {
    *
    * The client's tracked websites with their number swapping settings (the page's own numbers to swap,
    * CSS classes, hold time), their pool and source numbers, the last 30 days (visitors given a number,
-   * visitors who found the pool full, most numbers held at once) and a suggested pool size.
+   * visitors who found the pool full, most numbers held at once) and a suggested pool size; prices holds
+   * the list prices in force, as in Get call tracking settings.
    *
    * GET /clients/{client}/calls/websites
    *
@@ -13472,9 +13618,10 @@ export class AdminClient extends BaseClient {
    * marketing (rule.send.not_marketing); anything else sends those as unticked. Buyers from marketplaces
    * and TikTok Shop are held (marketplace_blocked) from a destination that could be used for marketing.
    * rule.when.events ["fact.order_refunded"] starts the rule when the warehouse shows more money
-   * refunded on an order (the source types in get_mapper_catalog's facts, empty while switched off);
-   * such a rule only updates a record another rule already sent for that order, so it has no match and
-   * needs no required fields.
+   * refunded on an order (the source types in get_mapper_catalog's facts, empty while switched off), and
+   * ["fact.order_returned"] when a Mirakl marketplace order has a new return (not one that may only be
+   * the same as another); such a rule only updates a record another rule already sent for that order, so
+   * it has no match and needs no required fields.
    *
    * POST /clients/{client}/mapper/rules
    *
@@ -13789,9 +13936,10 @@ export class AdminClient extends BaseClient {
    * and, where given, matches: what the platform matches on, help: what each destination field is and
    * where to find it, corrections: why the platform takes no corrections), and the client's ad
    * connections and data sources. A Salesforce data source has `ads_agreement`, whether a client admin
-   * agreed to sending its data to ad platforms: `yes`, `no`, `again` (they must agree again),
-   * `disconnected` or `unknown` (it couldn't be read). Nothing from it is sent unless it is `yes`. Only
-   * a client admin can agree, on the admin page.
+   * agreed to sending its data to ad platforms: `yes`, `no`, `again` (they must agree again), `storage`
+   * (the agreement to store its data is missing or withdrawn, and sending needs both), `disconnected` or
+   * `unknown` (it couldn't be read). Nothing from it is sent unless it is `yes`. Only a client admin can
+   * agree, on the admin page.
    *
    * GET /clients/{client}/conversions/catalog
    *
@@ -13872,20 +14020,24 @@ export class AdminClient extends BaseClient {
    * description?, trigger: {events, sources?}, conditions?: {match: all|any, items: [{field, op,
    * value}]}, value?: {mode, amount, min, max, currency, after_fees?, min_coverage?}, hold_hours?,
    * corrections? (send corrections: true unless false; a change that leaves it out keeps it),
-   * retract_cancelled? (Calendly: take a sent booking back when it is cancelled, never when rescheduled;
-   * true unless false, needs corrections on; a change that leaves it out keeps it), limits?:
-   * {daily_sends, daily_value}, destinations: [{platform, connection, account_id, action}]}. Value
-   * `mode` record, fixed, multiply, lead or none; `profit` (the order's revenue less its cost from the
-   * store's cost book) only while sending profit is switched on for the platform (Get conversions
-   * profit: `available`) and only for Shopify order events, with `after_fees` (also take off payment and
-   * shipping fees, default false) and `min_coverage` (0-100, default 50: the least share of the order's
-   * revenue whose cost is known, else the send is skipped). Condition field `new_customer` (the older
-   * name `first_order` is saved as `new_customer`). With corrections on, a sent conversion is taken back
-   * or restated when its record is cancelled, refunded, lost or changes amount (Google Ads, Microsoft
-   * Ads, GA4 refunds; other platforms are logged as not supported). A destination whose account isn't
-   * one of those chosen for this client answers 400 `account_not_chosen` (choose it under Data Sources ›
-   * Access limits), and 503 when the platform couldn't be asked. Get conversions catalog lists the
-   * choices.
+   * retract_cancelled? (Calendly: take a sent booking back from Google Ads and Microsoft Ads when it is
+   * cancelled, never when rescheduled, once the platform offers it (the catalog's calendly_cancels);
+   * true unless false, needs corrections on; a change that leaves it out keeps it), retract_lost?
+   * (Salesforce and NetSuite: take a sent conversion back 7 days after the deal is lost or the sales
+   * order cancelled, when it still is, once the platform offers it (the catalog's crm_take_backs); off
+   * unless true, needs corrections on; a change that leaves it out keeps it; a conversion taken back
+   * can't be given back), limits?: {daily_sends, daily_value}, destinations: [{platform, connection,
+   * account_id, action}]}. Value `mode` record, fixed, multiply, lead or none; `profit` (the order's
+   * revenue less its cost from the store's cost book) only while sending profit is switched on for the
+   * platform (Get conversions profit: `available`) and only for Shopify order events, with `after_fees`
+   * (also take off payment and shipping fees, default false) and `min_coverage` (0-100, default 50: the
+   * least share of the order's revenue whose cost is known, else the send is skipped). Condition field
+   * `new_customer` (the older name `first_order` is saved as `new_customer`). With corrections on, a
+   * sent conversion is taken back or restated when its record is cancelled, refunded, lost or changes
+   * amount (Google Ads, Microsoft Ads, GA4 refunds; other platforms are logged as not supported). A
+   * destination whose account isn't one of those chosen for this client answers 400 `account_not_chosen`
+   * (choose it under Data Sources › Access limits), and 503 when the platform couldn't be asked. Get
+   * conversions catalog lists the choices.
    *
    * POST /clients/{client}/conversions/rules
    *
@@ -14158,6 +14310,9 @@ export class AdminClient extends BaseClient {
    *
    * Whether sending is paused for the client, whether only visitors who said yes to ads are sent,
    * whether a Meta test code is saved, and the instant lead notices (`lead_notices`). For admins,
+   * `crm_brake_count` and `crm_brake_share` (when more lost Salesforce deals and cancelled NetSuite
+   * orders than this come due in a day, or this percent of recent sends and at least 3, all wait for a
+   * person) and `crm_held` (how many are waiting for that decision now). For admins,
    * `lead_notice_addresses` says where each other address stands: pending (its owner hasn't confirmed
    * yet, so it gets nothing), confirmed or unsubscribed. Profit sending: `share_margins` ({on, by, at}:
    * whether the client shares profit margins with ad platforms, who changed it and when),
@@ -14180,26 +14335,28 @@ export class AdminClient extends BaseClient {
    * Change offline conversions settings
    *
    * Admins only. Send only what changes: paused, require_consent, test_event_code, lead_notices,
-   * share_margins. `share_margins` true (share profit margins with ad platforms, for profit rules) is
-   * refused here with 403 `client_admin_in_person`: only one of the client's own admins, signed in on
-   * the admin page, can turn it on; it answers 409 `profit_off` while sending profit is switched off for
-   * the platform. Any admin may send false, which stops profit sends at once. `openai_sending` true
-   * (allow sending to ChatGPT Ads: the client confirms it sends no health, children's or legal case
-   * information) is refused here the same way, and answers 409 `openai_off` while the platform doesn't
-   * offer it; any admin may send false, which stops it at once, also for waiting events. Lead notices
-   * email the chosen people (sign-in names of people in the client) and addresses the moment a website
-   * form sends a new lead (which form, page, where the visitor came from and when; never contact
-   * details; spam sends nothing). At most 30 leads an hour and 200 a day are emailed one by one; then
-   * one email says notices are paused. An address in `emails` is first sent a confirmation email and
-   * gets lead notices only after its owner said yes; every notice to it has a link to stop them.
-   * Switching notices on or adding an address needs REST, not an AI app on /mcp.
+   * share_margins, crm_brake_count, crm_brake_share, crm_held. An AI app may only lower the two brake
+   * numbers, and `crm_held` `let_through` (take back the held conversions, which can't be undone) needs
+   * a person; `keep` leaves them as sent. `share_margins` true (share profit margins with ad platforms,
+   * for profit rules) is refused here with 403 `client_admin_in_person`: only one of the client's own
+   * admins, signed in on the admin page, can turn it on; it answers 409 `profit_off` while sending
+   * profit is switched off for the platform. Any admin may send false, which stops profit sends at once.
+   * `openai_sending` true (allow sending to ChatGPT Ads: the client confirms it sends no health,
+   * children's or legal case information) is refused here the same way, and answers 409 `openai_off`
+   * while the platform doesn't offer it; any admin may send false, which stops it at once, also for
+   * waiting events. Lead notices email the chosen people (sign-in names of people in the client) and
+   * addresses the moment a website form sends a new lead (which form, page, where the visitor came from
+   * and when; never contact details; spam sends nothing). At most 30 leads an hour and 200 a day are
+   * emailed one by one; then one email says notices are paused. An address in `emails` is first sent a
+   * confirmation email and gets lead notices only after its owner said yes; every notice to it has a
+   * link to stop them. Switching notices on or adding an address needs REST, not an AI app on /mcp.
    *
    * PATCH /clients/{client}/conversions/settings
    *
    * Who can use it: anyone signed in.
    */
   updateConversionsSettings(params: t.UpdateConversionsSettingsParams, options?: RequestOptions): Promise<t.UpdateConversionsSettingsResponse> {
-    return this.call({ method: "PATCH", path: "/clients/{client}/conversions/settings", pathParams: ["client"], body: ["paused", "require_consent", "test_event_code", "openai_sending", "share_margins", "lead_notices"], extraBody: true }, params, options);
+    return this.call({ method: "PATCH", path: "/clients/{client}/conversions/settings", pathParams: ["client"], body: ["paused", "require_consent", "test_event_code", "openai_sending", "share_margins", "crm_brake_count", "crm_brake_share", "crm_held", "lead_notices"], extraBody: true }, params, options);
   }
 
   /**
@@ -15071,7 +15228,9 @@ export class AdminClient extends BaseClient {
   /**
    * Get an SEO project
    *
-   * One project's settings.
+   * One project's settings. Where its alerts and report are sent is shown to the client's admins only:
+   * for anyone else those fields are empty, and recipients_set and webhook_set say whether there are
+   * any.
    *
    * GET /clients/{client}/seo/get-project
    *
@@ -16603,7 +16762,8 @@ export class AdminClient extends BaseClient {
   /**
    * Verify a prospect's link
    *
-   * Check the prospect's link_page links to the site (marks it won when found).
+   * Check the prospect's link_page links to the site. A found link marks it won and saved is true; with
+   * read-only access nothing is kept and saved is false.
    *
    * GET /clients/{client}/seo/verify-prospect
    *
