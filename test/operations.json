@@ -2399,6 +2399,12 @@
      "sample": 1
     },
     {
+     "key": "range",
+     "wire": "range",
+     "where": "query",
+     "sample": "x"
+    },
+    {
      "key": "fields",
      "wire": "fields",
      "where": "query",
@@ -2426,6 +2432,12 @@
      "wire": "days",
      "where": "query",
      "sample": 1
+    },
+    {
+     "key": "range",
+     "wire": "range",
+     "where": "query",
+     "sample": "x"
     },
     {
      "key": "fields",
@@ -2461,6 +2473,12 @@
      "wire": "lazy",
      "where": "query",
      "sample": "skip"
+    },
+    {
+     "key": "range",
+     "wire": "range",
+     "where": "query",
+     "sample": "last_28_days"
     },
     {
      "key": "fields",
@@ -2629,6 +2647,12 @@
      "wire": "lazy",
      "where": "query",
      "sample": "skip"
+    },
+    {
+     "key": "range",
+     "wire": "range",
+     "where": "query",
+     "sample": "last_28_days"
     },
     {
      "key": "fields",
@@ -3694,6 +3718,58 @@
      "sample": [
       "x"
      ]
+    }
+   ]
+  },
+  {
+   "name": "getSqlSettings",
+   "operation": "get_sql_settings",
+   "summary": "Show who may type queries for the client",
+   "method": "GET",
+   "path": "/clients/{client}/sql-settings",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "updateSqlSettings",
+   "operation": "update_sql_settings",
+   "summary": "Change who may type queries for the client",
+   "method": "PATCH",
+   "path": "/clients/{client}/sql-settings",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "who",
+     "wire": "who",
+     "where": "body",
+     "sample": "everyone"
+    },
+    {
+     "key": "downloads",
+     "wire": "downloads",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -9901,6 +9977,58 @@
    ]
   },
   {
+   "name": "getAgencySqlSettings",
+   "operation": "get_agency_sql_settings",
+   "summary": "Show who may type queries for the agency's clients",
+   "method": "GET",
+   "path": "/agencies/{agency}/sql-settings",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "updateAgencySqlSettings",
+   "operation": "update_agency_sql_settings",
+   "summary": "Change who may type queries for the agency's clients",
+   "method": "PATCH",
+   "path": "/agencies/{agency}/sql-settings",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "who",
+     "wire": "who",
+     "where": "body",
+     "sample": "everyone"
+    },
+    {
+     "key": "downloads",
+     "wire": "downloads",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
    "name": "getAgencyChatApps",
    "operation": "get_agency_chat_apps",
    "summary": "The agency's Slack workspaces and Teams organizations for Sensei",
@@ -9953,6 +10081,58 @@
    ]
   },
   {
+   "name": "getSensitiveData",
+   "operation": "get_sensitive_data",
+   "summary": "Whether the client is set as Medical or Legal, and what that limits",
+   "method": "GET",
+   "path": "/clients/{client}/settings/sensitive-data",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "setSensitiveData",
+   "operation": "set_sensitive_data",
+   "summary": "Set the client as Medical or Legal",
+   "method": "PUT",
+   "path": "/clients/{client}/settings/sensitive-data",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "kind",
+     "wire": "kind",
+     "where": "body",
+     "sample": "medical"
+    },
+    {
+     "key": "confirm",
+     "wire": "confirm",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
    "name": "getClientBenchmarks",
    "operation": "get_client_benchmarks",
    "summary": "The client's industry and whether it is in the industry benchmarks",
@@ -10001,6 +10181,95 @@
      "wire": "included",
      "where": "body",
      "sample": true
+    }
+   ]
+  },
+  {
+   "name": "getClientBrandSearches",
+   "operation": "get_client_brand_searches",
+   "summary": "The client's list of brand searches and the names in use now",
+   "method": "GET",
+   "path": "/clients/{client}/brand-searches",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "setClientBrandSearches",
+   "operation": "set_client_brand_searches",
+   "summary": "Save the client's list of brand searches",
+   "method": "PUT",
+   "path": "/clients/{client}/brand-searches",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "names",
+     "wire": "names",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "not_us",
+     "wire": "not_us",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "previewClientBrandSearches",
+   "operation": "preview_client_brand_searches",
+   "summary": "Try a list of brand searches on the client's real searches",
+   "method": "POST",
+   "path": "/clients/{client}/brand-searches/preview",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "names",
+     "wire": "names",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "not_us",
+     "wire": "not_us",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
     }
    ]
   },
@@ -11002,6 +11271,70 @@
      "wire": "fields",
      "where": "query",
      "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getShopifyCartOnce",
+   "operation": "get_shopify_cart_once",
+   "summary": "Whether a Shopify store's website counts each add to cart once, and what the check last saw",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/shopify-cart-once",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "setShopifyCartOnce",
+   "operation": "set_shopify_cart_once",
+   "summary": "Switch counting a Shopify store's adds to cart once off, or ask for it to be switched on",
+   "method": "PUT",
+   "path": "/clients/{client}/tracked-sites/{website}/shopify-cart-once",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "on",
+     "wire": "on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "tested",
+     "wire": "tested",
+     "where": "body",
+     "sample": true
     }
    ]
   },
@@ -21948,6 +22281,35 @@
    ]
   },
   {
+   "name": "getAnalyticsGa4Link",
+   "operation": "get_analytics_ga4_link",
+   "summary": "Get a website's GA4 link and where its numbers come from",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/analytics/ga4-link",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "getAnalyticsAudience",
    "operation": "get_analytics_audience",
    "summary": "Get GA4's audience breakdowns for a website",
@@ -23889,6 +24251,84 @@
      "wire": "decision",
      "where": "body",
      "sample": "confirmed"
+    },
+    {
+     "key": "extraBody",
+     "wire": "extra",
+     "where": "body_extra",
+     "sample": {
+      "another_field": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "listOptimizerAllowedWords",
+   "operation": "list_optimizer_allowed_words",
+   "summary": "List the words the spelling check allows",
+   "method": "GET",
+   "path": "/clients/{client}/optimizer/allowed-words",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterOptimizerAllowedWords",
+   "listKey": null
+  },
+  {
+   "name": "changeOptimizerAllowedWords",
+   "operation": "change_optimizer_allowed_words",
+   "summary": "Add or remove words the spelling check allows",
+   "method": "POST",
+   "path": "/clients/{client}/optimizer/allowed-words",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "add",
+     "wire": "add",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "remove",
+     "wire": "remove",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
     },
     {
      "key": "extraBody",
@@ -26906,6 +27346,12 @@
      "wire": "first",
      "where": "query",
      "sample": true
+    },
+    {
+     "key": "lead",
+     "wire": "lead",
+     "where": "query",
+     "sample": "yes"
     },
     {
      "key": "include",
@@ -30434,6 +30880,12 @@
      "sample": 1
     },
     {
+     "key": "range",
+     "wire": "range",
+     "where": "query",
+     "sample": "today"
+    },
+    {
      "key": "fields",
      "wire": "fields",
      "where": "query",
@@ -31544,6 +31996,36 @@
        "source": "x",
        "source_type": "x",
        "event_id": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "markConversionLeadStaff",
+   "operation": "mark_conversion_lead_staff",
+   "summary": "Say whether a form fill is staff's",
+   "method": "POST",
+   "path": "/clients/{client}/conversions/lead-staff",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "leads",
+     "wire": "leads",
+     "where": "body",
+     "sample": [
+      {
+       "source": "x",
+       "event_id": "x",
+       "received_at": "x",
+       "staff": true
       }
      ]
     }
@@ -45650,6 +46132,11 @@
      "key": "end_date",
      "wire": "end_date",
      "sample": "x"
+    },
+    {
+     "key": "all_dates",
+     "wire": "all_dates",
+     "sample": true
     },
     {
      "key": "dimensions",

@@ -75,8 +75,8 @@ export interface ToolList {
 export interface Error {
   error: {
     /**
-     * A machine code, for example client_header_required, connection_required, invalid_arguments,
-     * invalid_cursor, invalid_request, unknown_version.
+     * A machine code, for example client_header_required, connection_required, dates_required,
+     * invalid_arguments, invalid_cursor, invalid_request.
      */
     code: string;
     /** What went wrong, in plain English. */
@@ -151,10 +151,18 @@ export interface DescribeToolParams {
 export interface DataQueryParams {
   /** The dataset to read. */
   dataset: string;
-  /** First day, YYYY-MM-DD. */
+  /**
+   * First day, YYYY-MM-DD. For a table with needs_dates in data_datasets, leaving it out gives the last
+   * 28 full days.
+   */
   start_date?: string;
   /** Last day (included), YYYY-MM-DD. */
   end_date?: string;
+  /**
+   * True reads the table's whole history, without a start date or for more than 800 days. Ask for the
+   * days you need instead whenever you can: it is slower and reads (and counts) far more data.
+   */
+  all_dates?: boolean;
   /** Columns to group by. */
   dimensions?: Array<string>;
   /**
