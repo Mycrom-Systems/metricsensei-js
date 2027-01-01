@@ -119,8 +119,8 @@ export class AdminClient extends BaseClient {
   /**
    * Show what you can use
    *
-   * Your clients, your role in each, and the connections and tools you can use there. A Metric Sensei
-   * administrator (`global_admin`) gets only the clients they belong to here, like anyone else.
+   * Your clients, your role in each, and the connections and tools you can use there. Only clients you
+   * belong to are listed.
    *
    * GET /me
    *
@@ -390,10 +390,9 @@ export class AdminClient extends BaseClient {
   /**
    * List clients
    *
-   * Global admins see every client. Client admins see the clients they manage. Client users see every
-   * client they are a member of, with `my_services` saying which services' connections a client admin
-   * let them manage there (empty when none); they can read their clients' Attribution dashboards and
-   * Custom data.
+   * Client admins see the clients they manage. Client users see every client they are a member of, with
+   * `my_services` saying which services' connections a client admin let them manage there (empty when
+   * none); they can read their clients' Attribution dashboards and Custom data.
    *
    * GET /clients
    *
@@ -411,9 +410,8 @@ export class AdminClient extends BaseClient {
   /**
    * Create a client
    *
-   * Global admins can create a client in any agency, or leave out `agency` to give it a solo agency of
-   * its own. Agency admins create clients in an agency they manage (`agency` may be left out if they
-   * manage only one).
+   * Agency admins create clients in an agency they manage (`agency` may be left out if they manage only
+   * one).
    *
    * POST /clients
    *
@@ -822,9 +820,9 @@ export class AdminClient extends BaseClient {
    * See who changed what in a client
    *
    * Every change made in the admin page (its own screens and the paid services' screens), through this
-   * API or by an API/MCP Gateway write tool, and every super admin log-in to the client, newest first.
-   * Normal reads aren't logged. Kept for a year. Secrets are never logged. Filter by person, source,
-   * kind, action, role and dates, and search the words with `q`.
+   * API or by an API/MCP Gateway write tool, and every Metric Sensei support log-in to the client,
+   * newest first. Normal reads aren't logged. Kept for a year. Secrets are never logged. Filter by
+   * person, source, kind, action, role and dates, and search the words with `q`.
    *
    * GET /clients/{client}/activity
    *
@@ -1044,7 +1042,25 @@ export class AdminClient extends BaseClient {
    * Who can use it: anyone signed in.
    */
   createMySupportRequest(params: t.CreateMySupportRequestParams, options?: RequestOptions): Promise<t.CreateMySupportRequestResponse> {
-    return this.call({ method: "POST", path: "/me/support-requests", body: ["subject", "message", "type", "page", "support_pin", "screenshots"], takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/me/support-requests", body: ["subject", "message", "type", "area", "impact", "detail", "source", "uploads", "diagnostics", "page", "support_pin", "screenshots", "include_chat"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Start uploading a file for a support request
+   *
+   * Answers a form for one file: post it to `url` as multipart/form-data with every one of `fields`,
+   * then the file as `file` last, within 10 minutes. Then name the `upload_id` in `uploads` when you
+   * open the request (within a day). Each file is scanned for malware and checked by its contents, and
+   * support gets it when it is clean; get_support_request says how each file went. PNG, JPEG, GIF, WebP,
+   * HEIC, PDF, CSV, TXT, LOG, XLSX, DOCX, MP4, MOV and WebM; office files with macros are refused. At
+   * most 5 files and 15 MB a request, 20 uploads an hour.
+   *
+   * POST /me/support-requests/uploads
+   *
+   * Who can use it: anyone signed in.
+   */
+  createSupportUpload(params: t.CreateSupportUploadParams, options?: RequestOptions): Promise<t.CreateSupportUploadResponse> {
+    return this.call({ method: "POST", path: "/me/support-requests/uploads", body: ["name", "size", "type"], takesKey: true }, params, options);
   }
 
   /**
@@ -1092,7 +1108,7 @@ export class AdminClient extends BaseClient {
    * Who can use it: anyone signed in.
    */
   createClientSupportRequest(params: t.CreateClientSupportRequestParams, options?: RequestOptions): Promise<t.CreateClientSupportRequestResponse> {
-    return this.call({ method: "POST", path: "/clients/{client}/support-requests", pathParams: ["client"], body: ["subject", "message", "type", "page", "support_pin", "screenshots"], takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/clients/{client}/support-requests", pathParams: ["client"], body: ["subject", "message", "type", "area", "impact", "detail", "source", "uploads", "diagnostics", "page", "support_pin", "screenshots", "include_chat"], takesKey: true }, params, options);
   }
 
   /**
@@ -1125,7 +1141,7 @@ export class AdminClient extends BaseClient {
    * Who can use it: the agency's admins.
    */
   createAgencySupportRequest(params: t.CreateAgencySupportRequestParams, options?: RequestOptions): Promise<t.CreateAgencySupportRequestResponse> {
-    return this.call({ method: "POST", path: "/agencies/{agency}/support-requests", pathParams: ["agency"], body: ["subject", "message", "type", "page", "support_pin", "screenshots"], takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/agencies/{agency}/support-requests", pathParams: ["agency"], body: ["subject", "message", "type", "area", "impact", "detail", "source", "uploads", "diagnostics", "page", "support_pin", "screenshots", "include_chat"], takesKey: true }, params, options);
   }
 
   /**
@@ -1201,15 +1217,12 @@ export class AdminClient extends BaseClient {
   /**
    * See the audit log you're allowed to see
    *
-   * The audit log, newest first, scoped to you. Super admins see everyone's: every person's sign-ins,
-   * super admins' log-ins to clients and agencies, every change in any client or agency, platform
-   * settings, and each stack deploy in both Regions (and can narrow it with `client` or `agency`).
-   * Agency admins see their agency's trail, which includes all its clients (`client` narrows it to one;
-   * with more than one agency, `agency` picks which). Client admins see their client's trail (with more
-   * than one client, `client` picks which). Anyone else sees only their own sign-ins and changes. Asking
-   * for a client or agency you can't see is refused. Without dates a super admin's view covers the last
-   * year; one request looks at a limited number of entries, so a narrow search may return a short (even
-   * empty) page with a `next_cursor`: keep going until it is null.
+   * The audit log, newest first, scoped to you.  Agency admins see their agency's trail, which includes
+   * all its clients (`client` narrows it to one; with more than one agency, `agency` picks which).
+   * Client admins see their client's trail (with more than one client, `client` picks which). Anyone
+   * else sees only their own sign-ins and changes. Asking for a client or agency you can't see is
+   * refused. One request looks at a limited number of entries, so a narrow search may return a short
+   * (even empty) page with a `next_cursor`: keep going until it is null.
    *
    * GET /audit
    *
@@ -1262,9 +1275,9 @@ export class AdminClient extends BaseClient {
    * One entry per Home tile, only for the paid services the client has on: API/MCP Gateway calls per day
    * for the 28 days ending yesterday (UTC; `range=today` for today alone), Attribution sessions, submits
    * and people identified, data sources and how many need a new sign-in, live events received,
-   * Dashboards and AI Services usage this month. Agency admins (and super admins) also get the client's
-   * share of this month's bill so far (`client_bill`, an estimate until the month closes). Tiles with
-   * nothing to show are left out; a tile that couldn't be read has `error` and no `data`.
+   * Dashboards and AI Services usage this month. Agency admins also get the client's share of this
+   * month's bill so far (`client_bill`, an estimate until the month closes). Tiles with nothing to show
+   * are left out; a tile that couldn't be read has `error` and no `data`.
    *
    * GET /clients/{client}/summary
    *
@@ -1353,14 +1366,14 @@ export class AdminClient extends BaseClient {
    *
    * For each data source the client has (display name and type, never stored table names), `limits`: one
    * line per kind of keep limit with the display titles of the datasets it `covers` and a `cleanup` of
-   * `daily` or `unknown` (unknown where the delete waits for an ops setting this answer can't read).
-   * Kinds: `limit_last_stored` (the provider lets us keep rows this many days after they were last
-   * stored), `limit_row_day` (our own limit counted from the row's own day), `limit_message_text`
-   * (message text is emptied after this many days, the record stays) and `kept` (no limit: kept until
-   * the data source or its data is deleted). Also per source: `personal` (when buyer or customer details
-   * are deleted, counted from the record or the delivery day, and the location kept in plain words),
-   * `after_disconnect_days` and `disconnected` (the due and deleted days and the sentence readers show,
-   * for a source that is hidden and then deleted), and the "keep text" choice (`text`).
+   * `daily` or `unknown` (unknown where this answer can't tell). Kinds: `limit_last_stored` (the
+   * provider lets us keep rows this many days after they were last stored), `limit_row_day` (our own
+   * limit counted from the row's own day), `limit_message_text` (message text is emptied after this many
+   * days, the record stays) and `kept` (no limit: kept until the data source or its data is deleted).
+   * Also per source: `personal` (when buyer or customer details are deleted, counted from the record or
+   * the delivery day, and the location kept in plain words), `after_disconnect_days` and `disconnected`
+   * (the due and deleted days and the sentence readers show, for a source that is hidden and then
+   * deleted), and the "keep text" choice (`text`).
    *
    * Beside the sources: `shared` (LinkedIn's limit inside tables several platforms share),
    * `health_data_mode` (whether the client is set as Medical or Legal: true, false, or null when it
@@ -1412,6 +1425,45 @@ export class AdminClient extends BaseClient {
    */
   iterClientServerKeys(params: Omit<t.ListClientServerKeysParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.ApiKey, void, undefined> {
     return this.paginate((page) => this.listClientServerKeys(page, options), "keys", params);
+  }
+
+  /**
+   * List a client's team keys for AI apps
+   *
+   * Shared keys that let a whole team's AI app read this client's data through one connection, with
+   * their use in the last 30 days. They only read. Never a secret. They are made and changed on the
+   * admin page only.
+   *
+   * GET /clients/{client}/team-keys
+   *
+   * Who can use it: the client's admins.
+   */
+  listClientTeamKeys(params: t.ListClientTeamKeysParams, options?: RequestOptions): Promise<t.ListClientTeamKeysResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/team-keys", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listClientTeamKeys, fetching page after page (List a client's team keys for AI apps). */
+  iterClientTeamKeys(params: Omit<t.ListClientTeamKeysParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listClientTeamKeys(page, options), null, params);
+  }
+
+  /**
+   * List a team key's calls
+   *
+   * The key's calls, newest first, kept for a year. A call says when, which client, which tool and how
+   * it ended, never what was asked or answered. It can't say which person on the team asked.
+   *
+   * GET /clients/{client}/team-keys/{team_key}/calls
+   *
+   * Who can use it: the client's admins.
+   */
+  listClientTeamKeyCalls(params: t.ListClientTeamKeyCallsParams, options?: RequestOptions): Promise<t.ListClientTeamKeyCallsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/team-keys/{team_key}/calls", pathParams: ["client", "team_key"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listClientTeamKeyCalls, fetching page after page (List a team key's calls). */
+  iterClientTeamKeyCalls(params: Omit<t.ListClientTeamKeyCallsParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.TeamKeyCall, void, undefined> {
+    return this.paginate((page) => this.listClientTeamKeyCalls(page, options), "calls", params);
   }
 
   /**
@@ -1576,14 +1628,14 @@ export class AdminClient extends BaseClient {
    * A Calendly link (`type: calendly`) opens Calendly's sign-in for our app; approve it as an owner or
    * admin of the Calendly organization to read every member's bookings (a member reads only their own).
    * Metric Sensei only reads bookings and adds its own webhook subscription. Calendly is offered only
-   * once it is turned on for the platform. A Typeform link (`type: typeform`, only while the platform
-   * switch `widget_sources` is on) opens Typeform's sign-in for our app, asking to read the account,
-   * forms and responses and to read and add webhooks (plus `offline`); its access tokens last a week and
-   * Metric Sensei renews them. A Faire link (`type: faire`) opens Faire's sign-in for our app: the
-   * brand's owner approves reading orders, retailers, products, inventory, shipments and reviews, and
-   * the three changes Faire tools offer (accept an order, add a shipment, set on-hand stock; each still
-   * needs `allow_write` and `confirm`). Faire's sign-ins don't expire. When you finish, the data source
-   * is created (or its credentials replaced). The link works once and expires.
+   * once it is available. A Typeform link (`type: typeform`, only once it is available) opens Typeform's
+   * sign-in for our app, asking to read the account, forms and responses and to read and add webhooks
+   * (plus `offline`); its access tokens last a week and Metric Sensei renews them. A Faire link (`type:
+   * faire`) opens Faire's sign-in for our app: the brand's owner approves reading orders, retailers,
+   * products, inventory, shipments and reviews, and the three changes Faire tools offer (accept an
+   * order, add a shipment, set on-hand stock; each still needs `allow_write` and `confirm`). Faire's
+   * sign-ins don't expire. When you finish, the data source is created (or its credentials replaced).
+   * The link works once and expires.
    *
    * POST /clients/{client}/data-sources/{data_source}/sign-in
    *
@@ -1625,8 +1677,8 @@ export class AdminClient extends BaseClient {
    * Install the Metric Sensei app on a WordPress site, Shopify store, HubSpot, Gorgias or Klaviyo
    * account or Salesforce org
    *
-   * Returns a link (`url`) for the platform's admin to open. WordPress (`site_url`): the site's own
-   * Authorize Application screen; after Approve, Metric Sensei saves the data source, installs and
+   * Returns a link (`url`) for that platform's administrator to open. WordPress (`site_url`): the site's
+   * own Authorize Application screen; after Approve, Metric Sensei saves the data source, installs and
    * activates the Metric Sensei plugin (from WordPress.org), connects it and adds the tracking tag, and
    * with `auto_update` (default true) switches WordPress's automatic updates for it on. If the site
    * can't install plugins over its REST API, the data source is still saved and the app's status offers
@@ -1745,18 +1797,18 @@ export class AdminClient extends BaseClient {
   /**
    * Whether a Shopify store sends its tracking through the store's own address
    *
-   * With all tracking through the store's own address on for the platform, a Shopify store's tag sends
-   * its Analytics batches through the store's own address (Shopify's app proxy) as well as its visitor
-   * ID call. `in_use` is true when batches came through it in the last 7 days. `counts` gives the
-   * batches served, the batches refused by status over the same 7 days (`errors`: 400 broken body, 403
-   * another store's website, 404 unknown website, 413 too large, 429 too many a second, 503 hand-over
-   * refused; each refused batch went to the tracking address once instead, so nothing was lost) and
-   * `last_served_at`. `state` is `in_use` or the first reason it isn't: `switch_off` (not switched on
-   * for the platform yet), `custom_app` (the store uses its own custom app), `no_website`,
-   * `not_store_host` (the store isn't one of its website's hosts), `own_proxy` (the website uses its own
-   * first-party proxy), `analytics_off`, `embed_not_active` (nothing came through in 7 days: check the
-   * theme app embed) or `unknown` (the counts couldn't be read). `reasons` lists every reason that
-   * applies with its message. Shopify isn't called and nothing changes.
+   * Where all tracking through the store's own address is available, a Shopify store's tag sends its
+   * Analytics batches through the store's own address (Shopify's app proxy) as well as its visitor ID
+   * call. `in_use` is true when batches came through it in the last 7 days. `counts` gives the batches
+   * served, the batches refused by status over the same 7 days (`errors`: 400 broken body, 403 another
+   * store's website, 404 unknown website, 413 too large, 429 too many a second, 503 hand-over refused;
+   * each refused batch went to the tracking address once instead, so nothing was lost) and
+   * `last_served_at`. `state` is `in_use` or the first reason it isn't: `switch_off` (not available
+   * yet), `custom_app` (the store uses its own custom app), `no_website`, `not_store_host` (the store
+   * isn't one of its website's hosts), `own_proxy` (the website uses its own first-party proxy),
+   * `analytics_off`, `embed_not_active` (nothing came through in 7 days: check the theme app embed) or
+   * `unknown` (the counts couldn't be read). `reasons` lists every reason that applies with its message.
+   * Shopify isn't called and nothing changes.
    *
    * GET /clients/{client}/data-sources/{data_source}/shopify-tracking/proxy-status
    *
@@ -1769,20 +1821,20 @@ export class AdminClient extends BaseClient {
   /**
    * Whether a Shopify store's checkout is recorded for session replay and heatmaps
    *
-   * Once checkout recording is on for the platform, the Metric Sensei app's pixel records a Shopify Plus
-   * store's checkout and order status pages as blank boxes (page layout, field and button clicks; never
-   * text, typed values or card details) and sends heatmap clicks there, only when Shopify reports
-   * analytics consent and our region rules allow it. `state` is `on` or the first reason it isn't:
-   * `no_website`, `custom_app` (Shopify gives checkout events only to the Metric Sensei app),
-   * `switch_off` (not on for the platform yet), `analytics_off`, `setting_off` (the website's
-   * `shopify_checkout` Analytics setting is false), `sampling_off` (session replay and heatmaps are both
-   * off) or `not_plus`. `reasons` lists every reason that applies with its message. `capture` gives the
-   * percent of visits recorded and sending heatmap clicks there (recordings need the Session replay
-   * add-on). `plus` and `plan` are read from the store while recording is on for the platform, and are
-   * null when they weren't or couldn't be (a plan read is kept for 10 minutes). `last_recorded` is when
-   * the website's last checkout recording started (null when none in 30 days) and `recorded` is `yes`,
-   * `none` or `unknown`; with `state` `on` and `recorded` `none`, `waiting` says why it shows "No
-   * visitors yet" (for example Shopify hasn't given the app checkout access yet). Nothing changes.
+   * Once checkout recording is available, the Metric Sensei app's pixel records a Shopify Plus store's
+   * checkout and order status pages as blank boxes (page layout, field and button clicks; never text,
+   * typed values or card details) and sends heatmap clicks there, only when Shopify reports analytics
+   * consent and our region rules allow it. `state` is `on` or the first reason it isn't: `no_website`,
+   * `custom_app` (Shopify gives checkout events only to the Metric Sensei app), `switch_off` (not
+   * available yet), `analytics_off`, `setting_off` (the website's `shopify_checkout` Analytics setting
+   * is false), `sampling_off` (session replay and heatmaps are both off) or `not_plus`. `reasons` lists
+   * every reason that applies with its message. `capture` gives the percent of visits recorded and
+   * sending heatmap clicks there (recordings need the Session replay add-on). `plus` and `plan` are read
+   * from the store while recording is available, and are null when they weren't or couldn't be (a plan
+   * read is kept for 10 minutes). `last_recorded` is when the website's last checkout recording started
+   * (null when none in 30 days) and `recorded` is `yes`, `none` or `unknown`; with `state` `on` and
+   * `recorded` `none`, `waiting` says why it shows "No visitors yet" (for example Shopify hasn't given
+   * the app checkout access yet). Nothing changes.
    *
    * GET /clients/{client}/data-sources/{data_source}/shopify-tracking/checkout-status
    *
@@ -2047,6 +2099,94 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * List the live reports you can read
+   *
+   * A live report asks a data source for its figures now, for what the stored tables don't have in that
+   * form. This lists the ones you can read for the client, each with its choices (`fields`), your
+   * connections and their accounts, for `run_live_query` and `save_live_query`. `stored` names the
+   * stored table with the same figures: read that first, it is faster and uses none of the source's
+   * limits. Nothing is asked of a source here.
+   *
+   * GET /clients/{client}/live-reports
+   *
+   * Who can use it: the client's admins, member.
+   */
+  listLiveReports(params: t.ListLiveReportsParams, options?: RequestOptions): Promise<t.ListLiveReportsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/live-reports", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listLiveReports, fetching page after page (List the live reports you can read). */
+  iterLiveReports(params: Omit<t.ListLiveReportsParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listLiveReports(page, options), null, params);
+  }
+
+  /**
+   * List your saved live queries
+   *
+   * Your own saved live queries and the ones an admin shared with everyone, by name. Data Warehouse >
+   * Datasets and the Google Sheets and Excel add-ons use the same list. A query holds the report's
+   * choices, never a result.
+   *
+   * GET /clients/{client}/live-queries
+   *
+   * Who can use it: the client's admins, member.
+   */
+  listLiveQueries(params: t.ListLiveQueriesParams, options?: RequestOptions): Promise<t.ListLiveQueriesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/live-queries", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listLiveQueries, fetching page after page (List your saved live queries). */
+  iterLiveQueries(params: Omit<t.ListLiveQueriesParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.LiveQuery, void, undefined> {
+    return this.paginate((page) => this.listLiveQueries(page, options), "queries", params);
+  }
+
+  /**
+   * Save a live query
+   *
+   * Saves a live report with its choices under a name. Without `id` a new one is made (201); with it,
+   * that one is replaced (its saver or an admin). Only an admin may share one with everyone (`shared`).
+   * Whoever opens a shared query reads it with their own access.
+   *
+   * POST /clients/{client}/live-queries
+   *
+   * Who can use it: the client's admins, member.
+   */
+  saveLiveQuery(params: t.SaveLiveQueryParams, options?: RequestOptions): Promise<t.SaveLiveQueryResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/live-queries", pathParams: ["client"], body: ["name", "state", "shared", "id"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Run a live query and see its first rows
+   *
+   * Asks the data source now, as you, for the first 50 rows of a saved live query (`id`) or of choices
+   * that aren't saved (`state`). It counts as one call, and you can run 20 a minute. Each connection has
+   * a number of live reads an hour, and for some sources a day, shared with the Google Sheets and Excel
+   * add-ons: over it, or while the source rests, the answer is 429 with `retry_after` in seconds. For
+   * every row, use the API/MCP Gateway's own tool, a report, or the Google Sheets and Excel add-ons.
+   *
+   * POST /clients/{client}/live-queries/run
+   *
+   * Who can use it: the client's admins, member.
+   */
+  runLiveQuery(params: t.RunLiveQueryParams, options?: RequestOptions): Promise<t.RunLiveQueryResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/live-queries/run", pathParams: ["client"], body: ["id", "state"] }, params, options);
+  }
+
+  /**
+   * Delete a saved live query
+   *
+   * The person who saved it, or one of the client's admins, may delete it. Spreadsheets, reports and
+   * dashboards made from it keep their own copy.
+   *
+   * DELETE /clients/{client}/live-queries/{query}
+   *
+   * Who can use it: the client's admins, member.
+   */
+  deleteLiveQuery(params: t.DeleteLiveQueryParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/clients/{client}/live-queries/{query}", pathParams: ["client", "query"] }, params, options);
+  }
+
+  /**
    * The client's Custom data, for reading
    *
    * Every Custom data and Email inbox data source of the client (`source`, `label`, `type`) with its
@@ -2094,30 +2234,30 @@ export class AdminClient extends BaseClient {
    * `reread_reached` while stored days are read once more because the data gained fields).
    * `older_available` says some dataset keeps 25 months and the platform has more: an admin asks for it
    * with `import_older_history`. `maintenance` is true while imports are paused for maintenance (nothing
-   * counts as behind then). `score` counts the stored data sources that are up to date. Super admins
-   * also get `internal` per row. Free. `backups_kept` is true while the stored data's weekly copy to a
-   * second region is current (false with `source` or `builds=0`). Each row's `import_state` is the data
-   * source's import status line: `state` one of `reconnect` (sign in again), `retrying` (the platform is
-   * having trouble; retried automatically), `refused` (the platform refused part of the import: access
-   * or plan), `our_side` (a problem on our side; we're notified), `paused_today` (our own daily share of
-   * the platform's API calls is used: imports start again after midnight UTC), `failing` (imports keep
-   * failing with no known cause; we're notified), `paused`, `held` (some accounts' imports stopped),
-   * `behind`, `importing`, `live` (read live, nothing imported) or `ok`; `text` in plain words;
-   * `next_try` the next automatic try (ISO time, UTC) when retrying. `source` limits the answer to one
-   * data source (and leaves out `builds`). `builds` (client and agency admins and super admins only;
-   * empty for other members) lists the tables the warehouse builds from your stored data, one per table
-   * by its display name, worst first: `state` is `failed` (the last build didn't finish; the table keeps
-   * the build before it), `stopped`, `running`, `waiting` (queued) or `ok` (`partial` and `states` say
-   * when only some parts didn't finish), with `what` and `error_text` in plain words, `built_at`,
-   * `failed_at`, `due_at` (the next try, only while it is still ahead), `kinds` (parts built) and `rows`
-   * and `removed` (what the last finished builds wrote and removed, not a running total).
+   * counts as behind then). `score` counts the stored data sources that are up to date.  Free.
+   * `backups_kept` is true while the stored data's weekly copy to a second region is current (false with
+   * `source` or `builds=0`). Each row's `import_state` is the data source's import status line: `state`
+   * one of `reconnect` (sign in again), `retrying` (the platform is having trouble; retried
+   * automatically), `refused` (the platform refused part of the import: access or plan), `our_side` (a
+   * problem on our side; we're notified), `paused_today` (our own daily share of the platform's API
+   * calls is used: imports start again after midnight UTC), `failing` (imports keep failing with no
+   * known cause; we're notified), `paused`, `held` (some accounts' imports stopped), `behind`,
+   * `importing`, `live` (read live, nothing imported) or `ok`; `text` in plain words; `next_try` the
+   * next automatic try (ISO time, UTC) when retrying. `source` limits the answer to one data source (and
+   * leaves out `builds`). `builds` (client and agency admins only; empty for other members) lists the
+   * tables the warehouse builds from your stored data, one per table by its display name, worst first:
+   * `state` is `failed` (the last build didn't finish; the table keeps the build before it), `stopped`,
+   * `running`, `waiting` (queued) or `ok` (`partial` and `states` say when only some parts didn't
+   * finish), with `what` and `error_text` in plain words, `built_at`, `failed_at`, `due_at` (the next
+   * try, only while it is still ahead), `kinds` (parts built) and `rows` and `removed` (what the last
+   * finished builds wrote and removed, not a running total).
    *
    * GET /clients/{client}/data-health
    *
    * Who can use it: the agency's admins, the client's admins, member.
    */
   getDataHealth(params: t.GetDataHealthParams, options?: RequestOptions): Promise<t.GetDataHealthResponse> {
-    return this.call({ method: "GET", path: "/clients/{client}/data-health", pathParams: ["client"], query: ["source", "builds", "fields"] }, params, options);
+    return this.call({ method: "GET", path: "/clients/{client}/data-health", pathParams: ["client"], query: ["source", "builds", "short", "fields"] }, params, options);
   }
 
   /**
@@ -2173,8 +2313,8 @@ export class AdminClient extends BaseClient {
    * `importing`, `stopped` (older days failed several days in a row; tried again monthly, recent days
    * are not affected), `complete` (all the platform keeps), `standard` (25 months;
    * `import_older_history` reads the rest), `limit_unknown` (25 months, and no more is offered),
-   * `plan_limit` (90 days on a trial or the Free plan) or `no_history` (a current list or daily copy,
-   * kept from the day it was connected).
+   * `plan_limit` (90 days on a free trial) or `no_history` (a current list or daily copy, kept from the
+   * day it was connected).
    *
    * GET /clients/{client}/data-sources/{data_source}/warehouse
    *
@@ -2392,8 +2532,7 @@ export class AdminClient extends BaseClient {
    * on, in the background, to everything the platform still keeps; this starts the same for one
    * connected before. `started` says how many imports go back further now (0: they already did).
    * Importing is free, and the extra rows count as stored data. It can take a few days; watch
-   * `history_state` in `get_data_source_stored_data`. Refused on a free trial and the Free plan, which
-   * keep 90 days.
+   * `history_state` in `get_data_source_stored_data`. Refused on a free trial, which keeps 90 days.
    *
    * POST /clients/{client}/data-sources/{data_source}/warehouse/older-history
    *
@@ -4328,6 +4467,22 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * Send a client user their invitation again
+   *
+   * Emails the temporary password again, for an invitation that ran out (it works for 7 days). Only for
+   * someone who is in this account and has never signed in. The email goes to the account's own address
+   * and replaces the earlier temporary password. At most 3 times a day for one person and 20 a day for
+   * one admin. Anyone who isn't in the account answers 404.
+   *
+   * POST /clients/{client}/users/{username}/resend
+   *
+   * Who can use it: the client's admins.
+   */
+  resendClientUserInvite(params: t.ResendClientUserInviteParams, options?: RequestOptions): Promise<t.ResendClientUserInviteResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/users/{username}/resend", pathParams: ["client", "username"], takesKey: true }, params, options);
+  }
+
+  /**
    * What someone owns in a client, and the email lists their address is on
    *
    * What you would have to reassign or delete before removing this person from the client. Each item has
@@ -4462,6 +4617,179 @@ export class AdminClient extends BaseClient {
    */
   signOutConnectedApp(params: t.SignOutConnectedAppParams, options?: RequestOptions): Promise<void> {
     return this.call({ method: "DELETE", path: "/clients/{client}/connected-apps/{session}", pathParams: ["client", "session"] }, params, options);
+  }
+
+  /**
+   * The Google Sheets and Excel add-ons of a client
+   *
+   * Whether people may use the add-ons for this client (`on`, on until an admin turns it off), this
+   * month in numbers, whether Ask Sensei works in them (it follows the client's AI Services) and where
+   * to install them (`url` is "" until the add-on is published). An add-on follows the person: their
+   * role, connections, and whether they may see personal details and margins. The answer is written by
+   * AI at the caller's request and can contain mistakes: check anything important before relying on it.
+   * Metric Sensei isn't responsible for decisions based on AI-written content.
+   *
+   * GET /clients/{client}/spreadsheet-add-ons
+   *
+   * Who can use it: the client's admins.
+   */
+  getSpreadsheetAddons(params: t.GetSpreadsheetAddonsParams, options?: RequestOptions): Promise<t.GetSpreadsheetAddonsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/spreadsheet-add-ons", pathParams: ["client"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * Turn the Google Sheets and Excel add-ons on or off for a client
+   *
+   * `{"on": false}` stops every add-on from reading this client's data within a minute, scheduled
+   * refreshes too. Rows already in a spreadsheet stay there. People stay signed in, so `{"on": true}`
+   * lets everything run again. The change is in the client's activity log.
+   *
+   * PUT /clients/{client}/spreadsheet-add-ons
+   *
+   * Who can use it: the client's admins.
+   */
+  setSpreadsheetAddons(params: t.SetSpreadsheetAddonsParams, options?: RequestOptions): Promise<t.SetSpreadsheetAddonsResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/spreadsheet-add-ons", pathParams: ["client"], body: ["on"] }, params, options);
+  }
+
+  /**
+   * Who is signed in to the spreadsheet add-ons
+   *
+   * One row per sign-in, the one used last first. A client's own admin sees people of its agency as
+   * "Your agency".
+   *
+   * GET /clients/{client}/spreadsheet-add-ons/people
+   *
+   * Who can use it: the client's admins.
+   */
+  listSpreadsheetAddonPeople(params: t.ListSpreadsheetAddonPeopleParams, options?: RequestOptions): Promise<t.ListSpreadsheetAddonPeopleResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/spreadsheet-add-ons/people", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listSpreadsheetAddonPeople, fetching page after page (Who is signed in to the
+   * spreadsheet add-ons).
+   */
+  iterSpreadsheetAddonPeople(params: Omit<t.ListSpreadsheetAddonPeopleParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.ListSpreadsheetAddonPeopleItem, void, undefined> {
+    return this.paginate((page) => this.listSpreadsheetAddonPeople(page, options), "people", params);
+  }
+
+  /**
+   * Sign everyone out of the spreadsheet add-ons
+   *
+   * Ends every add-on sign-in of this client. Scheduled refreshes stop and leave the list; people who
+   * sign in again have to turn their schedules on again. Rows already in a spreadsheet stay there.
+   *
+   * DELETE /clients/{client}/spreadsheet-add-ons/people
+   *
+   * Who can use it: the client's admins.
+   */
+  signOutSpreadsheetAddons(params: t.SignOutSpreadsheetAddonsParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/clients/{client}/spreadsheet-add-ons/people", pathParams: ["client"] }, params, options);
+  }
+
+  /**
+   * Sign one person out of a spreadsheet add-on
+   *
+   * Ends one sign-in from list_spreadsheet_addon_people. Its scheduled refreshes stop. The person can
+   * sign in again while they have access to the client; take that away to keep them out.
+   *
+   * DELETE /clients/{client}/spreadsheet-add-ons/people/{session}
+   *
+   * Who can use it: the client's admins.
+   */
+  signOutSpreadsheetAddonPerson(params: t.SignOutSpreadsheetAddonPersonParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/clients/{client}/spreadsheet-add-ons/people/{session}", pathParams: ["client", "session"] }, params, options);
+  }
+
+  /**
+   * What the spreadsheet add-ons read in a month
+   *
+   * Calls, stored data read and questions to Ask Sensei per person, add-on and way of running (`manual`
+   * or `scheduled`), in total, and calls per day. One refresh can take several calls. Calls count toward
+   * the client's API/MCP Gateway use.
+   *
+   * GET /clients/{client}/spreadsheet-add-ons/usage
+   *
+   * Who can use it: the client's admins.
+   */
+  getSpreadsheetAddonUsage(params: t.GetSpreadsheetAddonUsageParams, options?: RequestOptions): Promise<t.GetSpreadsheetAddonUsageResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/spreadsheet-add-ons/usage", pathParams: ["client"], query: ["period", "csv", "fields"] }, params, options);
+  }
+
+  /**
+   * Scheduled spreadsheet refreshes that failed
+   *
+   * Scheduled refreshes that failed or were refused in the last `days` days, newest first, each with
+   * what happened (`reason`), `what_to_do` and the `reference` to give our support. `cut_short` is true
+   * when there were more than the newest 200.
+   *
+   * GET /clients/{client}/spreadsheet-add-ons/problems
+   *
+   * Who can use it: the client's admins.
+   */
+  listSpreadsheetAddonProblems(params: t.ListSpreadsheetAddonProblemsParams, options?: RequestOptions): Promise<t.ListSpreadsheetAddonProblemsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/spreadsheet-add-ons/problems", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listSpreadsheetAddonProblems, fetching page after page (Scheduled spreadsheet
+   * refreshes that failed).
+   */
+  iterSpreadsheetAddonProblems(params: Omit<t.ListSpreadsheetAddonProblemsParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.ListSpreadsheetAddonProblemsItem, void, undefined> {
+    return this.paginate((page) => this.listSpreadsheetAddonProblems(page, options), "problems", params);
+  }
+
+  /**
+   * Scheduled queries of the spreadsheet add-ons
+   *
+   * Every query that refreshes by itself, those that need a look first. Query and file names are what
+   * people typed, with email addresses and phone numbers hidden. A schedule runs from its owner's own
+   * Google or Microsoft account.
+   *
+   * GET /clients/{client}/spreadsheet-add-ons/schedules
+   *
+   * Who can use it: the client's admins.
+   */
+  listSpreadsheetAddonSchedules(params: t.ListSpreadsheetAddonSchedulesParams, options?: RequestOptions): Promise<t.ListSpreadsheetAddonSchedulesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/spreadsheet-add-ons/schedules", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listSpreadsheetAddonSchedules, fetching page after page (Scheduled queries of the
+   * spreadsheet add-ons).
+   */
+  iterSpreadsheetAddonSchedules(params: Omit<t.ListSpreadsheetAddonSchedulesParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.SpreadsheetAddonSchedule, void, undefined> {
+    return this.paginate((page) => this.listSpreadsheetAddonSchedules(page, options), "schedules", params);
+  }
+
+  /**
+   * Pause or resume a scheduled spreadsheet query
+   *
+   * While paused its scheduled runs are refused and the sheet keeps its last rows; the person can still
+   * refresh by hand. The person can turn the schedule off and on again. One that stopped after five
+   * failed runs (`stopped`) can't be paused, and resuming doesn't start it: only its owner can turn it
+   * back on. To stop someone for certain, sign them out, or turn the add-ons off for the client.
+   *
+   * PUT /clients/{client}/spreadsheet-add-ons/schedules/{schedule}
+   *
+   * Who can use it: the client's admins.
+   */
+  setSpreadsheetAddonSchedule(params: t.SetSpreadsheetAddonScheduleParams, options?: RequestOptions): Promise<t.SetSpreadsheetAddonScheduleResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/spreadsheet-add-ons/schedules/{schedule}", pathParams: ["client", "schedule"], body: ["paused"] }, params, options);
+  }
+
+  /**
+   * The spreadsheet add-ons of every client of an agency
+   *
+   * Each client's switch and its month in numbers, by client name.
+   *
+   * GET /agencies/{agency}/spreadsheet-add-ons
+   *
+   * Who can use it: the agency's admins.
+   */
+  getAgencySpreadsheetAddons(params: t.GetAgencySpreadsheetAddonsParams, options?: RequestOptions): Promise<t.GetAgencySpreadsheetAddonsResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/spreadsheet-add-ons", pathParams: ["agency"], query: ["fields"] }, params, options);
   }
 
   /**
@@ -4626,7 +4954,7 @@ export class AdminClient extends BaseClient {
   /**
    * List agencies
    *
-   * Global admins see every agency. Agency admins see the agencies they manage.
+   * Agency admins see the agencies they manage.
    *
    * GET /agencies
    *
@@ -4661,6 +4989,45 @@ export class AdminClient extends BaseClient {
    */
   iterAgencyServerKeys(params: Omit<t.ListAgencyServerKeysParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.ApiKey, void, undefined> {
     return this.paginate((page) => this.listAgencyServerKeys(page, options), "keys", params);
+  }
+
+  /**
+   * List an agency's team keys for AI apps
+   *
+   * Shared keys that let a whole team's AI app read the agency's clients' data through one connection,
+   * with their use in the last 30 days. They only read. Never a secret. They are made and changed on the
+   * admin page only.
+   *
+   * GET /agencies/{agency}/team-keys
+   *
+   * Who can use it: the agency's admins.
+   */
+  listAgencyTeamKeys(params: t.ListAgencyTeamKeysParams, options?: RequestOptions): Promise<t.ListAgencyTeamKeysResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/team-keys", pathParams: ["agency"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listAgencyTeamKeys, fetching page after page (List an agency's team keys for AI apps). */
+  iterAgencyTeamKeys(params: Omit<t.ListAgencyTeamKeysParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listAgencyTeamKeys(page, options), null, params);
+  }
+
+  /**
+   * List a team key's calls
+   *
+   * The key's calls, newest first, kept for a year. A call says when, which client, which tool and how
+   * it ended, never what was asked or answered. It can't say which person on the team asked.
+   *
+   * GET /agencies/{agency}/team-keys/{team_key}/calls
+   *
+   * Who can use it: the agency's admins.
+   */
+  listAgencyTeamKeyCalls(params: t.ListAgencyTeamKeyCallsParams, options?: RequestOptions): Promise<t.ListAgencyTeamKeyCallsResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/team-keys/{team_key}/calls", pathParams: ["agency", "team_key"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listAgencyTeamKeyCalls, fetching page after page (List a team key's calls). */
+  iterAgencyTeamKeyCalls(params: Omit<t.ListAgencyTeamKeyCallsParams, "cursor">, options?: RequestOptions): AsyncGenerator<t.TeamKeyCall, void, undefined> {
+    return this.paginate((page) => this.listAgencyTeamKeyCalls(page, options), "calls", params);
   }
 
   /**
@@ -4700,9 +5067,9 @@ export class AdminClient extends BaseClient {
    * The billing plans you may put the agency on
    *
    * The agency's plan this month (`plan`), any switch waiting for next month (`next_plan`) and the plans
-   * you may pick. Agency admins see the plans agencies can choose; some plans can only be assigned by a
-   * Metric Sensei admin and aren't listed. `can_change` is false while the agency is on such a plan.
-   * `changes_start` says when a change you make applies: `next_month` for agency admins.
+   * you may pick. Agency admins see the plans agencies can choose; some plans are assigned by Metric
+   * Sensei and aren't listed. `can_change` is false while the agency is on such a plan. `changes_start`
+   * says when a change you make applies: `next_month` for agency admins.
    *
    * GET /agencies/{agency}/plans
    *
@@ -4725,7 +5092,7 @@ export class AdminClient extends BaseClient {
    *
    * Agency admins may pick a plan agencies can choose (see `list_billing_plans`). The switch starts on
    * the 1st of next month and the current plan applies until then; picking the current plan cancels a
-   * planned switch. An agency on a plan only a Metric Sensei admin can assign can't switch itself (403).
+   * planned switch. An agency on a plan Metric Sensei assigned can't switch itself (403).
    *
    * PUT /agencies/{agency}/plan
    *
@@ -4740,12 +5107,11 @@ export class AdminClient extends BaseClient {
    *
    * More than this many AI requests a minute to one service about one client looks like a script, not a
    * person: the caller is asked to wait a minute (HTTP 429) and nothing is ever capped. A whole number
-   * from 5 to 500; `null` or 0 goes back to the default (20). Agency admins and Metric Sensei admins
-   * only; a value outside 5 to 500 gets 400. On a Free plan or a trial only a Metric Sensei admin may
-   * set more than the default (20): an agency admin gets 403 `forbidden` (pricing round 8; lowering it
-   * is always allowed). Each change is in the agency's activity log. The agency's current value is
-   * `runaway_per_minute` on `get_agency` and `get_agency_billing`, and `runaway_raise_allowed` says
-   * whether it may go above 20.
+   * from 5 to 500; `null` or 0 goes back to the default (20). Agency admins only; a value outside 5 to
+   * 500 gets 400. On a Free plan or a trial it can't go above the default (20): you get 403 `forbidden`
+   * (lowering it is always allowed). Each change is in the agency's activity log. The agency's current
+   * value is `runaway_per_minute` on `get_agency` and `get_agency_billing`, and `runaway_raise_allowed`
+   * says whether it may go above 20.
    *
    * PUT /agencies/{agency}/runaway-limit
    *
@@ -4761,10 +5127,9 @@ export class AdminClient extends BaseClient {
    * "AI Services for new clients": while on (the default), every client the agency creates (in the admin
    * page, through this API or MCP, or by an app install) starts with AI Services on. New clients only:
    * existing clients keep their own switch (`set_client_service`). Example clients never get it. Agency
-   * admins of the agency and Metric Sensei admins only. The value in force is `ai_new_clients` on
-   * `get_agency` and `get_agency_ai_usage`. The answer is written by AI at the caller's request and can
-   * contain mistakes: check anything important before relying on it. Metric Sensei isn't responsible for
-   * decisions based on AI-written content.
+   * admins only. The value in force is `ai_new_clients` on `get_agency` and `get_agency_ai_usage`. The
+   * answer is written by AI at the caller's request and can contain mistakes: check anything important
+   * before relying on it. Metric Sensei isn't responsible for decisions based on AI-written content.
    *
    * PUT /agencies/{agency}/ai-new-clients
    *
@@ -4900,6 +5265,22 @@ export class AdminClient extends BaseClient {
    */
   removeAgencyUser(params: t.RemoveAgencyUserParams, options?: RequestOptions): Promise<void> {
     return this.call({ method: "DELETE", path: "/agencies/{agency}/users/{username}", pathParams: ["agency", "username"], query: ["items", "to", "recipients"] }, params, options);
+  }
+
+  /**
+   * Send an agency user their invitation again
+   *
+   * Emails the temporary password again, for an invitation that ran out (it works for 7 days). Only for
+   * someone who is in this account and has never signed in. The email goes to the account's own address
+   * and replaces the earlier temporary password. At most 3 times a day for one person and 20 a day for
+   * one admin. Anyone who isn't in the account answers 404.
+   *
+   * POST /agencies/{agency}/users/{username}/resend
+   *
+   * Who can use it: the agency's admins.
+   */
+  resendAgencyUserInvite(params: t.ResendAgencyUserInviteParams, options?: RequestOptions): Promise<t.ResendAgencyUserInviteResponse> {
+    return this.call({ method: "POST", path: "/agencies/{agency}/users/{username}/resend", pathParams: ["agency", "username"], takesKey: true }, params, options);
   }
 
   /**
@@ -5149,6 +5530,47 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * List which Metric Sensei services may write to the client's data sources
+   *
+   * One row per service and connection where an admin turned writing on, or turned it off again. This is
+   * about our own services (such as Product Manager). A connection's `allow_write` is separate: it is
+   * only for the client's own API keys and AI apps. `current` is false when the connection now uses
+   * another data source, so the service asks an admin again before it writes. Turning writing on is done
+   * in person on the admin page, after a notice that says what the service can then do. `running` lists
+   * the Offline Conversions rules and synced audiences that are on and write to an ad account by
+   * themselves. Each is paused in Offline Conversions.
+   *
+   * GET /clients/{client}/service-writes
+   *
+   * Who can use it: the client's admins, client users with admin service access.
+   */
+  listServiceWrites(params: t.ListServiceWritesParams, options?: RequestOptions): Promise<t.ListServiceWritesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/service-writes", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listServiceWrites, fetching page after page (List which Metric Sensei services may
+   * write to the client's data sources).
+   */
+  iterServiceWrites(params: Omit<t.ListServiceWritesParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listServiceWrites(page, options), null, params);
+  }
+
+  /**
+   * Stop a Metric Sensei service from writing to a connection
+   *
+   * Works from the service's very next write. Nothing it already changed is undone. Turning it on again
+   * is done in person on the admin page.
+   *
+   * DELETE /clients/{client}/service-writes/{writer}/{service}/{connection}
+   *
+   * Who can use it: the client's admins.
+   */
+  turnOffServiceWrites(params: t.TurnOffServiceWritesParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/clients/{client}/service-writes/{writer}/{service}/{connection}", pathParams: ["client", "writer", "service", "connection"] }, params, options);
+  }
+
+  /**
    * Whether the client is set as Medical or Legal, and what that limits
    *
    * For a clinic or a law firm even an ordinary detail can say what someone's illness or case is. `kind`
@@ -5193,8 +5615,7 @@ export class AdminClient extends BaseClient {
    * left it out), `counted_industry` (the industry this month's numbers count in: a change counts after
    * one full month, from `counts_from`), `left_out` (why the client is left out whatever it chooses:
    * `health_data`, `internal`, `example`, `automatic_access_off` or `new`, a client or agency under 60
-   * days old at the start of the month; empty otherwise) and `available` (benchmarks are switched on for
-   * the platform).
+   * days old at the start of the month; empty otherwise) and `available` (benchmarks are offered).
    *
    * GET /clients/{client}/benchmarks
    *
@@ -5219,6 +5640,33 @@ export class AdminClient extends BaseClient {
    */
   setClientBenchmarks(params: t.SetClientBenchmarksParams, options?: RequestOptions): Promise<t.SetClientBenchmarksResponse> {
     return this.call({ method: "PUT", path: "/clients/{client}/benchmarks", pathParams: ["client"], body: ["industry", "included"] }, params, options);
+  }
+
+  /**
+   * Texts used where a marketplace gives no name, email or phone
+   *
+   * Some stores and ERPs refuse an order without an email, phone or name, and marketplaces often leave
+   * them out. An admin saves a text to use instead, in Product Manager (Orders, Missing Details) or as a
+   * default in a Data Mapper rule. Each is on this list, so it is never taken for a real person. `field`
+   * is first_name, last_name, company, email or phone; `text` may hold {order_number}, {channel} and
+   * {account}; `current` says whether new orders may use it, from `starts`. Earlier ones stay listed
+   * because stored orders can still hold them. Only a person on the admin page can add one or stop using
+   * one.
+   *
+   * GET /clients/{client}/placeholders
+   *
+   * Who can use it: the client's admins.
+   */
+  listClientPlaceholders(params: t.ListClientPlaceholdersParams, options?: RequestOptions): Promise<t.ListClientPlaceholdersResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/placeholders", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listClientPlaceholders, fetching page after page (Texts used where a marketplace gives
+   * no name, email or phone).
+   */
+  iterClientPlaceholders(params: Omit<t.ListClientPlaceholdersParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listClientPlaceholders(page, options), null, params);
   }
 
   /**
@@ -5327,6 +5775,20 @@ export class AdminClient extends BaseClient {
   }
 
   /**
+   * See an agency's billing address
+   *
+   * The company name and address the agency is billed at, kept for tax records. `address` is null until
+   * one of its admins gave it on the admin page, under Billing. It is changed only there.
+   *
+   * GET /agencies/{agency}/billing-address
+   *
+   * Who can use it: the agency's admins.
+   */
+  getBillingAddress(params: t.GetBillingAddressParams, options?: RequestOptions): Promise<t.GetBillingAddressResponse> {
+    return this.call({ method: "GET", path: "/agencies/{agency}/billing-address", pathParams: ["agency"], query: ["fields"] }, params, options);
+  }
+
+  /**
    * Usage and charges so far, by client
    *
    * An estimate of the invoice for a month (this month by default), with each client's measured usage.
@@ -5355,7 +5817,7 @@ export class AdminClient extends BaseClient {
    * credit).
    *
    * On a Free plan `included` is null (everything is included) and every amount is 0. On a cost plus
-   * plan `included` is 0: every unit is charged at cost plus the plan's markup.
+   * plan `included` is 0: every unit is charged at the plan's usage price.
    *
    * GET /agencies/{agency}/billing/current-usage
    *
@@ -5667,52 +6129,51 @@ export class AdminClient extends BaseClient {
    * parameters, the site search parameters and long values are never kept; the `address_parameters`
    * report suggests names), `url_params_ignored` (up to 200 parameter names you looked at and chose not
    * to keep, so that report stops showing them as new), `form_analytics` (true by default: count who
-   * starts a form and the field people stop at, and, once that is on for the platform, how each field is
-   * filled in, by field name only, never what was typed) and `js_errors` (true by default: count script
-   * errors visitors hit; false turns either off), `failed_requests` (true by default: once that is on
-   * for the platform, note requests answered with status 400 to 599 and the website's own `Site Error`
-   * events), `pixel_check` (true by default: on a sample of page loads, note which ad and analytics
-   * pixels the browser called, by vendor and standard event name only, for the `pixel_check` report),
-   * `leave_out_bots` (true by default: visits that look like bots are left out of the numbers; each day
-   * is checked when it is about two days old; false counts them again at once, and stored warehouse
-   * tables follow by the next morning), `shopify_checkout` (true by default: a website on a Shopify Plus
-   * store connected with the Metric Sensei app also records its checkout and order status pages as blank
-   * boxes, never text or typed values, with heatmap clicks there, once that is on for the platform;
-   * `get_shopify_checkout_status` says whether it is), `capture_events` (on by default: the tag also
-   * records the custom events the website already sends to its other tools, Google Analytics 4, Google
-   * Tag Manager, Adobe Analytics and Tags, Segment, Tealium, Matomo, Mixpanel, Amplitude, PostHog, Heap,
-   * Plausible and the Meta and TikTok pixels, under the same names with a `via` parameter naming the
-   * tool; events the tag records itself or the website sends it directly are not recorded twice, and
-   * nothing about a person is kept. `{}` is on for every tool, `{"enabled": false}` is off, `{"off":
-   * ["meta", "tiktok"], "skip": ["event names"]}` leaves out tools (ga4, gtm, adobe, segment, tealium,
-   * matomo, mixpanel, amplitude, posthog, heap, plausible, meta, tiktok) or up to 200 event names; the
-   * `captured_events` report lists what was recorded), `costs` ({"cogs_percent" (used only for items
-   * without a real cost), "shipping_per_order", "shipping_by_country" ({"US": 6.5}: per order, by the
-   * order's ship-to country, up to 250), "fee_percent", "fee_per_order", "handling_per_order",
-   * "handling_per_unit", "other_per_order", "monthly_expenses" ([{"name", "amount"}], up to 50, spread
-   * over each month's days for net profit)}; margin figures: read and changed only by client and agency
-   * admins and by a server key with "May read item costs and margins", 403 for others who send it;
-   * leaving it out keeps what is stored), for the profitability, product profitability, weekly gross
-   * margin, customer value and payback reports. Real item costs come from Shopify's cost per item and
-   * from your own Product costs table: a Custom data dataset linked in `sources` as `product_costs`
-   * ({"connection", "dataset_id"}; rows with `applies_to` variant, sku, product, product_type, vendor or
-   * all, `value`, `start_date` (empty: always), and `unit_cost` or `percent_of_price`, plus optional
-   * `handling_per_unit`); the most specific row wins. A TechShip account linked as `techship` gives each
-   * order its actual freight), `order_rules` (which store orders count as direct-to-consumer sales:
-   * {"rules": [{"class", "field", "op", "value"}], "orders": {"#1001": "test"}, "count": ["d2c"],
-   * "defaults": true}; classes d2c, wholesale, pos, marketplace, employee, test, excluded; fields
-   * channel, tag, customer_tag, discount_code, email_domain, order; ops eq, starts_with, contains, in.
-   * Rules are tried in order, then the defaults (point-of-sale sales, orders or customers tagged
-   * wholesale and draft orders are not D2C). The store reports and Offline Conversions count only the
-   * classes in `count`, D2C by default; a conversion rule that tests `order_class` itself decides. The
-   * `order_classes` report shows each class), `targets` (monthly {"visits", "orders", "revenue",
-   * "leads"}, for the pace to goal report), `holdouts` (up to 20 holdout tests: {"name", "channel",
-   * "regions": ["US-TX"], "start", "end", "notes"}; they are measured only, nothing switches advertising
-   * off) and `replay` (session replay, which records visits while the client has it; one of three
-   * choices. `{}` or `{"mode": "auto"}`, the default, is Auto: the percent of visits recorded is worked
-   * out from the website's traffic once a day so that the client's recordings land on the number
-   * included each month, shared between its websites by their visits. `{"mode": "fixed", "sample": 25}`
-   * (or just `{"sample": 25}`) records that percent of visits, 1 to
+   * starts a form and the field people stop at, and, where available, how each field is filled in, by
+   * field name only, never what was typed) and `js_errors` (true by default: count script errors
+   * visitors hit; false turns either off), `failed_requests` (true by default: where available, note
+   * requests answered with status 400 to 599 and the website's own `Site Error` events), `pixel_check`
+   * (true by default: on a sample of page loads, note which ad and analytics pixels the browser called,
+   * by vendor and standard event name only, for the `pixel_check` report), `leave_out_bots` (true by
+   * default: visits that look like bots are left out of the numbers; each day is checked when it is
+   * about two days old; false counts them again at once, and stored warehouse tables follow by the next
+   * morning), `shopify_checkout` (true by default: a website on a Shopify Plus store connected with the
+   * Metric Sensei app also records its checkout and order status pages as blank boxes, never text or
+   * typed values, with heatmap clicks there, once it is available; `get_shopify_checkout_status` says
+   * whether it is), `capture_events` (on by default: the tag also records the custom events the website
+   * already sends to its other tools, Google Analytics 4, Google Tag Manager, Adobe Analytics and Tags,
+   * Segment, Tealium, Matomo, Mixpanel, Amplitude, PostHog, Heap, Plausible and the Meta and TikTok
+   * pixels, under the same names with a `via` parameter naming the tool; events the tag records itself
+   * or the website sends it directly are not recorded twice, and nothing about a person is kept. `{}` is
+   * on for every tool, `{"enabled": false}` is off, `{"off": ["meta", "tiktok"], "skip": ["event
+   * names"]}` leaves out tools (ga4, gtm, adobe, segment, tealium, matomo, mixpanel, amplitude, posthog,
+   * heap, plausible, meta, tiktok) or up to 200 event names; the `captured_events` report lists what was
+   * recorded), `costs` ({"cogs_percent" (used only for items without a real cost), "shipping_per_order",
+   * "shipping_by_country" ({"US": 6.5}: per order, by the order's ship-to country, up to 250),
+   * "fee_percent", "fee_per_order", "handling_per_order", "handling_per_unit", "other_per_order",
+   * "monthly_expenses" ([{"name", "amount"}], up to 50, spread over each month's days for net profit)};
+   * margin figures: read and changed only by client and agency admins and by a server key with "May read
+   * item costs and margins", 403 for others who send it; leaving it out keeps what is stored), for the
+   * profitability, product profitability, weekly gross margin, customer value and payback reports. Real
+   * item costs come from Shopify's cost per item and from your own Product costs table: a Custom data
+   * dataset linked in `sources` as `product_costs` ({"connection", "dataset_id"}; rows with `applies_to`
+   * variant, sku, product, product_type, vendor or all, `value`, `start_date` (empty: always), and
+   * `unit_cost` or `percent_of_price`, plus optional `handling_per_unit`); the most specific row wins. A
+   * TechShip account linked as `techship` gives each order its actual freight), `order_rules` (which
+   * store orders count as direct-to-consumer sales: {"rules": [{"class", "field", "op", "value"}],
+   * "orders": {"#1001": "test"}, "count": ["d2c"], "defaults": true}; classes d2c, wholesale, pos,
+   * marketplace, employee, test, excluded; fields channel, tag, customer_tag, discount_code,
+   * email_domain, order; ops eq, starts_with, contains, in. Rules are tried in order, then the defaults
+   * (point-of-sale sales, orders or customers tagged wholesale and draft orders are not D2C). The store
+   * reports and Offline Conversions count only the classes in `count`, D2C by default; a conversion rule
+   * that tests `order_class` itself decides. The `order_classes` report shows each class), `targets`
+   * (monthly {"visits", "orders", "revenue", "leads"}, for the pace to goal report), `holdouts` (up to
+   * 20 holdout tests: {"name", "channel", "regions": ["US-TX"], "start", "end", "notes"}; they are
+   * measured only, nothing switches advertising off) and `replay` (session replay, which records visits
+   * while the client has it; one of three choices. `{}` or `{"mode": "auto"}`, the default, is Auto: the
+   * percent of visits recorded is worked out from the website's traffic once a day so that the client's
+   * recordings land on the number included each month, shared between its websites by their visits.
+   * `{"mode": "fixed", "sample": 25}` (or just `{"sample": 25}`) records that percent of visits, 1 to
    * 100. `{"mode": "off"}` records nothing. The page's text is hidden in
    * recordings by default; `"mask_text": false` with any choice shows it (form fields are always
    * hidden). Once offered (`replay_text_live` in the website's answer), `"page_text"` says it in three
@@ -5768,14 +6229,14 @@ export class AdminClient extends BaseClient {
   /**
    * How well each browser and version is measured on a website
    *
-   * Browser health, while the platform switch `browser_health` is on (`on` false and nothing else
-   * before). For each browser family (iOS browsers apart: they all run on WebKit) and each of its major
-   * versions, from the tracking tag's daily totals: visits and form conversions in the last 7 days, the
-   * conversion rate against all other browsers on the website and against its own previous 28 days, and
-   * `ids_kept`, the share of returning visits that came back with our cookie. A browser is `review` when
-   * it converts under 60% of the other browsers' rate, or 30% or more below its own past, or its IDs
-   * kept fell 30% or more; under 300 visits a week it is `not_enough`, never flagged. `reasons` say why
-   * in words. Counts only: nothing about a visitor.
+   * Browser health (`on` false and nothing else while it isn't available). For each browser family (iOS
+   * browsers apart: they all run on WebKit) and each of its major versions, from the tracking tag's
+   * daily totals: visits and form conversions in the last 7 days, the conversion rate against all other
+   * browsers on the website and against its own previous 28 days, and `ids_kept`, the share of returning
+   * visits that came back with our cookie. A browser is `review` when it converts under 60% of the other
+   * browsers' rate, or 30% or more below its own past, or its IDs kept fell 30% or more; under 300
+   * visits a week it is `not_enough`, never flagged. `reasons` say why in words. Counts only: nothing
+   * about a visitor.
    *
    * GET /clients/{client}/tracked-sites/{website}/browsers
    *
@@ -5862,30 +6323,29 @@ export class AdminClient extends BaseClient {
    * cookie, the match is also run as if the cookie were gone, and counted as `right`, `wrong` or `none`
    * (found nothing). Over the last `window_days` days, `accuracy` is right / (right + wrong) as the gate
    * counts them (null with none), and `enough_data` says there are 50 or more. The gate counts the
-   * sample checks plus the confirmed outcomes of the wrong-merge check (`merge_check_on`, platform
-   * switch `fp_server_merge`): every device-signal match is followed for `outcome_days` days and counted
-   * as `wrong` (the matched browser came back from its own device, or the visitor identified as another
-   * known person), `right` (the new device itself identified as the person already identified on the
-   * matched browser at match time; after an exact match the two devices' signals are the same, so a
-   * sign-in can't show which device it came from and those matches always end `silent`) or `silent` (no
-   * evidence). `merges` (overall and per group) shows all three; silent ones are never counted as right
-   * (`silent_counts_as_right` false). Once the `server` tier merges, one in `hold_back_every` of its
-   * matches stays measured only, so its gate keeps seeing wrong merges. `groups` has one row per tier
-   * (`full`: the browser's own signals; `server`: only what the server sees, for browsers that blur
-   * their signals such as Safari 26+, Brave and Firefox's privacy mode) and browser family, with its
-   * `state`: `measuring` (fewer than `min_checks` checks), `on`, `paused` (accuracy under
-   * `min_accuracy`) or `off` (the website's setting), and `merging` (whether such a match is used now).
-   * `setting` is the website's `device_matching` (change it with update_tracked_site,
-   * `settings.attribution.device_matching`); `gate_on` says the platform pauses matching by measured
-   * accuracy; `server_measure_only` true means the `server` tier is measured only and joins no visits,
-   * whatever its figure (its state then reads `measuring`), until both `gate_on` and `merge_check_on`
-   * are true. Each group's `gate_right` and `gate_wrong` are the figures its state is decided on.
-   * `matches` counts visits recognised by kind in the same days (`exact`, `fuzzy`: the browser's own
-   * signals; `recent`: server signals; `would`: a server-signal match only measured, not used),
-   * `matches_by_family` the same per browser family, and `off` the sessions where matching didn't run
-   * (`consent`: no consent or an opt-out; `setting`: the website's setting; `gate`: paused). Counts
-   * only, never a visitor. `partial` is true when a part couldn't be read; `updated_at` is when the
-   * checks were last added up ("" before the first).
+   * sample checks plus the confirmed outcomes of the wrong-merge check (`merge_check_on`): every
+   * device-signal match is followed for `outcome_days` days and counted as `wrong` (the matched browser
+   * came back from its own device, or the visitor identified as another known person), `right` (the new
+   * device itself identified as the person already identified on the matched browser at match time;
+   * after an exact match the two devices' signals are the same, so a sign-in can't show which device it
+   * came from and those matches always end `silent`) or `silent` (no evidence). `merges` (overall and
+   * per group) shows all three; silent ones are never counted as right (`silent_counts_as_right` false).
+   * Once the `server` tier merges, one in `hold_back_every` of its matches stays measured only, so its
+   * gate keeps seeing wrong merges. `groups` has one row per tier (`full`: the browser's own signals;
+   * `server`: only what the server sees, for browsers that blur their signals such as Safari 26+, Brave
+   * and Firefox's privacy mode) and browser family, with its `state`: `measuring` (fewer than
+   * `min_checks` checks), `on`, `paused` (accuracy under `min_accuracy`) or `off` (the website's
+   * setting), and `merging` (whether such a match is used now). `setting` is the website's
+   * `device_matching` (change it with update_tracked_site, `settings.attribution.device_matching`);
+   * `gate_on` says the platform pauses matching by measured accuracy; `server_measure_only` true means
+   * the `server` tier is measured only and joins no visits, whatever its figure (its state then reads
+   * `measuring`), until both `gate_on` and `merge_check_on` are true. Each group's `gate_right` and
+   * `gate_wrong` are the figures its state is decided on. `matches` counts visits recognised by kind in
+   * the same days (`exact`, `fuzzy`: the browser's own signals; `recent`: server signals; `would`: a
+   * server-signal match only measured, not used), `matches_by_family` the same per browser family, and
+   * `off` the sessions where matching didn't run (`consent`: no consent or an opt-out; `setting`: the
+   * website's setting; `gate`: paused). Counts only, never a visitor. `partial` is true when a part
+   * couldn't be read; `updated_at` is when the checks were last added up ("" before the first).
    *
    * GET /clients/{client}/tracked-sites/{website}/match-accuracy
    *
@@ -6064,11 +6524,11 @@ export class AdminClient extends BaseClient {
    * Whether the website's purchases get their lifetime first marketing touch, and how far back it
    * reaches
    *
-   * Lifetime first marketing touch: once the platform has it on, Attribution's nightly build looks up
-   * each purchase's first marketing touch ever seen by the tracking tag (an ad, email or campaign link)
-   * and the attribution reports offer the Lifetime (First Marketing Touch) window (`lifetime=true`).
-   * Read over the last 30 built days. There is nothing to set per client or website: a first touch is
-   * never older than the client's visitor-record retention (`retention_months` in
+   * Lifetime first marketing touch: where available, Attribution's nightly build looks up each
+   * purchase's first marketing touch ever seen by the tracking tag (an ad, email or campaign link) and
+   * the attribution reports offer the Lifetime (First Marketing Touch) window (`lifetime=true`). Read
+   * over the last 30 built days. There is nothing to set per client or website: a first touch is never
+   * older than the client's visitor-record retention (`retention_months` in
    * update_attribution_settings), and it is skipped for anonymous purchases and for browsers that said
    * no to ads (or, in strict privacy regions, never said yes). Organic search, referral and direct first
    * visits are never kept. Days built before it was turned on have none. Touch paths are built by
@@ -6795,8 +7255,9 @@ export class AdminClient extends BaseClient {
   /**
    * Create a Customer Match audience (emails and phone numbers) in Google Ads
    *
-   * Needs write access on the connection. The audience's description ends with "[Metric Sensei]", so
-   * deleting the client empties it.
+   * Needs `allow_write` on the connection (API and AI apps; the admin page turns on writing for its own
+   * Audiences screen instead). The audience's description ends with "[Metric Sensei]", so deleting the
+   * client empties it.
    *
    * POST /clients/{client}/datamanager/{connection}/audiences
    *
@@ -6812,7 +7273,7 @@ export class AdminClient extends BaseClient {
    * Up to 10,000 people, as `people` (emails, or objects with email/phone, emails/phones) or `csv` text
    * with an email and/or phone column (or one email or phone per line). Emails and phones are normalized
    * and SHA-256 hashed before they leave Metric Sensei and are never stored. Adding needs the Customer
-   * Match terms confirmed as accepted (`set_data_source_customer_match`); both need write access on the
+   * Match terms confirmed as accepted (`set_data_source_customer_match`); both need `allow_write` on the
    * connection. `validate_only` has Google check the upload without saving it.
    *
    * POST /clients/{client}/datamanager/{connection}/audiences/{audience}/members
@@ -7090,7 +7551,7 @@ export class AdminClient extends BaseClient {
    * A Shopify store's signed-in customer matching and cart token
    *
    * For a website hosted on a Shopify store. `available` is false for other websites. `shop` is the
-   * store, `switch_on` whether the platform has turned these on yet. `shopify_customer_match` and
+   * store, `switch_on` whether these are available yet. `shopify_customer_match` and
    * `shopify_cart_token` each give the stored `value` (null means on by default), a `state` (on_default,
    * on, off, waiting, unavailable) and the `label` the admin page shows. Change them with
    * update_tracked_site (`settings.attribution.shopify_customer_match` and `shopify_cart_token`). AI
@@ -7119,25 +7580,25 @@ export class AdminClient extends BaseClient {
    * files that answer on the path (without the files, which carry the key).
    *
    * The own-domain install (the page loads the tag from the website itself): `recommended` is
-   * `own_domain` while the platform recommends it (`switch_on`), else `id_only`. `tag_file` is the tag's
-   * file name under the path (default `t.js`) and `tag_file_served` the one the snippet uses (a new name
-   * only once a check fetched it through the installed proxy; `t.js` keeps working). `loader` is `file`
-   * (an external script tag) or `inline` (a small loader pasted into the page); `own_tag` is the page's
-   * snippet for the chosen loader, and `inline` the loader's `code`, `bytes` (at most `max_bytes`,
-   * 1,500), its CSP source `sha256` (computed from those exact bytes: it changes when the path, file
-   * name or custom domain changes) and `snippet`/`nonce_snippet`. `tag_state` (served, not_found, other)
-   * and `csp_state` (none, allows, nonce, hash: what the page's Content-Security-Policy does to the
-   * inline loader) are the last check's view. A check that gets no answer from the website (timeout,
-   * DNS, connection error, the check running out of time, or the site's server failing with 5xx or 429)
-   * keeps the last good `check_state`, `tag_state` and `csp_state` and records the failure with its time
-   * as `unknown_at`, `tag_unknown_at` or `csp_unknown_at` ("unknown / couldn't check"). A definite
-   * answer that isn't the proxy's (a redirect, 404, another 4xx, a 200 page without the check's probe)
-   * is an answer: `check_state` becomes `not_reached`, so a removed proxy shows as broken. `paths` lists
-   * every address the proxy answers on the website. `routes` counts the last 7 days' sessions by how
-   * their ID call reached Metric Sensei (`proxy` the website's own domain, `shop` a Shopify app proxy,
-   * `domain` the custom tracking domain, `cdn` our CDN; both Regions added up), or is null when the
-   * counts can't be read. Saved settings are listed whether or not the platform recommends the
-   * own-domain install.
+   * `own_domain` while it is the recommended setup (`switch_on`), else `id_only`. `tag_file` is the
+   * tag's file name under the path (default `t.js`) and `tag_file_served` the one the snippet uses (a
+   * new name only once a check fetched it through the installed proxy; `t.js` keeps working). `loader`
+   * is `file` (an external script tag) or `inline` (a small loader pasted into the page); `own_tag` is
+   * the page's snippet for the chosen loader, and `inline` the loader's `code`, `bytes` (at most
+   * `max_bytes`, 1,500), its CSP source `sha256` (computed from those exact bytes: it changes when the
+   * path, file name or custom domain changes) and `snippet`/`nonce_snippet`. `tag_state` (served,
+   * not_found, other) and `csp_state` (none, allows, nonce, hash: what the page's
+   * Content-Security-Policy does to the inline loader) are the last check's view. A check that gets no
+   * answer from the website (timeout, DNS, connection error, the check running out of time, or the
+   * site's server failing with 5xx or 429) keeps the last good `check_state`, `tag_state` and
+   * `csp_state` and records the failure with its time as `unknown_at`, `tag_unknown_at` or
+   * `csp_unknown_at` ("unknown / couldn't check"). A definite answer that isn't the proxy's (a redirect,
+   * 404, another 4xx, a 200 page without the check's probe) is an answer: `check_state` becomes
+   * `not_reached`, so a removed proxy shows as broken. `paths` lists every address the proxy answers on
+   * the website. `routes` counts the last 7 days' sessions by how their ID call reached Metric Sensei
+   * (`proxy` the website's own domain, `shop` a Shopify app proxy, `domain` the custom tracking domain,
+   * `cdn` our CDN; both Regions added up), or is null when the counts can't be read. Saved settings are
+   * listed whether or not the platform recommends the own-domain install.
    *
    * GET /clients/{client}/tracked-sites/{website}/proxy
    *
@@ -7526,12 +7987,12 @@ export class AdminClient extends BaseClient {
    * Send a dashboard (spec v1, saved or not) and what to change in plain words; Claude proposes a
    * changed copy, checked like a save, with the tiles it adds, changes, moves and removes. Nothing is
    * saved: save the copy with save_dashboard or create_dashboard. Refresh, time zone and branding stay
-   * as sent. Client dashboards only; needs the dashboard_refine platform switch. Runs as a job: read the
-   * answer with get_dashboard_change (`proposed`, `message`, `spec`, `changes`). Each call is one AI
-   * answer billed as AI Services tokens, also when the answer is cut off or doesn't check out (called
-   * from an AI assistant, in addition to the chat's own tokens). The answer is written by AI at the
-   * caller's request and can contain mistakes: check anything important before relying on it. Metric
-   * Sensei isn't responsible for decisions based on AI-written content.
+   * as sent. Client dashboards only; only where refining is available. Runs as a job: read the answer
+   * with get_dashboard_change (`proposed`, `message`, `spec`, `changes`). Each call is one AI answer
+   * billed as AI Services tokens, also when the answer is cut off or doesn't check out (called from an
+   * AI assistant, in addition to the chat's own tokens). The answer is written by AI at the caller's
+   * request and can contain mistakes: check anything important before relying on it. Metric Sensei isn't
+   * responsible for decisions based on AI-written content.
    *
    * POST /clients/{client}/dashboards/ai/refine
    *
@@ -7999,22 +8460,21 @@ export class AdminClient extends BaseClient {
    * is `above`, `below`, `rises_by` or `falls_by` (a percentage against the previous period, number
    * tiles only), `missing`, `off_pace` (an ad budget pacing tile's total, or the row `series` names,
    * ahead, behind or over budget; pacing tiles only, no value; changes only when checks on two different
-   * data days agree; available while the platform offers it), or `unusual` (the last full day outside
-   * the usual range learned from the same weekday in the 8 weeks before; daily only; charts by day,
-   * Analytics totals and stored data added up; answers `would_have_fired` for the last 8 weeks when
-   * saved; available while the platform offers it). `source_quiet` watches no tile: it tells people when
-   * a data source stops bringing new data (`sources` to watch some, hourly or daily; available while the
-   * platform offers it). `notify.users` are usernames in the client; `notify.destinations` (client
-   * admins only) are Slack or Teams data sources (`{"type": "chat", "data_source_id"}`) or a signed
-   * HTTPS webhook through an HTTPS File import data source (`{"type": "https", "data_source_id",
-   * "url"}`), or Sensei's own app in Slack or Microsoft Teams: a channel an admin allowed posting in
-   * (`{"type": "chat_app", "app": "slack" or "teams", "team", "channel"}`) or the direct messages of a
-   * person who joined their account (`"person"`, a username, instead of `channel`), as
-   * get_client_chat_apps lists them (available while the platform offers it; margin figures are left out
-   * there). `notify.text_users` are people of `notify.users` who also get a text; each gets one only
+   * data days agree; where available), or `unusual` (the last full day outside the usual range learned
+   * from the same weekday in the 8 weeks before; daily only; charts by day, Analytics totals and stored
+   * data added up; answers `would_have_fired` for the last 8 weeks when saved; where available).
+   * `source_quiet` watches no tile: it tells people when a data source stops bringing new data
+   * (`sources` to watch some, hourly or daily; where available). `notify.users` are usernames in the
+   * client; `notify.destinations` (client admins only) are Slack or Teams data sources (`{"type":
+   * "chat", "data_source_id"}`) or a signed HTTPS webhook through an HTTPS File import data source
+   * (`{"type": "https", "data_source_id", "url"}`), or Sensei's own app in Slack or Microsoft Teams: a
+   * channel an admin allowed posting in (`{"type": "chat_app", "app": "slack" or "teams", "team",
+   * "channel"}`) or the direct messages of a person who joined their account (`"person"`, a username,
+   * instead of `channel`), as get_client_chat_apps lists them (where available; margin figures are left
+   * out there). `notify.text_users` are people of `notify.users` who also get a text; each gets one only
    * after turning on dashboard texts on their own Profile, which nobody can do for them, and never in
-   * their own quiet hours; texts count on the client's Texts line (available while the platform offers
-   * it). After 6 failed checks in a row it pauses and emails you.
+   * their own quiet hours; texts count on the client's Texts line (where available). After 6 failed
+   * checks in a row it pauses and emails you.
    *
    * POST /clients/{client}/alerts
    *
@@ -8647,7 +9107,7 @@ export class AdminClient extends BaseClient {
    * The comments on a report you can open, oldest first: who wrote each (\"A former member\" once they
    * left), the section it is about, replies, and whether it is resolved. Comments are plain text written
    * by people; they never go into the report's files, emails or public links. Needs comments and
-   * sign-off turned on for the platform.
+   * sign-off to be available.
    *
    * GET /clients/{client}/reports/{report}/comments
    *
@@ -9020,8 +9480,8 @@ export class AdminClient extends BaseClient {
    * address (no parameters; IDs shown as `*`), status, kind, whose it is, usual time, counts, first and
    * last seen, pages, browsers and devices. `site_errors`: errors the site's own code reported with the
    * event `Site Error` (`message` and `code`). Neither is billed or listed under events. `available` is
-   * false until the platform collects them, `tracking` is false when the website's `failed_requests`
-   * setting is off. Reads raw events, so it may answer `running` with a `query_id`; ask again.
+   * false while they aren't collected, `tracking` is false when the website's `failed_requests` setting
+   * is off. Reads raw events, so it may answer `running` with a `query_id`; ask again.
    *
    * GET /clients/{client}/tracked-sites/{website}/analytics/failed-requests
    *
@@ -9038,9 +9498,9 @@ export class AdminClient extends BaseClient {
    * `refused`, and its `fields`: the visits that used the field, the median time in it in seconds, and
    * in how many visits it was corrected, showed an error or was the last one. Error and left shares are
    * of the form's visits. Fields are known by their name in the page's code; what people type is never
-   * collected. Not billed. `available` is false until the platform collects this, `tracking` is false
-   * when the website's `form_analytics` setting is off. Reads raw events, so it may answer `running`
-   * with a `query_id`; ask again.
+   * collected. Not billed. `available` is false while this isn't collected, `tracking` is false when the
+   * website's `form_analytics` setting is off. Reads raw events, so it may answer `running` with a
+   * `query_id`; ask again.
    *
    * GET /clients/{client}/tracked-sites/{website}/analytics/form-fields
    *
@@ -9143,9 +9603,8 @@ export class AdminClient extends BaseClient {
    * of the wait or the browser didn't say), for `cls` the element that moved most. `slow_views` are
    * views over Google's limit for a good page (2500 ms, 200 ms, 0.1); a cause's `share` is of the slow
    * views whose cause is known. Elements are known by tag, ID and class, never by their text. Not
-   * billed. `available` is false until the platform collects this, `tracking` is false when the
-   * website's `vitals` setting is off. Reads raw events, so it may answer `running` with a `query_id`;
-   * ask again.
+   * billed. `available` is false while this isn't collected, `tracking` is false when the website's
+   * `vitals` setting is off. Reads raw events, so it may answer `running` with a `query_id`; ask again.
    *
    * GET /clients/{client}/tracked-sites/{website}/analytics/vitals-causes
    *
@@ -9776,11 +10235,11 @@ export class AdminClient extends BaseClient {
   /**
    * Whether a website's paid click quality is being counted
    *
-   * The status row of a website's Install tab. `counting` is `on`, `off` (switched off for the
-   * platform), `no_attribution` (the website doesn't run Attribution's tag) or `older_tag` (its tag,
-   * `tag_version`, is older than `min_tag_version`). `last_counted` is the newest UTC hour in the last
-   * 48 hours with a likely invalid paid click, or null. `help` is the help article's ID. The counts
-   * themselves are the Analytics report `paid_click_quality`.
+   * The status row of a website's Install tab. `counting` is `on`, `off` (not available),
+   * `no_attribution` (the website doesn't run Attribution's tag) or `older_tag` (its tag, `tag_version`,
+   * is older than `min_tag_version`). `last_counted` is the newest UTC hour in the last 48 hours with a
+   * likely invalid paid click, or null. `help` is the help article's ID. The counts themselves are the
+   * Analytics report `paid_click_quality`.
    *
    * GET /clients/{client}/tracked-sites/{website}/click-quality
    *
@@ -9793,13 +10252,13 @@ export class AdminClient extends BaseClient {
   /**
    * Which embedded forms and booking widgets the tracking tag counted on a website
    *
-   * The list under a website's Attribution › Forms settings. One row per tool the tag counts while the
-   * platform switch `tag_widgets` is on (Calendly, Chili Piper, Acuity Scheduling, Typeform, Jotform,
-   * Klaviyo sign-up forms): `detected` is true when a booking, response or sign-up from it was counted
-   * in the last 35 UTC days, `last_seen` the newest UTC day with one (null when none), `events_7d` how
-   * many were counted in the last 7 UTC days, today included (counts are up to an hour behind). A widget
-   * on a page that nobody used is not recorded, so it shows as not detected. `state` is `off` (the
-   * platform switch), `no_attribution` (the website doesn't run Attribution's tag), `setting_off` (the
+   * The list under a website's Attribution › Forms settings. One row per tool the tag counts while
+   * widget counting is available (Calendly, Chili Piper, Acuity Scheduling, Typeform, Jotform, Klaviyo
+   * sign-up forms): `detected` is true when a booking, response or sign-up from it was counted in the
+   * last 35 UTC days, `last_seen` the newest UTC day with one (null when none), `events_7d` how many
+   * were counted in the last 7 UTC days, today included (counts are up to an hour behind). A widget on a
+   * page that nobody used is not recorded, so it shows as not detected. `state` is `off` (not
+   * available), `no_attribution` (the website doesn't run Attribution's tag), `setting_off` (the
    * website's "Count form submits" or "Count embedded forms and booking widgets" setting is off;
    * `count_submits` and `count_widgets` say which), `unknown` (the counts couldn't be read; `note` says
    * why), `nothing_yet` or `counting`. Read-only: counts only, nothing about a visitor. `help` is the
@@ -9817,16 +10276,16 @@ export class AdminClient extends BaseClient {
    * Which kinds of extra form fill the tracking tag did on a website
    *
    * The card under a website's Attribution > Forms settings. One row per kind of fill the tag does while
-   * the platform switch `tag_fill_fields` is on: fields named `ms_...`, `[ms_...]` placeholders, landing
-   * page group, the visitor's address into a field named `ms_ip`, `data-ms-src` frames and Typeform
-   * hidden fields. `seen` is true when the tag reported the kind in the last 35 UTC days, `last_seen`
-   * the newest UTC day (null when none), `events_7d` a rough count for the last 7 UTC days. The tag
-   * reports on calls it already makes (the start of a visit, and when a form is sent), so `seen` false
-   * means "not reported", not "broken", and the counts are approximate. `state` is `off` (the platform
-   * switch), `no_attribution` (the website doesn't run Attribution's tag), `setting_off` (the website's
-   * "Fill form fields" setting is off; `fill_setting` says so), `unknown` (the counts couldn't be read;
-   * `note` says why), `nothing_yet` or `counting`. Read-only: counts only, no values, nothing about a
-   * visitor. `help` is the help article's ID.
+   * filling is available: fields named `ms_...`, `[ms_...]` placeholders, landing page group, the
+   * visitor's address into a field named `ms_ip`, `data-ms-src` frames and Typeform hidden fields.
+   * `seen` is true when the tag reported the kind in the last 35 UTC days, `last_seen` the newest UTC
+   * day (null when none), `events_7d` a rough count for the last 7 UTC days. The tag reports on calls it
+   * already makes (the start of a visit, and when a form is sent), so `seen` false means "not reported",
+   * not "broken", and the counts are approximate. `state` is `off` (not available), `no_attribution`
+   * (the website doesn't run Attribution's tag), `setting_off` (the website's "Fill form fields" setting
+   * is off; `fill_setting` says so), `unknown` (the counts couldn't be read; `note` says why),
+   * `nothing_yet` or `counting`. Read-only: counts only, no values, nothing about a visitor. `help` is
+   * the help article's ID.
    *
    * GET /clients/{client}/tracked-sites/{website}/fill
    *
@@ -9842,11 +10301,11 @@ export class AdminClient extends BaseClient {
    * The tag data warnings of one website. Every hour Analytics compares each signal (`tag_visits`:
    * visits the page tag sent, `pixel_visits`: visits the Shopify pixel sent, `recordings`, `clicks`:
    * heatmap clicks) with the website's own last 7 days and flags one that stopped. Only flagged signals
-   * are listed, and only while `tag_warnings` is `live` (`off`: the platform switch is off; `quiet`: the
-   * check only logs what it would flag). Each flag has a `cause` (`pixel_only`: the page tag is missing
-   * but the Shopify pixel still sends visits; `pixel_gone`, `no_recordings`, `no_clicks`), `what`
-   * happened and the `fix` in plain words, `since` when it began, `usual_a_day` the usual number, and
-   * `muted_until` when a person muted it. Read-only: counts only, nothing about a visitor.
+   * are listed, and only while `tag_warnings` is `live` (`off`: not available; `quiet`: the check only
+   * logs what it would flag). Each flag has a `cause` (`pixel_only`: the page tag is missing but the
+   * Shopify pixel still sends visits; `pixel_gone`, `no_recordings`, `no_clicks`), `what` happened and
+   * the `fix` in plain words, `since` when it began, `usual_a_day` the usual number, and `muted_until`
+   * when a person muted it. Read-only: counts only, nothing about a visitor.
    *
    * GET /clients/{client}/tracked-sites/{website}/tag-signals
    *
@@ -10169,6 +10628,23 @@ export class AdminClient extends BaseClient {
    */
   askAnalyticsEventAssistant(params: t.AskAnalyticsEventAssistantParams, options?: RequestOptions): Promise<t.AskAnalyticsEventAssistantResponse> {
     return this.call({ method: "POST", path: "/clients/{client}/tracked-sites/{website}/analytics/smart-events/assistant", pathParams: ["client", "website"], body: ["messages"], takesKey: true }, params, options);
+  }
+
+  /**
+   * See what AI companies do with a website
+   *
+   * One row per AI company: the visits it sent (from the tracking tag) with the purchases and revenue
+   * credited to them, the pages it read to answer somebody and the ones it crawled (from server logs, or
+   * from the WordPress plugin), with the pages AI reads most and the ones it asked for that don't exist.
+   * The three are different things and are never added together. Purchases are a share of the website's
+   * own orders. `null` means a number can't be seen, which isn't zero, and `can_show` says why.
+   *
+   * GET /clients/{client}/tracked-sites/{website}/analytics/ai-activity
+   *
+   * Who can use it: anyone signed in.
+   */
+  getAnalyticsAiActivity(params: t.GetAnalyticsAiActivityParams, options?: RequestOptions): Promise<t.GetAnalyticsAiActivityResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/tracked-sites/{website}/analytics/ai-activity", pathParams: ["client", "website"], query: ["range", "start", "end", "compare", "compare_start", "compare_end", "match_weekday", "bots", "fields"] }, params, options);
   }
 
   /**
@@ -10565,18 +11041,18 @@ export class AdminClient extends BaseClient {
    * platform's reads. `orders` rows also carry `segment` and `match` (strong, soft or unknown).
    * `model_comparison` takes `models`: up to three models, comma separated, to show only those (default:
    * the six click models). They take `model` (last, last_non_direct (default), first, linear, position,
-   * time_decay; where the platform has them on: data_driven (attribution reports and ad_performance):
-   * credit by each source's removal effect over the converting paths, like linear below 100 conversions
-   * and then `data_driven_fallback`; clicks_views (attribution_models, model_comparison,
-   * attribution_channels): last non-direct plus, by channel, the networks' view-through conversions
-   * moved from Direct and Organic, shared by their claims and at most half, with `views` and `modeled`),
-   * `calibrate` (attribution_models by channel, last_non_direct, 30 days, purchases: each channel where
-   * only one network's clicks land, that network measured, scaled by the website's Media Mix estimate
-   * when it is ready and not low confidence, factor capped at 3, totals included, with `calibrated`),
-   * `window` (1, 7, 14, 30 (default), 60 or 90 days; `channel_windows=1` instead gives each channel its
-   * own days from the tag rules' lookback per channel, when that switch is on, and answers window
-   * "custom"; `lifetime=1` adds each buyer's lifetime first marketing touch before the path, purchases
-   * only and cash accounting only, when that switch is on, and answers window "lifetime" with `lifetime`
+   * time_decay; where available: data_driven (attribution reports and ad_performance): credit by each
+   * source's removal effect over the converting paths, like linear below 100 conversions and then
+   * `data_driven_fallback`; clicks_views (attribution_models, model_comparison, attribution_channels):
+   * last non-direct plus, by channel, the networks' view-through conversions moved from Direct and
+   * Organic, shared by their claims and at most half, with `views` and `modeled`), `calibrate`
+   * (attribution_models by channel, last_non_direct, 30 days, purchases: each channel where only one
+   * network's clicks land, that network measured, scaled by the website's Media Mix estimate when it is
+   * ready and not low confidence, factor capped at 3, totals included, with `calibrated`), `window` (1,
+   * 7, 14, 30 (default), 60 or 90 days; `channel_windows=1` instead gives each channel its own days from
+   * the tag rules' lookback per channel, when that switch is on, and answers window "custom";
+   * `lifetime=1` adds each buyer's lifetime first marketing touch before the path, purchases only and
+   * cash accounting only, when that switch is on, and answers window "lifetime" with `lifetime`
    * coverage; `orders` marks that touch `lifetime_first`), `accounting` (cash (default): on the
    * conversion's day; accrual: on the day of the visit that earned the credit) and `conversion` (an
    * event name; a segment: purchase, forms, chats, calls or crm; all, every conversion except CRM leads;
@@ -10602,55 +11078,54 @@ export class AdminClient extends BaseClient {
    * buy), `predicted_value` (customers in bands of estimated spend in the next 12 months, BG/NBD and
    * Gamma-Gamma or a rough cohort estimate, named in `model` and `model_label` with `model_reason` for
    * the fallback; `state` is ready, no_customers, not_enough_data, too_large or too_slow, with `reason`
-   * when it isn't ready; bands and totals only; 404 `not_available` until the platform switch
-   * `audience_sync` is on), `customer_cohorts`, `customer_value` and `customer_segments` (every customer
-   * of the client across all the data sources you can read, one person counted once, over all stored
-   * orders whatever the dates: by first-order month, `m0` to `m23` per month since, with `by` returning
-   * (default, percent who ordered), revenue or value (average per customer) and `months` 3 to 24; by the
-   * sales channel of the first order, with `value_90` and `value_365` only from customers whose 90 or
-   * 365 days are over; and in the groups of `rfm_groups`; `currency` picks the money among `currencies`,
-   * amounts are never converted), `customer_lifetime` (what customers have spent since their first
-   * order, net of refunds, not profit and not a prediction: customers, `repeat_rate`, `average_orders`,
-   * and `value_30` to `value_365` only from customers whose days are over; `by` month (default), network
-   * or campaign, `months` 3 to 24; by network also `ad_spend`, `cost_per_customer` and `payback_days` on
-   * revenue, or `payback_note` saying why they are empty; `older` marks months that may hold returning
-   * customers; marketplace buyers are left out, `left_out` says how many orders; 404 `not_available`
-   * until the platform switch `customer_lifetime` is on; while it is on, `customer_cohorts` and
-   * `customer_value` leave marketplace buyers out too and `customer_value` has `value_180`). Outside the
-   * admin page and while that switch is on, these four leave out groups of fewer than 5 customers (some
-   * numbers are then null) and cover the same customers: first orders of the last 24 full months, this
-   * month left out, in one currency; `customer_cohorts` then answers `by` returning only (400
-   * otherwise), and `customer_segments` gives last orders by month. A 503 `not_ready` means the
-   * customers are still being counted: send the same request again in a few seconds. `stock_cover` (days
-   * of stock left at the current sales rate), `subscriptions` (the store's subscription orders only:
-   * subscribers, new, lost and churn by month), `profitability` (by day: net sales, cost of goods from
-   * real item costs, gross margin and its rate, CM1 (`margin`: after shipping, payment fees, handling
-   * and other costs), CM2 (`contribution_margin`: after ad spend, when an ad account is linked), net
-   * profit after monthly expenses, and `cost_coverage`, the share of units sold that had a real cost;
-   * the rest use the `cogs_percent`), `product_profitability` (units, sales, cost of goods, gross
-   * margin, margin rate and margin per unit; `by` is product (default), variant, sku, vendor,
-   * product_type, channel or country; `sort` is gross_margin (default), sales, units or margin_rate,
-   * lowest rate first), `gross_margin_weekly` (one row per Monday-to-Sunday week with the change from
-   * the week before, and `movers`: the products whose gross margin moved most between the last two
-   * weeks), `cac_payback` (what a new customer cost each month and when they paid it back with gross
-   * margin; needs a linked ad account) and `order_classes` (orders and net sales per order class: D2C,
-   * wholesale, point of sale, marketplace, staff, test, left out, by the website's `order_rules`; every
-   * other store report counts only the classes those rules count, D2C by default), `sales_channels` (net
-   * sales, orders and units per sales channel and B2B / B2C / Marketplace across every sales source,
-   * each linked sale counted once from its record of sale; see Linked orders), `discounts` (from stored
-   * Shopify, WooCommerce, Target+ and Amazon orders; `by` is code (default), channel, segment or
-   * product: orders, revenue, discount given, average order, discount rate, new and returning customers;
-   * an order with several codes shows under each code but is counted once in `totals`; an Amazon amount
-   * Amazon didn't give is `null`, never 0, and Amazon promotions show by ID because Amazon gives no
-   * name; Walmart's order data has no discount or promotion amount, so Walmart is not included). From
-   * Meta Ads: `creative_analytics` (each ad's spend and results beside the credit our own multi-touch
-   * model gives it; takes `model` and `window`). From HubSpot or Salesforce: `lead_quality` (leads by
-   * source: qualified, won, amount won) and, from HubSpot, Salesforce or NetSuite, `lead_delivery` (the
-   * website's form submits matched with the CRM's people by hashed email or phone: delivered, missing,
-   * waiting for the next import, repeat submits, spam (sent too fast for a person, or by a bot: counted,
-   * never matched), how often each form caught a contact and a visitor ID, and the CRM's records of the
-   * period with no source). `metrics_explorer` shows which daily numbers move together (`q` narrows it);
-   * a hint, never proof.
+   * when it isn't ready; bands and totals only; 404 `not_available` while it isn't available),
+   * `customer_cohorts`, `customer_value` and `customer_segments` (every customer of the client across
+   * all the data sources you can read, one person counted once, over all stored orders whatever the
+   * dates: by first-order month, `m0` to `m23` per month since, with `by` returning (default, percent
+   * who ordered), revenue or value (average per customer) and `months` 3 to 24; by the sales channel of
+   * the first order, with `value_90` and `value_365` only from customers whose 90 or 365 days are over;
+   * and in the groups of `rfm_groups`; `currency` picks the money among `currencies`, amounts are never
+   * converted), `customer_lifetime` (what customers have spent since their first order, net of refunds,
+   * not profit and not a prediction: customers, `repeat_rate`, `average_orders`, and `value_30` to
+   * `value_365` only from customers whose days are over; `by` month (default), network or campaign,
+   * `months` 3 to 24; by network also `ad_spend`, `cost_per_customer` and `payback_days` on revenue, or
+   * `payback_note` saying why they are empty; `older` marks months that may hold returning customers;
+   * marketplace buyers are left out, `left_out` says how many orders; 404 `not_available` while it isn't
+   * available; while it is on, `customer_cohorts` and `customer_value` leave marketplace buyers out too
+   * and `customer_value` has `value_180`). Outside the admin page and while that switch is on, these
+   * four leave out groups of fewer than 5 customers (some numbers are then null) and cover the same
+   * customers: first orders of the last 24 full months, this month left out, in one currency;
+   * `customer_cohorts` then answers `by` returning only (400 otherwise), and `customer_segments` gives
+   * last orders by month. A 503 `not_ready` means the customers are still being counted: send the same
+   * request again in a few seconds. `stock_cover` (days of stock left at the current sales rate),
+   * `subscriptions` (the store's subscription orders only: subscribers, new, lost and churn by month),
+   * `profitability` (by day: net sales, cost of goods from real item costs, gross margin and its rate,
+   * CM1 (`margin`: after shipping, payment fees, handling and other costs), CM2 (`contribution_margin`:
+   * after ad spend, when an ad account is linked), net profit after monthly expenses, and
+   * `cost_coverage`, the share of units sold that had a real cost; the rest use the `cogs_percent`),
+   * `product_profitability` (units, sales, cost of goods, gross margin, margin rate and margin per unit;
+   * `by` is product (default), variant, sku, vendor, product_type, channel or country; `sort` is
+   * gross_margin (default), sales, units or margin_rate, lowest rate first), `gross_margin_weekly` (one
+   * row per Monday-to-Sunday week with the change from the week before, and `movers`: the products whose
+   * gross margin moved most between the last two weeks), `cac_payback` (what a new customer cost each
+   * month and when they paid it back with gross margin; needs a linked ad account) and `order_classes`
+   * (orders and net sales per order class: D2C, wholesale, point of sale, marketplace, staff, test, left
+   * out, by the website's `order_rules`; every other store report counts only the classes those rules
+   * count, D2C by default), `sales_channels` (net sales, orders and units per sales channel and B2B /
+   * B2C / Marketplace across every sales source, each linked sale counted once from its record of sale;
+   * see Linked orders), `discounts` (from stored Shopify, WooCommerce, Target+ and Amazon orders; `by`
+   * is code (default), channel, segment or product: orders, revenue, discount given, average order,
+   * discount rate, new and returning customers; an order with several codes shows under each code but is
+   * counted once in `totals`; an Amazon amount Amazon didn't give is `null`, never 0, and Amazon
+   * promotions show by ID because Amazon gives no name; Walmart's order data has no discount or
+   * promotion amount, so Walmart is not included). From Meta Ads: `creative_analytics` (each ad's spend
+   * and results beside the credit our own multi-touch model gives it; takes `model` and `window`). From
+   * HubSpot or Salesforce: `lead_quality` (leads by source: qualified, won, amount won) and, from
+   * HubSpot, Salesforce or NetSuite, `lead_delivery` (the website's form submits matched with the CRM's
+   * people by hashed email or phone: delivered, missing, waiting for the next import, repeat submits,
+   * spam (sent too fast for a person, or by a bot: counted, never matched), how often each form caught a
+   * contact and a visitor ID, and the CRM's records of the period with no source). `metrics_explorer`
+   * shows which daily numbers move together (`q` narrows it); a hint, never proof.
    *
    * Insight reports, in the same shape. Read from the totals (instant): `row_trends` (the busiest rows
    * day by day with `series` and a trend; `by` is channel (default), source_medium, campaign,
@@ -10734,7 +11209,7 @@ export class AdminClient extends BaseClient {
    * "(other)" is its own row and the per-reason columns leave it out; `state` is ok, no_paid_clicks,
    * older_tag or no_attribution; `partial` true when part couldn't be read; `network` keeps one network,
    * `export` full or google_claim adds `export` with the CSV (Google rows one per campaign and UTC day);
-   * answers 404 `not_available` while the platform switch is off).
+   * answers 404 `not_available` while it isn't available).
    *
    * Two reports are the whole client's, not one website's, read from the warehouse with your own access:
    * `list_growth` (each Klaviyo list or segment and each Mailchimp audience: `size_start` and `size` on
@@ -13355,10 +13830,11 @@ export class AdminClient extends BaseClient {
    * `stopped`. A send is never retried by itself. Nothing spends until you turn it on in the network; Ad
    * Planner never turns a campaign on. Meta ads need `page_id`, the Facebook Page they run from;
    * LinkedIn, Pinterest, Reddit and Snapchat create the campaign and its ad group only (add the ads in
-   * the network) and need a data source connected with paused drafts allowed. The ad account must be one
-   * you can reach through the client's data sources (`400 unknown_account`) and use the suggestion's
-   * currency (`400 currency_mismatch`); a daily budget above 100,000 is refused as a typo. While a send
-   * of the same suggestion is under way a second one answers `409 sending`.
+   * the network) and need a data source connected with paused drafts allowed. The ad account's
+   * connection needs `allow_write` (the admin page turns on writing for Ad Planner instead). The ad
+   * account must be one you can reach through the client's data sources (`400 unknown_account`) and use
+   * the suggestion's currency (`400 currency_mismatch`); a daily budget above 100,000 is refused as a
+   * typo. While a send of the same suggestion is under way a second one answers `409 sending`.
    *
    * POST /clients/{client}/ad-planner/suggestions/{suggestion}/draft
    *
@@ -13533,7 +14009,8 @@ export class AdminClient extends BaseClient {
    * automatically), `history_from` and `history_short` (a product with under 28 days of stock history
    * can't leave days out of stock out of its rate) and `state`: ok, empty (nothing worked out yet),
    * importing or error (with a `message`). With `format=csv` the answer is the whole reorder worksheet:
-   * `file_name`, `csv`, `tsv` and `rows`. Units already on order aren't known: take them off the reorder
+   * `file_name`, `csv`, `tsv` and `rows`; with `format=list_csv` it is the list itself: `file_name`,
+   * `csv`, `rows`, `part` and `parts`. Units already on order aren't known: take them off the reorder
    * quantity. Prices and sales at risk are selling prices, never margin, so everyone with a role in the
    * client may read it; a row shows only to a caller who may read every data source it was worked out
    * from.
@@ -13543,7 +14020,332 @@ export class AdminClient extends BaseClient {
    * Who can use it: anyone signed in.
    */
   getStockOutlook(params: t.GetStockOutlookParams, options?: RequestOptions): Promise<t.GetStockOutlookResponse> {
-    return this.call({ method: "GET", path: "/clients/{client}/products/stock", pathParams: ["client"], query: ["status", "source", "limit", "offset", "format", "fields"] }, params, options);
+    return this.call({ method: "GET", path: "/clients/{client}/products/stock", pathParams: ["client"], query: ["search", "status", "source", "limit", "offset", "format", "order_by", "dir", "part", "fields"] }, params, options);
+  }
+
+  /**
+   * List the custom fields of the client's store
+   *
+   * The custom fields (metafields) that the client's Shopify store has for products, read from the store
+   * now: `field` is the name to use in `prepare_store_change`, `picked` says whether it is edited in
+   * Product Manager, `choices` the values it is limited to, and `why` why one can't be edited. For the
+   * client's admins and people who can edit every feed.
+   *
+   * GET /clients/{client}/products/store-fields
+   *
+   * Who can use it: anyone signed in.
+   */
+  listStoreCustomFields(params: t.ListStoreCustomFieldsParams, options?: RequestOptions): Promise<t.ListStoreCustomFieldsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/store-fields", pathParams: ["client"], query: ["connection", "fields", "limit", "cursor"] }, params, options);
+  }
+
+  /**
+   * Every item of listStoreCustomFields, fetching page after page (List the custom fields of the
+   * client's store).
+   */
+  iterStoreCustomFields(params: Omit<t.ListStoreCustomFieldsParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listStoreCustomFields(page, options), null, params);
+  }
+
+  /**
+   * Pick the custom fields to edit
+   *
+   * Sets which custom fields of the client's store can be edited in Product Manager, at most 50. The
+   * list replaces the one before. Nothing changes in the store. For the client's admins.
+   *
+   * PUT /clients/{client}/products/store-fields
+   *
+   * Who can use it: anyone signed in.
+   */
+  pickStoreCustomFields(params: t.PickStoreCustomFieldsParams, options?: RequestOptions): Promise<t.PickStoreCustomFieldsResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/products/store-fields", pathParams: ["client"], body: ["fields", "connection"] }, params, options);
+  }
+
+  /**
+   * Find a product category of the store
+   *
+   * Shopify's product categories that fit a few words, read from the client's store now: at most 20,
+   * each with its `id` and full `name`. Use either for the `category` field in `prepare_store_change`.
+   * For the client's admins and people who can edit every feed.
+   *
+   * GET /clients/{client}/products/store-categories
+   *
+   * Who can use it: anyone signed in.
+   */
+  searchStoreCategories(params: t.SearchStoreCategoriesParams, options?: RequestOptions): Promise<t.SearchStoreCategoriesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/store-categories", pathParams: ["client"], query: ["search", "connection", "fields"] }, params, options);
+  }
+
+  /**
+   * List changes to the client's store
+   *
+   * Changes to products in the client's own Shopify or WooCommerce store that were prepared or sent from
+   * Product Manager in 90 days, newest first (`items`). `next` goes in `before` for older ones. `stores`
+   * are the client's stores and `kinds` says of each what can be changed there. `customs` are each
+   * store's custom fields that can be edited here. `live` false means Test mode: nothing is written to
+   * the store. For the client's admins and people who can edit every feed.
+   *
+   * GET /clients/{client}/products/store-changes
+   *
+   * Who can use it: anyone signed in.
+   */
+  listStoreChanges(params: t.ListStoreChangesParams, options?: RequestOptions): Promise<t.ListStoreChangesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/store-changes", pathParams: ["client"], query: ["before", "fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listStoreChanges, fetching page after page (List changes to the client's store). */
+  iterStoreChanges(params: Omit<t.ListStoreChangesParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listStoreChanges(page, options), null, params);
+  }
+
+  /**
+   * Prepare a change to products in the client's store
+   *
+   * Prepares a change; **nothing is sent to the store**. An admin of the client sends it on the Product
+   * Manager page. Name the products with `keys` (from Product Manager's product list) and what to do
+   * with `ops`, send a spreadsheet with `name` and `data`, or describe products to create with `new`
+   * (always as drafts, on no sales channel). The answer has the change's `id`, its `state` and `left`:
+   * while `state` is `checking`, call `check_store_change` until it is `ready`, then read it with
+   * `get_store_change`.
+   *
+   * POST /clients/{client}/products/store-changes
+   *
+   * Who can use it: anyone signed in.
+   */
+  prepareStoreChange(params: t.PrepareStoreChangeParams, options?: RequestOptions): Promise<t.PrepareStoreChangeResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/products/store-changes", pathParams: ["client"], body: ["keys", "ops", "name", "data", "sheet", "columns", "create", "new", "connection"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Get a change to the client's store
+   *
+   * One change with a page of its products (`items`, `total`): each value as the store had it (`from`)
+   * and as it will be or was set (`to`), and `why` a product can't be changed. `needs` counts the
+   * products that wait for an admin's tick: `steep` (a price that moves over 50%), `off_sale` (set to
+   * draft), `on_sale` (a draft made active), `codes` (an SKU or barcode still in use) and `barcode` (a
+   * new product's barcode that another product has). A product to create has `wanted` in place of
+   * values, and `store_id` once the store has it.
+   *
+   * GET /clients/{client}/products/store-changes/{change}
+   *
+   * Who can use it: anyone signed in.
+   */
+  getStoreChange(params: t.GetStoreChangeParams, options?: RequestOptions): Promise<t.GetStoreChangeResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/store-changes/{change}", pathParams: ["client", "change"], query: ["state", "search", "limit", "offset", "fields"] }, params, options);
+  }
+
+  /**
+   * Read a change's next products from the store
+   *
+   * Reads the next few products of a prepared change from the store and works out their old and new
+   * values. Call it again until `left` is 0. It changes nothing in the store.
+   *
+   * POST /clients/{client}/products/store-changes/{change}/check
+   *
+   * Who can use it: anyone signed in.
+   */
+  checkStoreChange(params: t.CheckStoreChangeParams, options?: RequestOptions): Promise<t.CheckStoreChangeResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/products/store-changes/{change}/check", pathParams: ["client", "change"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Get the stock locations and selling accounts
+   *
+   * Product Manager's stock locations and where stock comes from. `places`: every warehouse and store
+   * the client's systems list, with `counts` (its stock may be used), `state` (ok, gone: closed or no
+   * longer listed, no_trusted: in several systems and none chosen, disconnected, not_read), `members`
+   * (the systems it is in; `trusted` is the one whose stock is read), `groups` and `used_by`. `same`:
+   * pairs that look like one building in two systems. `groups`: locations added together under a name.
+   * `systems` and `sources`: the systems stock, prices and tracking numbers can come from and the
+   * client's choice (empty: the same as the product source; `choose_again` names those whose system is
+   * gone). `accounts`: each selling account's own sources, its `choice` (way combined or mapped, places
+   * in shipping order, map, safety, share, cap, stop_at), the channel's own `channel_places`, whether it
+   * may be mapped, its `state` (ready, held, partly: some of its locations are held, none: it has no
+   * locations, so its count is the one of `source`; setup: none yet, and its marketplace needs one of
+   * its own locations chosen), why it is `held`, and `price_held` when its price source is gone. `label`
+   * is a location's or account's name made different from another's of the same name; `removable` says a
+   * location can be removed; `rev` goes back with a save. `attention`: what needs a person. Each of
+   * `systems` also says when its stock was last read whole (`read_at`), `why` a later read was not used,
+   * `lost` (how many products that read would have left without stock; an admin can use it with Choose
+   * where stock, prices and tracking come from), and how many items match no single product
+   * (`unmatched`) or are there twice (`several`). `no_id`: marketplaces that can't be set up yet because
+   * the account's own ID isn't known. Nothing is sent to a marketplace from here. Refused (403) for a
+   * caller who may not read every system the locations come from.
+   *
+   * GET /clients/{client}/products/stock/locations
+   *
+   * Who can use it: anyone signed in.
+   */
+  getStockLocations(params: t.GetStockLocationsParams, options?: RequestOptions): Promise<t.GetStockLocationsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/stock/locations", pathParams: ["client"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * Change stock locations
+   *
+   * Admins only. Renames locations, ticks which count and chooses the system to trust. When the change
+   * moves what selling accounts are told, the answer is `saved: false` with their names in `accounts`,
+   * and in `held` those whose counts would be held because a location they use stops counting, until it
+   * is sent again with `apply: true`. Answers the locations like Get the stock locations.
+   *
+   * PUT /clients/{client}/products/stock/locations
+   *
+   * Who can use it: anyone signed in.
+   */
+  saveStockLocations(params: t.SaveStockLocationsParams, options?: RequestOptions): Promise<t.SaveStockLocationsResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/products/stock/locations", pathParams: ["client"], body: ["places", "apply"], extraBody: true }, params, options);
+  }
+
+  /**
+   * Mark stock locations as one building
+   *
+   * Admins only. For a building listed in several systems, so its stock is counted once: the first
+   * location keeps its groups and accounts, the others must be in none. When the change moves what
+   * selling accounts are told, the answer is `saved: false` with their names in `accounts` until it is
+   * sent again with `apply: true`.
+   *
+   * POST /clients/{client}/products/stock/locations/join
+   *
+   * Who can use it: anyone signed in.
+   */
+  joinStockLocations(params: t.JoinStockLocationsParams, options?: RequestOptions): Promise<t.JoinStockLocationsResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/products/stock/locations/join", pathParams: ["client"], body: ["places", "trusted", "name", "apply"], extraBody: true, takesKey: true }, params, options);
+  }
+
+  /**
+   * Split a stock location by system
+   *
+   * Admins only. Undoes Mark stock locations as one building: the trusted system's location stays, the
+   * others come back on their own, not ticked.
+   *
+   * POST /clients/{client}/products/stock/locations/{location}/split
+   *
+   * Who can use it: anyone signed in.
+   */
+  splitStockLocation(params: t.SplitStockLocationParams, options?: RequestOptions): Promise<t.SplitStockLocationResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/products/stock/locations/{location}/split", pathParams: ["client", "location"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Remove a stock location
+   *
+   * Admins only, for a location its system no longer lists and nothing uses. One still listed answers
+   * 409 `still_listed`: untick it instead; one in use answers 409 `in_use`.
+   *
+   * DELETE /clients/{client}/products/stock/locations/{location}
+   *
+   * Who can use it: anyone signed in.
+   */
+  removeStockLocation(params: t.RemoveStockLocationParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/clients/{client}/products/stock/locations/{location}", pathParams: ["client", "location"] }, params, options);
+  }
+
+  /**
+   * Save a group of stock locations
+   *
+   * Admins only. Makes a group (`new` as its ID) or changes one. When the change moves what selling
+   * accounts are told, the answer is `saved: false` with their names in `accounts` until it is sent
+   * again with `apply: true`.
+   *
+   * PUT /clients/{client}/products/stock/groups/{group}
+   *
+   * Who can use it: anyone signed in.
+   */
+  saveStockLocationGroup(params: t.SaveStockLocationGroupParams, options?: RequestOptions): Promise<t.SaveStockLocationGroupResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/products/stock/groups/{group}", pathParams: ["client", "group"], body: ["name", "places", "rev", "apply"], extraBody: true }, params, options);
+  }
+
+  /**
+   * Remove a group of stock locations
+   *
+   * Admins only. A group a selling account uses answers 409 `in_use`.
+   *
+   * DELETE /clients/{client}/products/stock/groups/{group}
+   *
+   * Who can use it: anyone signed in.
+   */
+  removeStockLocationGroup(params: t.RemoveStockLocationGroupParams, options?: RequestOptions): Promise<void> {
+    return this.call({ method: "DELETE", path: "/clients/{client}/products/stock/groups/{group}", pathParams: ["client", "group"] }, params, options);
+  }
+
+  /**
+   * List stock by location
+   *
+   * Products with their quantity at each location (`places`, null with the reason in `why` when it isn't
+   * known; `location_why` is that reason for the `location` asked for), the `total` in the open
+   * locations that count, and in `sent` the count each selling account with locations chosen would be
+   * told. A null quantity in `sent` is held: the account keeps its last count. With `format=csv` the
+   * answer is the whole list as a file: `file_name`, `csv`, `rows`, `part` and `parts`. Refused (403)
+   * for a caller who may not read every system the locations come from.
+   *
+   * GET /clients/{client}/products/stock/by-location
+   *
+   * Who can use it: anyone signed in.
+   */
+  listStockByLocation(params: t.ListStockByLocationParams, options?: RequestOptions): Promise<t.ListStockByLocationResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/stock/by-location", pathParams: ["client"], query: ["search", "location", "offset", "order_by", "dir", "format", "part", "fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listStockByLocation, fetching page after page (List stock by location). */
+  iterStockByLocation(params: Omit<t.ListStockByLocationParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listStockByLocation(page, options), null, params);
+  }
+
+  /**
+   * List items whose stock isn't counted
+   *
+   * One system's `items` (its `item` ID, `sku`, `reason` and the `stock` that isn't counted), as its
+   * last used read found them: `why` is none (no product has the SKU), many (more than one has) or twice
+   * (another item is the same `product` at the same location). At most 500 of the first two and 500 of
+   * the last, those with the most stock first: `cut` is true when there are more, and `unmatched`
+   * (items) and `several` (products with two items) are the whole counts. Refused (403) for a caller who
+   * may not read every system the locations come from.
+   *
+   * GET /clients/{client}/products/stock/left-out
+   *
+   * Who can use it: anyone signed in.
+   */
+  listStockLeftOut(params: t.ListStockLeftOutParams, options?: RequestOptions): Promise<t.ListStockLeftOutResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/products/stock/left-out", pathParams: ["client"], query: ["source", "fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listStockLeftOut, fetching page after page (List items whose stock isn't counted). */
+  iterStockLeftOut(params: Omit<t.ListStockLeftOutParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listStockLeftOut(page, options), null, params);
+  }
+
+  /**
+   * Choose where stock, prices and tracking come from
+   *
+   * Admins only. The client's own choice, used by selling accounts without one of their own; empty is
+   * the same as the product source. Without `apply: true` nothing is saved: the answer has what
+   * `changes` and the `accounts` that follow it. With `accept` and `lost` it does another thing: it says
+   * a stock read that left far fewer products with stock is right, so it is read again and used.
+   *
+   * PUT /clients/{client}/products/stock/sources
+   *
+   * Who can use it: anyone signed in.
+   */
+  saveStockSources(params: t.SaveStockSourcesParams, options?: RequestOptions): Promise<t.SaveStockSourcesResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/products/stock/sources", pathParams: ["client"], body: ["accept", "lost", "stock", "price", "tracking", "rev", "apply"], extraBody: true }, params, options);
+  }
+
+  /**
+   * Choose a selling account's stock
+   *
+   * Admins only. One selling account's stock and price source, its locations and its limits; a field
+   * left out stays as it is. Without `apply: true` nothing is saved: the answer has `problems` (what
+   * must be put right first), `totals` and the first 200 `changes`, each product's counts now and after
+   * (none while there are problems), and `source`: where the count comes from when no locations are
+   * chosen (`source_from`: where it came from, when only that changes). Its stock and price source and
+   * its choice are saved together or not at all. Nothing is sent to the marketplace.
+   *
+   * PUT /clients/{client}/products/stock/accounts/{selling_account}
+   *
+   * Who can use it: anyone signed in.
+   */
+  saveSellingAccountStock(params: t.SaveSellingAccountStockParams, options?: RequestOptions): Promise<t.SaveSellingAccountStockResponse> {
+    return this.call({ method: "PUT", path: "/clients/{client}/products/stock/accounts/{selling_account}", pathParams: ["client", "selling_account"], body: ["stock", "price", "way", "places", "map", "each", "send_to", "safety", "share", "cap", "stop_at", "rev", "apply"], extraBody: true }, params, options);
   }
 
   /**
@@ -13571,9 +14373,10 @@ export class AdminClient extends BaseClient {
    * your own keywords, a search that sold in the last 12 months, blocked already), and `shown`. Send
    * that `shown` value back with `confirm: true`; when the list is another one by then, the answer is
    * 409 `changed` and nothing is added. An ad account without a single search that sold in the last 12
-   * months is refused, because nothing would tell which words sell. The finding keeps what was added in
-   * `changes`, with the IDs the ad network gave; words the campaign had already are in `there_in` and
-   * aren't ours to remove.
+   * months is refused, because nothing would tell which words sell. The ad account's connection needs
+   * `allow_write` (the admin page turns on writing for Ad Planner instead). The finding keeps what was
+   * added in `changes`, with the IDs the ad network gave; words the campaign had already are in
+   * `there_in` and aren't ours to remove.
    *
    * POST /clients/{client}/ad-planner/findings/{finding}/apply
    *
@@ -13838,6 +14641,294 @@ export class AdminClient extends BaseClient {
    */
   updateCallTrackingWebsite(params: t.UpdateCallTrackingWebsiteParams, options?: RequestOptions): Promise<t.UpdateCallTrackingWebsiteResponse> {
     return this.call({ method: "PATCH", path: "/clients/{client}/calls/websites/{website}", pathParams: ["client", "website"], body: ["enabled", "swap_numbers", "swap_class", "keep_class", "hold_minutes", "pool_paid_only", "caller_matching", "call_tail_minutes", "call_cooldown_minutes", "caller_keep_months", "auto_pool", "auto_pool_budget", "confirm"], extraBody: true }, params, options);
+  }
+
+  /**
+   * List marketplace orders
+   *
+   * Orders of the selling accounts that are turned on in Product Manager, newest first, with their
+   * status, total, ship-by time, hold, labels, what comparing them with today's copy said and where the
+   * client's routes would send them. Test mode: nothing is written to a store, an ERP or a marketplace.
+   * A buyer is never in an answer, only the state and country an order ships to. `ref` names an order in
+   * the other order operations. `total` counts every order that fits, `names` and `labels` name the
+   * accounts and labels, and `routes` the routes. At most 20,000 orders in one range; a longer one
+   * answers 413 `too_many`.
+   *
+   * GET /clients/{client}/orders
+   *
+   * Who can use it: anyone signed in.
+   */
+  listMarketplaceOrders(params: t.ListMarketplaceOrdersParams, options?: RequestOptions): Promise<t.ListMarketplaceOrdersResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders", pathParams: ["client"], query: ["from", "to", "q", "account", "status", "held", "late", "due", "ship_by", "label", "state", "country", "min_total", "max_total", "compared", "back", "part_left", "stuck", "passing", "way", "route", "missing", "placeholder", "refunded", "returned", "cancelled", "skipped_in", "sort", "dir", "fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listMarketplaceOrders, fetching page after page (List marketplace orders). */
+  iterMarketplaceOrders(params: Omit<t.ListMarketplaceOrdersParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listMarketplaceOrders(page, options), null, params);
+  }
+
+  /**
+   * Get a marketplace order
+   *
+   * One order: its items, packages, returns, refunds and cancels, what each system last said of it
+   * (`systems`), every change with when it happened, where it came from and what it was before
+   * (`changes`, oldest first), its hold, labels and outcomes, how what we would write compares with
+   * today's copy (`test_result`, with what the store shipped line by line and package by package in
+   * `test_result.shipments`), and the route it would take. The buyer's name, contact and address are
+   * never in it: `buyer` only says whether they are kept and until when. People of the client open them
+   * on the admin page. Notes aren't in it either.
+   *
+   * GET /clients/{client}/orders/one
+   *
+   * Who can use it: anyone signed in.
+   */
+  getMarketplaceOrder(params: t.GetMarketplaceOrderParams, options?: RequestOptions): Promise<t.GetMarketplaceOrderResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/one", pathParams: ["client"], query: ["ref", "fields"] }, params, options);
+  }
+
+  /**
+   * Get the orders that need a person
+   *
+   * What needs a person now, of the orders placed in the last 30 days, most pressing first (`groups`,
+   * each with its count and up to 5 orders): late, due within a day, held (by `code`), different from
+   * today's copy, not possible to build, without a route, and missing a detail. `stuck` are selling
+   * accounts whose orders can't be read, with the reason.
+   *
+   * GET /clients/{client}/orders/today
+   *
+   * Who can use it: anyone signed in.
+   */
+  getOrdersToday(params: t.GetOrdersTodayParams, options?: RequestOptions): Promise<t.GetOrdersTodayResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/today", pathParams: ["client"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * List the selling accounts
+   *
+   * Every marketplace account whose orders can be followed: whether it is on (`mode`), what stands in
+   * its way (`blocked`, `stopped_why`), how far its orders were read (`list`), the store its orders are
+   * compared with, what goes back from that store to the marketplace (`back`; `back_choices` lists what
+   * each kind of store supports, `back_options` how, such as whole orders only), which of the
+   * marketplace's cancels, changes, returns and refunds go to the store (`to_store`; `to_store_choices`
+   * what each kind of store supports, `not_offered` what isn't possible and why), how cancels work
+   * (`cancel`: the reason, the most a day, whether units go back in stock) and the last 30 days'
+   * numbers. Only a client admin in person on the admin page can turn an account on or off.
+   *
+   * GET /clients/{client}/orders/accounts
+   *
+   * Who can use it: anyone signed in.
+   */
+  listSellingAccounts(params: t.ListSellingAccountsParams, options?: RequestOptions): Promise<t.ListSellingAccountsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/accounts", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listSellingAccounts, fetching page after page (List the selling accounts). */
+  iterSellingAccounts(params: Omit<t.ListSellingAccountsParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listSellingAccounts(page, options), null, params);
+  }
+
+  /**
+   * Get order labels, hold rules and outcomes
+   *
+   * The client's `labels`, `rules` that hold orders (the first that fits holds an order) and `outcomes`
+   * a person can note on an order, with their IDs and versions.
+   *
+   * GET /clients/{client}/orders/setup
+   *
+   * Who can use it: anyone signed in.
+   */
+  getOrderSetup(params: t.GetOrderSetupParams, options?: RequestOptions): Promise<t.GetOrderSetupResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/setup", pathParams: ["client"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * Save an order label
+   *
+   * Admins only. A new label, or one that is there with its `id` and the `version` you read.
+   *
+   * POST /clients/{client}/orders/labels
+   *
+   * Who can use it: anyone signed in.
+   */
+  saveOrderLabel(params: t.SaveOrderLabelParams, options?: RequestOptions): Promise<t.SaveOrderLabelResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/labels", pathParams: ["client"], body: ["id", "version", "name", "color"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Save an order hold rule
+   *
+   * Admins only. A rule holds new orders that meet all its conditions until a person releases them; at
+   * least one condition is needed. A new rule, or one that is there with its `id`, the `version` you
+   * read and all its conditions. It doesn't touch orders that are here already:
+   * `mark_marketplace_orders` with `apply_rule` holds those. Try it first with preview_order_hold_rule.
+   *
+   * POST /clients/{client}/orders/rules
+   *
+   * Who can use it: anyone signed in.
+   */
+  saveOrderHoldRule(params: t.SaveOrderHoldRuleParams, options?: RequestOptions): Promise<t.SaveOrderHoldRuleResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/rules", pathParams: ["client"], body: ["id", "version", "name", "on", "accounts", "countries", "states", "total_over", "currency", "unmatched", "address"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Try an order hold rule
+   *
+   * What a rule would have held in the last 30 days: `count`, how many of them are still open, and
+   * examples. Nothing is saved. A condition on the address can't be told from the list and isn't counted
+   * (`address`).
+   *
+   * POST /clients/{client}/orders/rules/preview
+   *
+   * Who can use it: anyone signed in.
+   */
+  previewOrderHoldRule(params: t.PreviewOrderHoldRuleParams, options?: RequestOptions): Promise<t.PreviewOrderHoldRuleResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/rules/preview", pathParams: ["client"], body: ["name", "on", "accounts", "countries", "states", "total_over", "currency", "unmatched", "address"] }, params, options);
+  }
+
+  /**
+   * Label, hold or release orders
+   *
+   * Puts a label on orders or takes it off, holds or releases them, or holds the open orders a hold rule
+   * fits (`apply_rule`, admins only). Name them with `refs`, or with `filter` (list_marketplace_orders'
+   * filters) and the `count` that list showed: when another number fits by now it answers 409
+   * `count_changed`. Up to 20 are done at once; more become a run (list_order_runs), at most 5,000.
+   * `skipped` says why orders were left out. It changes our mark only: nothing is written to a store or
+   * marketplace, and releasing an order sends nothing in Test mode.
+   *
+   * POST /clients/{client}/orders/mark
+   *
+   * Who can use it: anyone signed in.
+   */
+  markMarketplaceOrders(params: t.MarkMarketplaceOrdersParams, options?: RequestOptions): Promise<t.MarkMarketplaceOrdersResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/mark", pathParams: ["client"], body: ["action", "value", "refs", "filter", "count"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Note an order's outcome
+   *
+   * Notes what was decided about an order, such as a credit, with the amount or day the outcome asks
+   * for. It is added to the order's history and changes nothing at the marketplace or in a store.
+   *
+   * POST /clients/{client}/orders/outcome
+   *
+   * Who can use it: anyone signed in.
+   */
+  setOrderOutcome(params: t.SetOrderOutcomeParams, options?: RequestOptions): Promise<t.SetOrderOutcomeResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/outcome", pathParams: ["client"], body: ["ref", "choice", "amount", "currency", "day"], takesKey: true }, params, options);
+  }
+
+  /**
+   * Compare orders with today's copies again
+   *
+   * Admins only. Compares orders once more with the copies today's tool made in the client's store. It
+   * only reads the store. Name one with `ref`, up to 200 with `refs`, or a list with `filter` (its
+   * newest 5,000). The hourly job does it, so the answer (`asked`) says how many were asked for, not the
+   * result.
+   *
+   * POST /clients/{client}/orders/compare
+   *
+   * Who can use it: anyone signed in.
+   */
+  compareMarketplaceOrders(params: t.CompareMarketplaceOrdersParams, options?: RequestOptions): Promise<t.CompareMarketplaceOrdersResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/compare", pathParams: ["client"], body: ["ref", "refs", "filter"], takesKey: true }, params, options);
+  }
+
+  /**
+   * List changes to many orders
+   *
+   * The labels, holds and releases of more than 20 orders at once of the last 30 days, newest first: how
+   * far each is, and how many orders were left out by reason (`skipped`).
+   *
+   * GET /clients/{client}/orders/runs
+   *
+   * Who can use it: anyone signed in.
+   */
+  listOrderRuns(params: t.ListOrderRunsParams, options?: RequestOptions): Promise<t.ListOrderRunsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/runs", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listOrderRuns, fetching page after page (List changes to many orders). */
+  iterOrderRuns(params: Omit<t.ListOrderRunsParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listOrderRuns(page, options), null, params);
+  }
+
+  /**
+   * List the order routes
+   *
+   * The routes that decide which store each marketplace order goes to: the first one that is on and fits
+   * takes an order. `tested` says how the last 30 days' orders would go, `stores` which stores can be
+   * chosen. Test mode: nothing is written to a store, an ERP or a marketplace. Only a client admin in
+   * person on the admin page can save, arrange or delete routes.
+   *
+   * GET /clients/{client}/orders/routes
+   *
+   * Who can use it: anyone signed in.
+   */
+  listOrderRoutes(params: t.ListOrderRoutesParams, options?: RequestOptions): Promise<t.ListOrderRoutesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/routes", pathParams: ["client"], query: ["fields", "limit", "cursor"] }, params, options);
+  }
+
+  /** Every item of listOrderRoutes, fetching page after page (List the order routes). */
+  iterOrderRoutes(params: Omit<t.ListOrderRoutesParams, "cursor">, options?: RequestOptions): AsyncGenerator<unknown, void, undefined> {
+    return this.paginate((page) => this.listOrderRoutes(page, options), null, params);
+  }
+
+  /**
+   * Try an order route
+   *
+   * How the last 30 days' orders would go with this route, before anyone saves it. Nothing is saved: a
+   * client admin saves it on the admin page.
+   *
+   * POST /clients/{client}/orders/routes/preview
+   *
+   * Who can use it: anyone signed in.
+   */
+  previewOrderRoute(params: t.PreviewOrderRouteParams, options?: RequestOptions): Promise<t.PreviewOrderRouteResponse> {
+    return this.call({ method: "POST", path: "/clients/{client}/orders/routes/preview", pathParams: ["client"], body: ["id", "name", "accounts", "countries", "states", "labels", "sku_is", "sku_starts", "sku_lines", "total_from", "total_to", "currency", "to", "data_source"] }, params, options);
+  }
+
+  /**
+   * Get a route's earlier versions
+   *
+   * A route's earlier versions, newest first, with who changed it and when.
+   *
+   * GET /clients/{client}/orders/routes/history
+   *
+   * Who can use it: anyone signed in.
+   */
+  getOrderRouteHistory(params: t.GetOrderRouteHistoryParams, options?: RequestOptions): Promise<t.GetOrderRouteHistoryResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/routes/history", pathParams: ["client"], query: ["route", "fields"] }, params, options);
+  }
+
+  /**
+   * Get the details stores need and marketplaces leave out
+   *
+   * For each store the client's orders go to: which of first name, last name, company, email and phone
+   * it needs, how many of the last 30 days' orders lacked each, and the placeholder used in its place,
+   * for the store or for one selling account. A placeholder is never treated as a real person. Only a
+   * client admin in person on the admin page can set one.
+   *
+   * GET /clients/{client}/orders/missing
+   *
+   * Who can use it: anyone signed in.
+   */
+  getOrderMissingDetails(params: t.GetOrderMissingDetailsParams, options?: RequestOptions): Promise<t.GetOrderMissingDetailsResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/missing", pathParams: ["client"], query: ["fields"] }, params, options);
+  }
+
+  /**
+   * Get what a marketplace account calls the carriers
+   *
+   * For one selling account: each carrier name the store used (`seen`) with what the marketplace would
+   * be told, the names an admin chose (`names`) and those the marketplace knows (`codes`). Only a client
+   * admin in person on the admin page can change them.
+   *
+   * GET /clients/{client}/orders/accounts/carriers
+   *
+   * Who can use it: anyone signed in.
+   */
+  getAccountCarrierNames(params: t.GetAccountCarrierNamesParams, options?: RequestOptions): Promise<t.GetAccountCarrierNamesResponse> {
+    return this.call({ method: "GET", path: "/clients/{client}/orders/accounts/carriers", pathParams: ["client"], query: ["account", "fields"] }, params, options);
   }
 
   /**
@@ -14229,17 +15320,17 @@ export class AdminClient extends BaseClient {
    * Get a client's profit sending status
    *
    * Read-only. Why a profit rule (value mode `profit`) sends or skips: `available` (whether sending
-   * profit is switched on for the platform), `share_margins` ({on, by, at}: the client's "Share profit
-   * margins with ad platforms" setting, who changed it and when), `can_share_margins` (whether you may
-   * turn it on: only a client admin in person on the admin page), `wording` (the text that setting
-   * shows), `rules` (the profit rules: [{id, name, status, test}]), `stores` (each Shopify store's cost
-   * book: [{source, label, website, linked, cogs_percent, state, built_at, variants}], `state` none,
-   * ready or stale; `can_rebuild`: whether Rebuild a store's cost book takes this store now; `rebuild`:
-   * null, or how its last rebuild stands {requested_at, state, next_at}, `state` queued, done or
-   * not_built, `next_at` when it may be rebuilt again or empty), `max_age_days` (how old a cost book may
-   * be before it is stale), `rebuild_minutes` (how often one store may be rebuilt) and `sees_margins`
-   * (whether margin figures are shown to you: admins on the admin page or this API; never AI apps). No
-   * margin figures are in this answer.
+   * profit is available), `share_margins` ({on, by, at}: the client's "Share profit margins with ad
+   * platforms" setting, who changed it and when), `can_share_margins` (whether you may turn it on: only
+   * a client admin in person on the admin page), `wording` (the text that setting shows), `rules` (the
+   * profit rules: [{id, name, status, test}]), `stores` (each Shopify store's cost book: [{source,
+   * label, website, linked, cogs_percent, state, built_at, variants}], `state` none, ready or stale;
+   * `can_rebuild`: whether Rebuild a store's cost book takes this store now; `rebuild`: null, or how its
+   * last rebuild stands {requested_at, state, next_at}, `state` queued, done or not_built, `next_at`
+   * when it may be rebuilt again or empty), `max_age_days` (how old a cost book may be before it is
+   * stale), `rebuild_minutes` (how often one store may be rebuilt) and `sees_margins` (whether margin
+   * figures are shown to you: admins on the admin page or this API; never AI apps). No margin figures
+   * are in this answer.
    *
    * GET /clients/{client}/conversions/profit
    *
@@ -14256,11 +15347,11 @@ export class AdminClient extends BaseClient {
    * rules use) again now instead of waiting for the daily run, for example after product costs changed.
    * Send `store`: the store's data source name from Get conversions profit (`stores[].source`). Only for
    * a store that a profit rule that is on sends from and that a website links (`can_rebuild`); 409
-   * `profit_off` while sending profit is switched off for the platform, 409 `no_profit_rule` or
-   * `not_linked` otherwise, 404 `not_found` for a name the client has no Shopify store by. At most once
-   * per store every 15 minutes (429 `too_soon`). Runs in the background, usually within two minutes: Get
-   * conversions profit shows it (`stores[].rebuild.state` queued, then done, or not_built if no new book
-   * came; a failed build is reported to us). Sends nothing to any ad platform.
+   * `profit_off` while sending profit isn't available, 409 `no_profit_rule` or `not_linked` otherwise,
+   * 404 `not_found` for a name the client has no Shopify store by. At most once per store every 15
+   * minutes (429 `too_soon`). Runs in the background, usually within two minutes: Get conversions profit
+   * shows it (`stores[].rebuild.state` queued, then done, or not_built if no new book came; a failed
+   * build is reported to us). Sends nothing to any ad platform.
    *
    * POST /clients/{client}/conversions/profit/rebuild
    *
@@ -14297,23 +15388,22 @@ export class AdminClient extends BaseClient {
    * value}]}, value?: {mode, amount, min, max, currency, after_fees?, min_coverage?}, hold_hours?,
    * corrections? (send corrections: true unless false; a change that leaves it out keeps it),
    * retract_cancelled? (Calendly: take a sent booking back from Google Ads and Microsoft Ads when it is
-   * cancelled, never when rescheduled, once the platform offers it (the catalog's calendly_cancels);
-   * true unless false, needs corrections on; a change that leaves it out keeps it), retract_lost?
-   * (Salesforce and NetSuite: take a sent conversion back 7 days after the deal is lost or the sales
-   * order cancelled, when it still is, once the platform offers it (the catalog's crm_take_backs); off
-   * unless true, needs corrections on; a change that leaves it out keeps it; a conversion taken back
-   * can't be given back), limits?: {daily_sends, daily_value}, destinations: [{platform, connection,
-   * account_id, action}]}. Value `mode` record, fixed, multiply, lead or none; `profit` (the order's
-   * revenue less its cost from the store's cost book) only while sending profit is switched on for the
-   * platform (Get conversions profit: `available`) and only for Shopify order events, with `after_fees`
-   * (also take off payment and shipping fees, default false) and `min_coverage` (0-100, default 50: the
-   * least share of the order's revenue whose cost is known, else the send is skipped). Condition field
-   * `new_customer` (the older name `first_order` is saved as `new_customer`). With corrections on, a
-   * sent conversion is taken back or restated when its record is cancelled, refunded, lost or changes
-   * amount (Google Ads, Microsoft Ads, GA4 refunds; other platforms are logged as not supported). A
-   * destination whose account isn't one of those chosen for this client answers 400 `account_not_chosen`
-   * (choose it under Data Sources › Access limits), and 503 when the platform couldn't be asked. Get
-   * conversions catalog lists the choices.
+   * cancelled, never when rescheduled, once available (the catalog's calendly_cancels); true unless
+   * false, needs corrections on; a change that leaves it out keeps it), retract_lost? (Salesforce and
+   * NetSuite: take a sent conversion back 7 days after the deal is lost or the sales order cancelled,
+   * when it still is, once available (the catalog's crm_take_backs); off unless true, needs corrections
+   * on; a change that leaves it out keeps it; a conversion taken back can't be given back), limits?:
+   * {daily_sends, daily_value}, destinations: [{platform, connection, account_id, action}]}. Value
+   * `mode` record, fixed, multiply, lead or none; `profit` (the order's revenue less its cost from the
+   * store's cost book) only while sending profit is available (Get conversions profit: `available`) and
+   * only for Shopify order events, with `after_fees` (also take off payment and shipping fees, default
+   * false) and `min_coverage` (0-100, default 50: the least share of the order's revenue whose cost is
+   * known, else the send is skipped). Condition field `new_customer` (the older name `first_order` is
+   * saved as `new_customer`). With corrections on, a sent conversion is taken back or restated when its
+   * record is cancelled, refunded, lost or changes amount (Google Ads, Microsoft Ads, GA4 refunds; other
+   * platforms are logged as not supported). A destination whose account isn't one of those chosen for
+   * this client answers 400 `account_not_chosen` (choose it under Data Sources › Access limits), and 503
+   * when the platform couldn't be asked. Get conversions catalog lists the choices.
    *
    * POST /clients/{client}/conversions/rules
    *
@@ -14373,10 +15463,10 @@ export class AdminClient extends BaseClient {
    *
    * Admins only. `status`: active (turns it on: matching events are sent from now on; check its preview
    * first), paused or draft. Turning a rule on works only from the admin page or this API, never from AI
-   * apps. A profit rule (value mode `profit`) answers 409 `profit_off` while sending profit is switched
-   * off for the platform, and 409 `margins_not_shared` until the client's "Share profit margins with ad
-   * platforms" setting is on. Turning a rule on answers 400 `account_not_chosen` when a destination's
-   * account isn't one of those chosen for this client.
+   * apps. A profit rule (value mode `profit`) answers 409 `profit_off` while sending profit isn't
+   * available, and 409 `margins_not_shared` until the client's "Share profit margins with ad platforms"
+   * setting is on. Turning a rule on answers 400 `account_not_chosen` when a destination's account isn't
+   * one of those chosen for this client.
    *
    * POST /clients/{client}/conversions/rules/{conversion_rule}/status
    *
@@ -14438,11 +15528,10 @@ export class AdminClient extends BaseClient {
    * Admins only. `test`: the rule runs every check on real events and records what it would send, and
    * nothing reaches an ad platform or is billed. `live` always answers 403 `in_person_only` here: only a
    * client admin in person on the admin page can take a rule live. A mapping (ID starting with m-) has
-   * no test mode. `test` answers 409 `test_mode_not_ready` until the platform release carrying test mode
-   * has finished in every Region; nothing changes and the rule works as it did, so try again after the
-   * release. A profit rule (value mode `profit`) answers 409 `profit_off` while sending profit is
-   * switched off for the platform, and 409 `margins_not_shared` until the client's "Share profit margins
-   * with ad platforms" setting is on.
+   * no test mode. `test` answers 409 `test_mode_not_ready` while test mode isn't available yet; nothing
+   * changes and the rule works as it did, so try again after the release. A profit rule (value mode
+   * `profit`) answers 409 `profit_off` while sending profit isn't available, and 409
+   * `margins_not_shared` until the client's "Share profit margins with ad platforms" setting is on.
    *
    * POST /clients/{client}/conversions/rules/{conversion_rule}/mode
    *
@@ -14592,12 +15681,11 @@ export class AdminClient extends BaseClient {
    * `lead_notice_addresses` says where each other address stands: pending (its owner hasn't confirmed
    * yet, so it gets nothing), confirmed or unsubscribed. Profit sending: `share_margins` ({on, by, at}:
    * whether the client shares profit margins with ad platforms, who changed it and when),
-   * `profit_available` (whether sending profit is switched on for the platform), `can_share_margins`
-   * (whether you may turn sharing on) and `share_margins_wording` (the text the setting shows). ChatGPT
-   * Ads: `openai_sending` ({available, on, by, at, confirm_again, legal_intake, can_allow, wording}:
-   * whether the platform offers sending to it, whether a client admin allowed it and who, whether a
-   * legal intake data source added later needs a new yes, whether you may allow it, and what that
-   * confirms).
+   * `profit_available` (whether sending profit is available), `can_share_margins` (whether you may turn
+   * sharing on) and `share_margins_wording` (the text the setting shows). ChatGPT Ads: `openai_sending`
+   * ({available, on, by, at, confirm_again, legal_intake, can_allow, wording}: whether sending to it is
+   * offered, whether a client admin allowed it and who, whether a legal intake data source added later
+   * needs a new yes, whether you may allow it, and what that confirms).
    *
    * GET /clients/{client}/conversions/settings
    *
@@ -14616,16 +15704,16 @@ export class AdminClient extends BaseClient {
    * a person; `keep` leaves them as sent. `share_margins` true (share profit margins with ad platforms,
    * for profit rules) is refused here with 403 `client_admin_in_person`: only one of the client's own
    * admins, signed in on the admin page, can turn it on; it answers 409 `profit_off` while sending
-   * profit is switched off for the platform. Any admin may send false, which stops profit sends at once.
-   * `openai_sending` true (allow sending to ChatGPT Ads: the client confirms it sends no health,
-   * children's or legal case information) is refused here the same way, and answers 409 `openai_off`
-   * while the platform doesn't offer it; any admin may send false, which stops it at once, also for
-   * waiting events. Lead notices email the chosen people (sign-in names of people in the client) and
-   * addresses the moment a website form sends a new lead (which form, page, where the visitor came from
-   * and when; never contact details; spam sends nothing). At most 30 leads an hour and 200 a day are
-   * emailed one by one; then one email says notices are paused. An address in `emails` is first sent a
-   * confirmation email and gets lead notices only after its owner said yes; every notice to it has a
-   * link to stop them. Switching notices on or adding an address needs REST, not an AI app on /mcp.
+   * profit isn't available. Any admin may send false, which stops profit sends at once. `openai_sending`
+   * true (allow sending to ChatGPT Ads: the client confirms it sends no health, children's or legal case
+   * information) is refused here the same way, and answers 409 `openai_off` while it isn't offered; any
+   * admin may send false, which stops it at once, also for waiting events. Lead notices email the chosen
+   * people (sign-in names of people in the client) and addresses the moment a website form sends a new
+   * lead (which form, page, where the visitor came from and when; never contact details; spam sends
+   * nothing). At most 30 leads an hour and 200 a day are emailed one by one; then one email says notices
+   * are paused. An address in `emails` is first sent a confirmation email and gets lead notices only
+   * after its owner said yes; every notice to it has a link to stop them. Switching notices on or adding
+   * an address needs REST, not an AI app on /mcp.
    *
    * PATCH /clients/{client}/conversions/settings
    *
@@ -15499,14 +16587,17 @@ export class AdminClient extends BaseClient {
    * The same as `set_client_service`, once per client, in one call. Each client gets its own result (the
    * client as `result`, or an `error`); a client that isn't this agency's is refused as its own item and
    * the others go ahead. A service's monthly base fee is charged by the day from when it is turned on.
-   * At most 100 clients.
+   * At most 100 clients. Turning AI Services (`ai`) off stops the product's AI for those clients until
+   * someone turns it on again; `get_client_ai_services` lists what stops and what stays. The answer is
+   * written by AI at the caller's request and can contain mistakes: check anything important before
+   * relying on it. Metric Sensei isn't responsible for decisions based on AI-written content.
    *
    * POST /agencies/{agency}/services/{service}/bulk
    *
    * Who can use it: the agency's admins.
    */
   setAgencyClientsService(params: t.SetAgencyClientsServiceParams, options?: RequestOptions): Promise<t.SetAgencyClientsServiceResponse> {
-    return this.call({ method: "POST", path: "/agencies/{agency}/services/{service}/bulk", pathParams: ["agency", "service"], body: ["async", "clients", "on"], takesKey: true }, params, options);
+    return this.call({ method: "POST", path: "/agencies/{agency}/services/{service}/bulk", pathParams: ["agency", "service"], body: ["async", "clients", "on", "new_clients"], takesKey: true }, params, options);
   }
 
   /**

@@ -11,7 +11,7 @@ export interface Connection {
   name: string;
   /** The service's tools use it when no connection is named. */
   default: boolean;
-  /** Write tools may use it (when your access allows). */
+  /** API keys and AI apps may run write tools on it (when your access allows). */
   allow_write: boolean;
   /** How its data source signs in. */
   auth_type?: string;

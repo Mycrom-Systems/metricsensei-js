@@ -17,15 +17,15 @@ runtimes (Web Crypto there).
 
 The package is not on npm yet, so install it from this repository (npm builds it while it installs):
 
-    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1228.0"
+    npm install "git+https://github.com/Mycrom-Systems/metricsensei-js.git#v2026.1228.1"
 
 npm 12 refuses packages from git unless you allow them: add `--allow-git=root` to the command. npm 10 needs nothing
 extra.
 
 ## Five-minute quickstart
 
-1. **Create a key.** Sign in to the admin page, open **Admin API keys** (bottom of the left menu) and
-   choose **Create Admin API key**. Copy its key ID (`msk_u_...`) and secret: the secret is shown only once.
+1. **Create a key.** Sign in to the admin page, open your account menu (your picture at the top right),
+   choose **API Keys**, then **Create API key**. Copy its key ID (`msk_u_...`) and secret: the secret is shown only once.
    Keep both on a server; never ship them to a browser.
 
 2. **Make a call** (Node, as an ES module; with the key in `METRICSENSEI_KEY_ID` and `METRICSENSEI_SECRET`,

@@ -1924,7 +1924,45 @@
      "key": "type",
      "wire": "type",
      "where": "body",
-     "sample": "question"
+     "sample": "broken"
+    },
+    {
+     "key": "area",
+     "wire": "area",
+     "where": "body",
+     "sample": "home"
+    },
+    {
+     "key": "impact",
+     "wire": "impact",
+     "where": "body",
+     "sample": "blocked"
+    },
+    {
+     "key": "detail",
+     "wire": "detail",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "source",
+     "wire": "source",
+     "where": "body",
+     "sample": "button"
+    },
+    {
+     "key": "uploads",
+     "wire": "uploads",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "diagnostics",
+     "wire": "diagnostics",
+     "where": "body",
+     "sample": {}
     },
     {
      "key": "page",
@@ -1947,6 +1985,41 @@
        "content_base64": "x"
       }
      ]
+    },
+    {
+     "key": "include_chat",
+     "wire": "include_chat",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "createSupportUpload",
+   "operation": "create_support_upload",
+   "summary": "Start uploading a file for a support request",
+   "method": "POST",
+   "path": "/me/support-requests/uploads",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "size",
+     "wire": "size",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "type",
+     "wire": "type",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -2041,7 +2114,45 @@
      "key": "type",
      "wire": "type",
      "where": "body",
-     "sample": "question"
+     "sample": "broken"
+    },
+    {
+     "key": "area",
+     "wire": "area",
+     "where": "body",
+     "sample": "home"
+    },
+    {
+     "key": "impact",
+     "wire": "impact",
+     "where": "body",
+     "sample": "blocked"
+    },
+    {
+     "key": "detail",
+     "wire": "detail",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "source",
+     "wire": "source",
+     "where": "body",
+     "sample": "button"
+    },
+    {
+     "key": "uploads",
+     "wire": "uploads",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "diagnostics",
+     "wire": "diagnostics",
+     "where": "body",
+     "sample": {}
     },
     {
      "key": "page",
@@ -2064,6 +2175,12 @@
        "content_base64": "x"
       }
      ]
+    },
+    {
+     "key": "include_chat",
+     "wire": "include_chat",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -2141,7 +2258,45 @@
      "key": "type",
      "wire": "type",
      "where": "body",
-     "sample": "question"
+     "sample": "broken"
+    },
+    {
+     "key": "area",
+     "wire": "area",
+     "where": "body",
+     "sample": "home"
+    },
+    {
+     "key": "impact",
+     "wire": "impact",
+     "where": "body",
+     "sample": "blocked"
+    },
+    {
+     "key": "detail",
+     "wire": "detail",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "source",
+     "wire": "source",
+     "where": "body",
+     "sample": "button"
+    },
+    {
+     "key": "uploads",
+     "wire": "uploads",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "diagnostics",
+     "wire": "diagnostics",
+     "where": "body",
+     "sample": {}
     },
     {
      "key": "page",
@@ -2164,6 +2319,12 @@
        "content_base64": "x"
       }
      ]
+    },
+    {
+     "key": "include_chat",
+     "wire": "include_chat",
+     "where": "body",
+     "sample": "x"
     }
    ]
   },
@@ -2698,6 +2859,86 @@
    ],
    "iterator": "iterClientServerKeys",
    "listKey": "keys"
+  },
+  {
+   "name": "listClientTeamKeys",
+   "operation": "list_client_team_keys",
+   "summary": "List a client's team keys for AI apps",
+   "method": "GET",
+   "path": "/clients/{client}/team-keys",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterClientTeamKeys",
+   "listKey": null
+  },
+  {
+   "name": "listClientTeamKeyCalls",
+   "operation": "list_client_team_key_calls",
+   "summary": "List a team key's calls",
+   "method": "GET",
+   "path": "/clients/{client}/team-keys/{team_key}/calls",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "team_key",
+     "wire": "team_key",
+     "where": "path",
+     "sample": "team_key-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterClientTeamKeyCalls",
+   "listKey": "calls"
   },
   {
    "name": "getClientKeyRule",
@@ -3774,6 +4015,179 @@
    ]
   },
   {
+   "name": "listLiveReports",
+   "operation": "list_live_reports",
+   "summary": "List the live reports you can read",
+   "method": "GET",
+   "path": "/clients/{client}/live-reports",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterLiveReports",
+   "listKey": null
+  },
+  {
+   "name": "listLiveQueries",
+   "operation": "list_live_queries",
+   "summary": "List your saved live queries",
+   "method": "GET",
+   "path": "/clients/{client}/live-queries",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterLiveQueries",
+   "listKey": "queries"
+  },
+  {
+   "name": "saveLiveQuery",
+   "operation": "save_live_query",
+   "summary": "Save a live query",
+   "method": "POST",
+   "path": "/clients/{client}/live-queries",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "state",
+     "wire": "state",
+     "where": "body",
+     "sample": {
+      "tool": "x",
+      "connection": "x"
+     }
+    },
+    {
+     "key": "shared",
+     "wire": "shared",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "id",
+     "wire": "id",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "runLiveQuery",
+   "operation": "run_live_query",
+   "summary": "Run a live query and see its first rows",
+   "method": "POST",
+   "path": "/clients/{client}/live-queries/run",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "id",
+     "wire": "id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "state",
+     "wire": "state",
+     "where": "body",
+     "sample": {
+      "tool": "x",
+      "connection": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "deleteLiveQuery",
+   "operation": "delete_live_query",
+   "summary": "Delete a saved live query",
+   "method": "DELETE",
+   "path": "/clients/{client}/live-queries/{query}",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "query",
+     "wire": "query",
+     "where": "path",
+     "sample": "query-1"
+    }
+   ]
+  },
+  {
    "name": "getCustomData",
    "operation": "get_custom_data",
    "summary": "The client's Custom data, for reading",
@@ -3836,6 +4250,12 @@
      "wire": "builds",
      "where": "query",
      "sample": "0"
+    },
+    {
+     "key": "short",
+     "wire": "short",
+     "where": "query",
+     "sample": "1"
     },
     {
      "key": "fields",
@@ -8525,6 +8945,29 @@
    ]
   },
   {
+   "name": "resendClientUserInvite",
+   "operation": "resend_client_user_invite",
+   "summary": "Send a client user their invitation again",
+   "method": "POST",
+   "path": "/clients/{client}/users/{username}/resend",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "username",
+     "wire": "username",
+     "where": "path",
+     "sample": "username-1"
+    }
+   ]
+  },
+  {
    "name": "listClientUserItems",
    "operation": "list_client_user_items",
    "summary": "What someone owns in a client, and the email lists their address is on",
@@ -8778,6 +9221,290 @@
      "wire": "session",
      "where": "path",
      "sample": "session-1"
+    }
+   ]
+  },
+  {
+   "name": "getSpreadsheetAddons",
+   "operation": "get_spreadsheet_addons",
+   "summary": "The Google Sheets and Excel add-ons of a client",
+   "method": "GET",
+   "path": "/clients/{client}/spreadsheet-add-ons",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "setSpreadsheetAddons",
+   "operation": "set_spreadsheet_addons",
+   "summary": "Turn the Google Sheets and Excel add-ons on or off for a client",
+   "method": "PUT",
+   "path": "/clients/{client}/spreadsheet-add-ons",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "on",
+     "wire": "on",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "name": "listSpreadsheetAddonPeople",
+   "operation": "list_spreadsheet_addon_people",
+   "summary": "Who is signed in to the spreadsheet add-ons",
+   "method": "GET",
+   "path": "/clients/{client}/spreadsheet-add-ons/people",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterSpreadsheetAddonPeople",
+   "listKey": "people"
+  },
+  {
+   "name": "signOutSpreadsheetAddons",
+   "operation": "sign_out_spreadsheet_addons",
+   "summary": "Sign everyone out of the spreadsheet add-ons",
+   "method": "DELETE",
+   "path": "/clients/{client}/spreadsheet-add-ons/people",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    }
+   ]
+  },
+  {
+   "name": "signOutSpreadsheetAddonPerson",
+   "operation": "sign_out_spreadsheet_addon_person",
+   "summary": "Sign one person out of a spreadsheet add-on",
+   "method": "DELETE",
+   "path": "/clients/{client}/spreadsheet-add-ons/people/{session}",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "session",
+     "wire": "session",
+     "where": "path",
+     "sample": "session-1"
+    }
+   ]
+  },
+  {
+   "name": "getSpreadsheetAddonUsage",
+   "operation": "get_spreadsheet_addon_usage",
+   "summary": "What the spreadsheet add-ons read in a month",
+   "method": "GET",
+   "path": "/clients/{client}/spreadsheet-add-ons/usage",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "period",
+     "wire": "period",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "csv",
+     "wire": "csv",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "listSpreadsheetAddonProblems",
+   "operation": "list_spreadsheet_addon_problems",
+   "summary": "Scheduled spreadsheet refreshes that failed",
+   "method": "GET",
+   "path": "/clients/{client}/spreadsheet-add-ons/problems",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterSpreadsheetAddonProblems",
+   "listKey": "problems"
+  },
+  {
+   "name": "listSpreadsheetAddonSchedules",
+   "operation": "list_spreadsheet_addon_schedules",
+   "summary": "Scheduled queries of the spreadsheet add-ons",
+   "method": "GET",
+   "path": "/clients/{client}/spreadsheet-add-ons/schedules",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterSpreadsheetAddonSchedules",
+   "listKey": "schedules"
+  },
+  {
+   "name": "setSpreadsheetAddonSchedule",
+   "operation": "set_spreadsheet_addon_schedule",
+   "summary": "Pause or resume a scheduled spreadsheet query",
+   "method": "PUT",
+   "path": "/clients/{client}/spreadsheet-add-ons/schedules/{schedule}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "schedule",
+     "wire": "schedule",
+     "where": "path",
+     "sample": "schedule-1"
+    },
+    {
+     "key": "paused",
+     "wire": "paused",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "name": "getAgencySpreadsheetAddons",
+   "operation": "get_agency_spreadsheet_addons",
+   "summary": "The spreadsheet add-ons of every client of an agency",
+   "method": "GET",
+   "path": "/agencies/{agency}/spreadsheet-add-ons",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
     }
    ]
   },
@@ -9266,6 +9993,86 @@
    "listKey": "keys"
   },
   {
+   "name": "listAgencyTeamKeys",
+   "operation": "list_agency_team_keys",
+   "summary": "List an agency's team keys for AI apps",
+   "method": "GET",
+   "path": "/agencies/{agency}/team-keys",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterAgencyTeamKeys",
+   "listKey": null
+  },
+  {
+   "name": "listAgencyTeamKeyCalls",
+   "operation": "list_agency_team_key_calls",
+   "summary": "List a team key's calls",
+   "method": "GET",
+   "path": "/agencies/{agency}/team-keys/{team_key}/calls",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "team_key",
+     "wire": "team_key",
+     "where": "path",
+     "sample": "team_key-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterAgencyTeamKeyCalls",
+   "listKey": "calls"
+  },
+  {
    "name": "getAgency",
    "operation": "get_agency",
    "summary": "Get an agency and its clients",
@@ -9607,6 +10414,29 @@
      "wire": "recipients",
      "where": "query",
      "sample": "remove"
+    }
+   ]
+  },
+  {
+   "name": "resendAgencyUserInvite",
+   "operation": "resend_agency_user_invite",
+   "summary": "Send an agency user their invitation again",
+   "method": "POST",
+   "path": "/agencies/{agency}/users/{username}/resend",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "username",
+     "wire": "username",
+     "where": "path",
+     "sample": "username-1"
     }
    ]
   },
@@ -10081,6 +10911,78 @@
    ]
   },
   {
+   "name": "listServiceWrites",
+   "operation": "list_service_writes",
+   "summary": "List which Metric Sensei services may write to the client's data sources",
+   "method": "GET",
+   "path": "/clients/{client}/service-writes",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterServiceWrites",
+   "listKey": null
+  },
+  {
+   "name": "turnOffServiceWrites",
+   "operation": "turn_off_service_writes",
+   "summary": "Stop a Metric Sensei service from writing to a connection",
+   "method": "DELETE",
+   "path": "/clients/{client}/service-writes/{writer}/{service}/{connection}",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "writer",
+     "wire": "writer",
+     "where": "path",
+     "sample": "writer-1"
+    },
+    {
+     "key": "service",
+     "wire": "service",
+     "where": "path",
+     "sample": "service-1"
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "path",
+     "sample": "connection-1"
+    }
+   ]
+  },
+  {
    "name": "getSensitiveData",
    "operation": "get_sensitive_data",
    "summary": "Whether the client is set as Medical or Legal, and what that limits",
@@ -10183,6 +11085,43 @@
      "sample": true
     }
    ]
+  },
+  {
+   "name": "listClientPlaceholders",
+   "operation": "list_client_placeholders",
+   "summary": "Texts used where a marketplace gives no name, email or phone",
+   "method": "GET",
+   "path": "/clients/{client}/placeholders",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterClientPlaceholders",
+   "listKey": null
   },
   {
    "name": "getClientBrandSearches",
@@ -10319,6 +11258,29 @@
    "summary": "An agency's balance, invoices and saved cards",
    "method": "GET",
    "path": "/agencies/{agency}/billing",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "agency",
+     "wire": "agency",
+     "where": "path",
+     "sample": "agency-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getBillingAddress",
+   "operation": "get_billing_address",
+   "summary": "See an agency's billing address",
+   "method": "GET",
+   "path": "/agencies/{agency}/billing-address",
    "takesKey": false,
    "noContent": false,
    "args": [
@@ -21516,6 +22478,83 @@
    ]
   },
   {
+   "name": "getAnalyticsAiActivity",
+   "operation": "get_analytics_ai_activity",
+   "summary": "See what AI companies do with a website",
+   "method": "GET",
+   "path": "/clients/{client}/tracked-sites/{website}/analytics/ai-activity",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "website",
+     "wire": "website",
+     "where": "path",
+     "sample": "website-1"
+    },
+    {
+     "key": "range",
+     "wire": "range",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "start",
+     "wire": "start",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "end",
+     "wire": "end",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "compare",
+     "wire": "compare",
+     "where": "query",
+     "sample": "none"
+    },
+    {
+     "key": "compare_start",
+     "wire": "compare_start",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "compare_end",
+     "wire": "compare_end",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "match_weekday",
+     "wire": "match_weekday",
+     "where": "query",
+     "sample": "0"
+    },
+    {
+     "key": "bots",
+     "wire": "bots",
+     "where": "query",
+     "sample": "counted"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
    "name": "getAnalyticsCrawlers",
    "operation": "get_analytics_crawlers",
    "summary": "See crawler and AI agent visits to a website",
@@ -29319,6 +30358,12 @@
      "sample": "client-1"
     },
     {
+     "key": "search",
+     "wire": "search",
+     "where": "query",
+     "sample": "x"
+    },
+    {
      "key": "status",
      "wire": "status",
      "where": "query",
@@ -29349,10 +30394,879 @@
      "sample": "json"
     },
     {
+     "key": "order_by",
+     "wire": "order_by",
+     "where": "query",
+     "sample": "title"
+    },
+    {
+     "key": "dir",
+     "wire": "dir",
+     "where": "query",
+     "sample": "asc"
+    },
+    {
+     "key": "part",
+     "wire": "part",
+     "where": "query",
+     "sample": 1
+    },
+    {
      "key": "fields",
      "wire": "fields",
      "where": "query",
      "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "listStoreCustomFields",
+   "operation": "list_store_custom_fields",
+   "summary": "List the custom fields of the client's store",
+   "method": "GET",
+   "path": "/clients/{client}/products/store-fields",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterStoreCustomFields",
+   "listKey": null
+  },
+  {
+   "name": "pickStoreCustomFields",
+   "operation": "pick_store_custom_fields",
+   "summary": "Pick the custom fields to edit",
+   "method": "PUT",
+   "path": "/clients/{client}/products/store-fields",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "searchStoreCategories",
+   "operation": "search_store_categories",
+   "summary": "Find a product category of the store",
+   "method": "GET",
+   "path": "/clients/{client}/products/store-categories",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "search",
+     "wire": "search",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "listStoreChanges",
+   "operation": "list_store_changes",
+   "summary": "List changes to the client's store",
+   "method": "GET",
+   "path": "/clients/{client}/products/store-changes",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "before",
+     "wire": "before",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterStoreChanges",
+   "listKey": null
+  },
+  {
+   "name": "prepareStoreChange",
+   "operation": "prepare_store_change",
+   "summary": "Prepare a change to products in the client's store",
+   "method": "POST",
+   "path": "/clients/{client}/products/store-changes",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "keys",
+     "wire": "keys",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "ops",
+     "wire": "ops",
+     "where": "body",
+     "sample": [
+      {
+       "field": "x"
+      }
+     ]
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "data",
+     "wire": "data",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "sheet",
+     "wire": "sheet",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "columns",
+     "wire": "columns",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "create",
+     "wire": "create",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "new",
+     "wire": "new",
+     "where": "body",
+     "sample": [
+      {
+       "title": "x",
+       "variants": [
+        {}
+       ]
+      }
+     ]
+    },
+    {
+     "key": "connection",
+     "wire": "connection",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getStoreChange",
+   "operation": "get_store_change",
+   "summary": "Get a change to the client's store",
+   "method": "GET",
+   "path": "/clients/{client}/products/store-changes/{change}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "change",
+     "wire": "change",
+     "where": "path",
+     "sample": "change-1"
+    },
+    {
+     "key": "state",
+     "wire": "state",
+     "where": "query",
+     "sample": "new"
+    },
+    {
+     "key": "search",
+     "wire": "search",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "offset",
+     "wire": "offset",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "checkStoreChange",
+   "operation": "check_store_change",
+   "summary": "Read a change's next products from the store",
+   "method": "POST",
+   "path": "/clients/{client}/products/store-changes/{change}/check",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "change",
+     "wire": "change",
+     "where": "path",
+     "sample": "change-1"
+    }
+   ]
+  },
+  {
+   "name": "getStockLocations",
+   "operation": "get_stock_locations",
+   "summary": "Get the stock locations and selling accounts",
+   "method": "GET",
+   "path": "/clients/{client}/products/stock/locations",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "saveStockLocations",
+   "operation": "save_stock_locations",
+   "summary": "Change stock locations",
+   "method": "PUT",
+   "path": "/clients/{client}/products/stock/locations",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "places",
+     "wire": "places",
+     "where": "body",
+     "sample": [
+      {}
+     ]
+    },
+    {
+     "key": "apply",
+     "wire": "apply",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "extraBody",
+     "wire": "extra",
+     "where": "body_extra",
+     "sample": {
+      "another_field": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "joinStockLocations",
+   "operation": "join_stock_locations",
+   "summary": "Mark stock locations as one building",
+   "method": "POST",
+   "path": "/clients/{client}/products/stock/locations/join",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "places",
+     "wire": "places",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "trusted",
+     "wire": "trusted",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "apply",
+     "wire": "apply",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "extraBody",
+     "wire": "extra",
+     "where": "body_extra",
+     "sample": {
+      "another_field": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "splitStockLocation",
+   "operation": "split_stock_location",
+   "summary": "Split a stock location by system",
+   "method": "POST",
+   "path": "/clients/{client}/products/stock/locations/{location}/split",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "location",
+     "wire": "location",
+     "where": "path",
+     "sample": "location-1"
+    }
+   ]
+  },
+  {
+   "name": "removeStockLocation",
+   "operation": "remove_stock_location",
+   "summary": "Remove a stock location",
+   "method": "DELETE",
+   "path": "/clients/{client}/products/stock/locations/{location}",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "location",
+     "wire": "location",
+     "where": "path",
+     "sample": "location-1"
+    }
+   ]
+  },
+  {
+   "name": "saveStockLocationGroup",
+   "operation": "save_stock_location_group",
+   "summary": "Save a group of stock locations",
+   "method": "PUT",
+   "path": "/clients/{client}/products/stock/groups/{group}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "group",
+     "wire": "group",
+     "where": "path",
+     "sample": "group-1"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "places",
+     "wire": "places",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "rev",
+     "wire": "rev",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "apply",
+     "wire": "apply",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "extraBody",
+     "wire": "extra",
+     "where": "body_extra",
+     "sample": {
+      "another_field": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "removeStockLocationGroup",
+   "operation": "remove_stock_location_group",
+   "summary": "Remove a group of stock locations",
+   "method": "DELETE",
+   "path": "/clients/{client}/products/stock/groups/{group}",
+   "takesKey": false,
+   "noContent": true,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "group",
+     "wire": "group",
+     "where": "path",
+     "sample": "group-1"
+    }
+   ]
+  },
+  {
+   "name": "listStockByLocation",
+   "operation": "list_stock_by_location",
+   "summary": "List stock by location",
+   "method": "GET",
+   "path": "/clients/{client}/products/stock/by-location",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "search",
+     "wire": "search",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "location",
+     "wire": "location",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "offset",
+     "wire": "offset",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "order_by",
+     "wire": "order_by",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "dir",
+     "wire": "dir",
+     "where": "query",
+     "sample": "asc"
+    },
+    {
+     "key": "format",
+     "wire": "format",
+     "where": "query",
+     "sample": "json"
+    },
+    {
+     "key": "part",
+     "wire": "part",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterStockByLocation",
+   "listKey": null
+  },
+  {
+   "name": "listStockLeftOut",
+   "operation": "list_stock_left_out",
+   "summary": "List items whose stock isn't counted",
+   "method": "GET",
+   "path": "/clients/{client}/products/stock/left-out",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "source",
+     "wire": "source",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterStockLeftOut",
+   "listKey": null
+  },
+  {
+   "name": "saveStockSources",
+   "operation": "save_stock_sources",
+   "summary": "Choose where stock, prices and tracking come from",
+   "method": "PUT",
+   "path": "/clients/{client}/products/stock/sources",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "accept",
+     "wire": "accept",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "lost",
+     "wire": "lost",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "stock",
+     "wire": "stock",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "price",
+     "wire": "price",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "tracking",
+     "wire": "tracking",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "rev",
+     "wire": "rev",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "apply",
+     "wire": "apply",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "extraBody",
+     "wire": "extra",
+     "where": "body_extra",
+     "sample": {
+      "another_field": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "saveSellingAccountStock",
+   "operation": "save_selling_account_stock",
+   "summary": "Choose a selling account's stock",
+   "method": "PUT",
+   "path": "/clients/{client}/products/stock/accounts/{selling_account}",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "selling_account",
+     "wire": "selling_account",
+     "where": "path",
+     "sample": "selling_account-1"
+    },
+    {
+     "key": "stock",
+     "wire": "stock",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "price",
+     "wire": "price",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "way",
+     "wire": "way",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "places",
+     "wire": "places",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "map",
+     "wire": "map",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "each",
+     "wire": "each",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "send_to",
+     "wire": "send_to",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "safety",
+     "wire": "safety",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "share",
+     "wire": "share",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "cap",
+     "wire": "cap",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "stop_at",
+     "wire": "stop_at",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "rev",
+     "wire": "rev",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "apply",
+     "wire": "apply",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "extraBody",
+     "wire": "extra",
+     "where": "body_extra",
+     "sample": {
+      "another_field": "x"
+     }
     }
    ]
   },
@@ -30069,6 +31983,937 @@
      "sample": {
       "another_field": "x"
      }
+    }
+   ]
+  },
+  {
+   "name": "listMarketplaceOrders",
+   "operation": "list_marketplace_orders",
+   "summary": "List marketplace orders",
+   "method": "GET",
+   "path": "/clients/{client}/orders",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "from",
+     "wire": "from",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "to",
+     "wire": "to",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "q",
+     "wire": "q",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "account",
+     "wire": "account",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "status",
+     "wire": "status",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "held",
+     "wire": "held",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "late",
+     "wire": "late",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "due",
+     "wire": "due",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "ship_by",
+     "wire": "ship_by",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "label",
+     "wire": "label",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "state",
+     "wire": "state",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "country",
+     "wire": "country",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "min_total",
+     "wire": "min_total",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "max_total",
+     "wire": "max_total",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "compared",
+     "wire": "compared",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "back",
+     "wire": "back",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "part_left",
+     "wire": "part_left",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "stuck",
+     "wire": "stuck",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "passing",
+     "wire": "passing",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "way",
+     "wire": "way",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "route",
+     "wire": "route",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "missing",
+     "wire": "missing",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "placeholder",
+     "wire": "placeholder",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "refunded",
+     "wire": "refunded",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "returned",
+     "wire": "returned",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "cancelled",
+     "wire": "cancelled",
+     "where": "query",
+     "sample": true
+    },
+    {
+     "key": "skipped_in",
+     "wire": "skipped_in",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "sort",
+     "wire": "sort",
+     "where": "query",
+     "sample": "placed"
+    },
+    {
+     "key": "dir",
+     "wire": "dir",
+     "where": "query",
+     "sample": "asc"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterMarketplaceOrders",
+   "listKey": null
+  },
+  {
+   "name": "getMarketplaceOrder",
+   "operation": "get_marketplace_order",
+   "summary": "Get a marketplace order",
+   "method": "GET",
+   "path": "/clients/{client}/orders/one",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "ref",
+     "wire": "ref",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getOrdersToday",
+   "operation": "get_orders_today",
+   "summary": "Get the orders that need a person",
+   "method": "GET",
+   "path": "/clients/{client}/orders/today",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "listSellingAccounts",
+   "operation": "list_selling_accounts",
+   "summary": "List the selling accounts",
+   "method": "GET",
+   "path": "/clients/{client}/orders/accounts",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterSellingAccounts",
+   "listKey": null
+  },
+  {
+   "name": "getOrderSetup",
+   "operation": "get_order_setup",
+   "summary": "Get order labels, hold rules and outcomes",
+   "method": "GET",
+   "path": "/clients/{client}/orders/setup",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "saveOrderLabel",
+   "operation": "save_order_label",
+   "summary": "Save an order label",
+   "method": "POST",
+   "path": "/clients/{client}/orders/labels",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "id",
+     "wire": "id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "version",
+     "wire": "version",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "color",
+     "wire": "color",
+     "where": "body",
+     "sample": "grey"
+    }
+   ]
+  },
+  {
+   "name": "saveOrderHoldRule",
+   "operation": "save_order_hold_rule",
+   "summary": "Save an order hold rule",
+   "method": "POST",
+   "path": "/clients/{client}/orders/rules",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "id",
+     "wire": "id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "version",
+     "wire": "version",
+     "where": "body",
+     "sample": 1
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "on",
+     "wire": "on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "accounts",
+     "wire": "accounts",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "countries",
+     "wire": "countries",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "states",
+     "wire": "states",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "total_over",
+     "wire": "total_over",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "currency",
+     "wire": "currency",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "unmatched",
+     "wire": "unmatched",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "address",
+     "wire": "address",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "name": "previewOrderHoldRule",
+   "operation": "preview_order_hold_rule",
+   "summary": "Try an order hold rule",
+   "method": "POST",
+   "path": "/clients/{client}/orders/rules/preview",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "on",
+     "wire": "on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "accounts",
+     "wire": "accounts",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "countries",
+     "wire": "countries",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "states",
+     "wire": "states",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "total_over",
+     "wire": "total_over",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "currency",
+     "wire": "currency",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "unmatched",
+     "wire": "unmatched",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "address",
+     "wire": "address",
+     "where": "body",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "name": "markMarketplaceOrders",
+   "operation": "mark_marketplace_orders",
+   "summary": "Label, hold or release orders",
+   "method": "POST",
+   "path": "/clients/{client}/orders/mark",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "action",
+     "wire": "action",
+     "where": "body",
+     "sample": "label"
+    },
+    {
+     "key": "value",
+     "wire": "value",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "refs",
+     "wire": "refs",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "filter",
+     "wire": "filter",
+     "where": "body",
+     "sample": {}
+    },
+    {
+     "key": "count",
+     "wire": "count",
+     "where": "body",
+     "sample": 1
+    }
+   ]
+  },
+  {
+   "name": "setOrderOutcome",
+   "operation": "set_order_outcome",
+   "summary": "Note an order's outcome",
+   "method": "POST",
+   "path": "/clients/{client}/orders/outcome",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "ref",
+     "wire": "ref",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "choice",
+     "wire": "choice",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "amount",
+     "wire": "amount",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "currency",
+     "wire": "currency",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "day",
+     "wire": "day",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "compareMarketplaceOrders",
+   "operation": "compare_marketplace_orders",
+   "summary": "Compare orders with today's copies again",
+   "method": "POST",
+   "path": "/clients/{client}/orders/compare",
+   "takesKey": true,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "ref",
+     "wire": "ref",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "refs",
+     "wire": "refs",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "filter",
+     "wire": "filter",
+     "where": "body",
+     "sample": {}
+    }
+   ]
+  },
+  {
+   "name": "listOrderRuns",
+   "operation": "list_order_runs",
+   "summary": "List changes to many orders",
+   "method": "GET",
+   "path": "/clients/{client}/orders/runs",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterOrderRuns",
+   "listKey": null
+  },
+  {
+   "name": "listOrderRoutes",
+   "operation": "list_order_routes",
+   "summary": "List the order routes",
+   "method": "GET",
+   "path": "/clients/{client}/orders/routes",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "limit",
+     "wire": "limit",
+     "where": "query",
+     "sample": 1
+    },
+    {
+     "key": "cursor",
+     "wire": "cursor",
+     "where": "query",
+     "sample": "x"
+    }
+   ],
+   "iterator": "iterOrderRoutes",
+   "listKey": null
+  },
+  {
+   "name": "previewOrderRoute",
+   "operation": "preview_order_route",
+   "summary": "Try an order route",
+   "method": "POST",
+   "path": "/clients/{client}/orders/routes/preview",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "id",
+     "wire": "id",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "name",
+     "wire": "name",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "accounts",
+     "wire": "accounts",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "countries",
+     "wire": "countries",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "states",
+     "wire": "states",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "labels",
+     "wire": "labels",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "sku_is",
+     "wire": "sku_is",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "sku_starts",
+     "wire": "sku_starts",
+     "where": "body",
+     "sample": [
+      "x"
+     ]
+    },
+    {
+     "key": "sku_lines",
+     "wire": "sku_lines",
+     "where": "body",
+     "sample": "any"
+    },
+    {
+     "key": "total_from",
+     "wire": "total_from",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "total_to",
+     "wire": "total_to",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "currency",
+     "wire": "currency",
+     "where": "body",
+     "sample": "x"
+    },
+    {
+     "key": "to",
+     "wire": "to",
+     "where": "body",
+     "sample": "copy"
+    },
+    {
+     "key": "data_source",
+     "wire": "data_source",
+     "where": "body",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getOrderRouteHistory",
+   "operation": "get_order_route_history",
+   "summary": "Get a route's earlier versions",
+   "method": "GET",
+   "path": "/clients/{client}/orders/routes/history",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "route",
+     "wire": "route",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getOrderMissingDetails",
+   "operation": "get_order_missing_details",
+   "summary": "Get the details stores need and marketplaces leave out",
+   "method": "GET",
+   "path": "/clients/{client}/orders/missing",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
+    }
+   ]
+  },
+  {
+   "name": "getAccountCarrierNames",
+   "operation": "get_account_carrier_names",
+   "summary": "Get what a marketplace account calls the carriers",
+   "method": "GET",
+   "path": "/clients/{client}/orders/accounts/carriers",
+   "takesKey": false,
+   "noContent": false,
+   "args": [
+    {
+     "key": "client",
+     "wire": "client",
+     "where": "path",
+     "sample": "client-1"
+    },
+    {
+     "key": "account",
+     "wire": "account",
+     "where": "query",
+     "sample": "x"
+    },
+    {
+     "key": "fields",
+     "wire": "fields",
+     "where": "query",
+     "sample": "x"
     }
    ]
   },
@@ -33619,6 +36464,12 @@
     {
      "key": "on",
      "wire": "on",
+     "where": "body",
+     "sample": true
+    },
+    {
+     "key": "new_clients",
+     "wire": "new_clients",
      "where": "body",
      "sample": true
     }
